@@ -56,57 +56,99 @@ class UserMonthlyBazaarController extends Controller
         }
 
         $total_price = $item->price * $request->quantity;
+        $minAdvance = round($total_price * 0.10, 2);
+        $advancePaid = $request->filled('advance_amount') ? floatval($request->advance_amount) : $minAdvance;
+        if ($advancePaid < $minAdvance) {
+            $advancePaid = $minAdvance;
+        }
+        $dueAmount = max(0, $total_price - $advancePaid);
 
         $status = 'pending';
         $distStatus = 'pending';
+        $user = Auth::user();
 
         $isWalletPayment = Str::contains($request->payment_method, ['Wallet Balance', 'Customer Wallet Balance', 'ওয়ালেট', 'Wallet']);
 
         if ($isWalletPayment) {
-            $user = Auth::user();
-            if ($user->balance < $total_price) {
-                return redirect()->back()->with('error', 'আপনার ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আপনার বর্তমান ব্যালেন্স: ৳' . number_format($user->balance, 2) . '। অনুগ্রহ করে ডিপোজিট করুন অথবা অন্য পেমেন্ট মেথড বা ক্যাশ অন ডেলিভারি বেছে নিন।');
+            if ($user->balance < $advancePaid) {
+                return redirect()->back()->with('error', 'আপনার ওয়ালেটে ন্যূনতম ১০% অগ্রিম পরিশোধ করার মতো পর্যাপ্ত ব্যালেন্স নেই! বর্তমান ব্যালেন্স: ৳' . number_format($user->balance, 2) . '। ১০% অগ্রিম: ৳' . number_format($advancePaid, 2));
             }
 
-            // Ledger Rule #18 & Section #8: Debit Wallet Balance and record ledger
+            // Debit advance amount from wallet
             RecordWalletLedger(
                 $user->id,
-                'Monthly Market Purchase',
+                'Monthly Market Advance (10%)',
                 0,
-                $total_price,
+                $advancePaid,
                 'Customer Wallet Balance',
                 'WLT-' . strtoupper(Str::random(6)),
                 'Approved'
             );
 
-            $status = 'approved';
-            $distStatus = 'allocated';
-            $item->increment('sold_quantity', $request->quantity);
-            $item->decrement('quantity', $request->quantity);
+            $status = 'pending';
+            $distStatus = 'pending';
         }
 
-        $collectionNote = "আপনি যদি " . $request->agent_point . "-এর আওতাভুক্ত হন, তাহলে আপনার মাসিক বাজার " . $request->agent_point . " (এলাকা: " . $request->request_area . ") থেকে সংগ্রহ করতে হবে।";
+        // Resolve Agent Point
+        $point = AgentPoint::where('name', $request->agent_point)
+            ->orWhere('id', $request->agent_point)
+            ->first();
 
-        MonthlyBazaarOrder::create([
-            'user_id' => Auth::id(),
+        $pointName = $point ? $point->name : $request->agent_point;
+        $pointId = $point ? $point->id : null;
+
+        $collectionNote = "আপনার মাসিক বাজার {$pointName} (এলাকা: {$request->request_area}) থেকে সংগ্রহ করতে হবে। অগ্রিম ১০% (৳" . number_format($advancePaid, 2) . ") জমা হয়েছে। বাকি ৯০% (৳" . number_format($dueAmount, 2) . ") পণ্য সংগ্রহের সময় পয়েন্টে ক্যাশ পরিশোধ করতে হবে।";
+
+        $order = MonthlyBazaarOrder::create([
+            'user_id' => $user->id,
             'item_id' => $item->id,
             'package_title' => $item->title,
             'price' => $item->price,
             'quantity' => $request->quantity,
             'total_price' => $total_price,
+            'advance_amount' => $advancePaid,
+            'due_amount' => $dueAmount,
             'payment_method' => $request->payment_method,
-            'pay_from_number' => $request->pay_from_number ?? Auth::user()->phone,
-            'trx_number' => $request->trx_number ?? 'WLT-PAY',
+            'pay_from_number' => $request->pay_from_number ?? $user->phone,
+            'trx_number' => $request->trx_number ?? ($isWalletPayment ? 'WLT-ADV' : 'CASH-ADV'),
             'screenshot' => $screenshotName,
             'status' => $status,
+            'agent_status' => 'pending',
             'request_area' => $request->request_area,
-            'agent_point' => $request->agent_point,
-            'allocated_quantity' => $status === 'approved' ? $request->quantity : 0,
+            'agent_point' => $pointName,
+            'agent_point_id' => $pointId,
+            'allocated_quantity' => 0,
             'distribution_status' => $distStatus,
             'collection_note' => $collectionNote,
         ]);
 
-        return redirect()->route('user.monthly_bazaar.my_orders')->with('success', 'আপনার মাসিক বাজার রিকোয়েস্ট সফলভাবে জমা হয়েছে!');
+        $userCard = function_exists('GetUserCardNumber') ? GetUserCardNumber($user->id) : ($user->card_number ?? $user->username);
+
+        // Notify Agent Point
+        if ($point && $point->agent_user_id) {
+            \App\Models\AppNotification::createNotification(
+                "নতুন মাসিক বাজার অর্ডার (১০% অগ্রিম প্রাপ্ত)",
+                "কার্ড নং [{$userCard}] (গ্রাহক: {$user->name}) প্যাকেজ '{$item->title}' অর্ডারে ১০% অগ্রিম (৳{$advancePaid}) পরিশোধ করেছেন। বাকি ৳{$dueAmount}। অনুগ্রহ করে অর্ডারটি যাচাই ও একসেপ্ট করুন।",
+                'agent',
+                $point->agent_user_id,
+                route('agent.orders'),
+                'bazaar_order_created',
+                ['order_id' => $order->id]
+            );
+        }
+
+        // Notify Admin
+        \App\Models\AppNotification::createNotification(
+            "নতুন মাসিক বাজার অর্ডার সাবমিট",
+            "গ্রাহক {$user->name} ({$userCard}) ১০% অগ্রিম (৳{$advancePaid}) দিয়ে '{$pointName}' পয়েন্টে মাসিক বাজার অর্ডার করেছেন। বাকি ৳{$dueAmount}।",
+            'admin',
+            null,
+            route('admin.monthly_bazaar.orders'),
+            'bazaar_order_created',
+            ['order_id' => $order->id]
+        );
+
+        return redirect()->route('user.monthly_bazaar.my_orders')->with('success', 'আপনার মাসিক বাজার রিকোয়েস্ট ১০% অগ্রিম সহ সফলভাবে জমা হয়েছে! এজেন্ট পয়েন্ট অনুমোদনের পর কার্ড দেখিয়ে বাকি ৯০% ক্যাশ পরিশোধ করে পণ্য সংগ্রহ করতে পারবেন।');
     }
 
     public function myOrders()

@@ -20,4 +20,9 @@ class MonthlyBazaarOrder extends Model
     {
         return $this->belongsTo(MonthlyBazaarItem::class, 'item_id');
     }
+
+    public function agentPoint()
+    {
+        return $this->belongsTo(AgentPoint::class, 'agent_point_id');
+    }
 }

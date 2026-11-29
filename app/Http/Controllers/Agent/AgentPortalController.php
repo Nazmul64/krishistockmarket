@@ -12,6 +12,8 @@ use App\Models\CardHolderCollection;
 use App\Models\CardHolderCollectionItem;
 use App\Models\MonthlyMarketRequest;
 use App\Models\MonthlyMarketRequestItem;
+use App\Models\MonthlyBazaarOrder;
+use App\Models\AppNotification;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -388,7 +390,61 @@ class AgentPortalController extends Controller
     public function orders(Request $request)
     {
         $point = $this->getAgentPoint();
+        $search = trim($request->input('search', ''));
+        $searchedOtherPointWarning = null;
+        $searchedCustomer = null;
 
+        // Card Search & Point Verification Check (User requirement)
+        if (!empty($search)) {
+            $foundUser = User::where('card_number', $search)
+                ->orWhere('phone', $search)
+                ->orWhere('username', $search)
+                ->first();
+
+            if ($foundUser) {
+                $searchedCustomer = $foundUser;
+                // If user has an assigned point and it's different from current agent point
+                if ($foundUser->assigned_agent_point_id && $foundUser->assigned_agent_point_id != $point->id) {
+                    $otherPt = AgentPoint::find($foundUser->assigned_agent_point_id);
+                    $otherName = $otherPt ? $otherPt->name : 'অন্য পয়েন্ট';
+                    $searchedOtherPointWarning = "সতর্কতা: কার্ডহোল্ডার [{$foundUser->name} - কার্ড: {$search}] আপনার পয়েন্টের নন! উনার নির্ধারিত পয়েন্ট: [{$otherName}]।";
+                }
+            }
+        }
+
+        // 1. Monthly Bazaar Package Orders
+        $pkgQuery = MonthlyBazaarOrder::with(['user', 'item'])
+            ->where(function($q) use ($point) {
+                $q->where('agent_point_id', $point->id)
+                  ->orWhere('agent_point', $point->name);
+            });
+
+        if ($request->filled('status')) {
+            if ($request->status === 'completed') {
+                $pkgQuery->whereIn('agent_status', ['completed', 'delivered']);
+            } elseif ($request->status === 'approved' || $request->status === 'ready_for_collection') {
+                $pkgQuery->whereIn('agent_status', ['accepted', 'ready_for_collection', 'approved']);
+            } else {
+                $pkgQuery->where('agent_status', 'pending');
+            }
+        }
+
+        if (!empty($search)) {
+            $pkgQuery->where(function ($q) use ($search) {
+                $q->where('package_title', 'like', "%{$search}%")
+                  ->orWhere('trx_number', 'like', "%{$search}%")
+                  ->orWhere('pay_from_number', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('name', 'like', "%{$search}%")
+                         ->orWhere('phone', 'like', "%{$search}%")
+                         ->orWhere('card_number', 'like', "%{$search}%")
+                         ->orWhere('username', 'like', "%{$search}%");
+                  });
+            });
+        }
+        $packageOrders = $pkgQuery->latest()->get();
+
+        // 2. Custom Monthly Market Requests
         $query = MonthlyMarketRequest::with(['user', 'items'])
             ->where('agent_point_id', $point->id);
 
@@ -396,14 +452,13 @@ class AgentPortalController extends Controller
             $query->where('status', $request->status);
         }
 
-        if ($request->filled('search')) {
-            $s = trim($request->search);
-            $query->where(function ($q) use ($s) {
-                $q->where('request_no', 'like', "%{$s}%")
-                  ->orWhere('card_number', 'like', "%{$s}%")
-                  ->orWhereHas('user', function ($uq) use ($s) {
-                      $uq->where('name', 'like', "%{$s}%")
-                         ->orWhere('phone', 'like', "%{$s}%");
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('request_no', 'like', "%{$search}%")
+                  ->orWhere('card_number', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('name', 'like', "%{$search}%")
+                         ->orWhere('phone', 'like', "%{$search}%");
                   });
             });
         }
@@ -415,7 +470,165 @@ class AgentPortalController extends Controller
             ->pluck('available_stock', 'product_name')
             ->toArray();
 
-        return view('agent.orders.index', compact('point', 'orders', 'stockMap'));
+        return view('agent.orders.index', compact('point', 'orders', 'packageOrders', 'stockMap', 'searchedOtherPointWarning', 'searchedCustomer'));
+    }
+
+    /**
+     * Agent Point Accepts Monthly Bazaar Package Order (verifies 10% advance).
+     */
+    public function acceptBazaarOrder(Request $request, $order_id)
+    {
+        $point = $this->getAgentPoint();
+        $order = MonthlyBazaarOrder::where(function($q) use ($point) {
+            $q->where('agent_point_id', $point->id)->orWhere('agent_point', $point->name);
+        })->findOrFail($order_id);
+
+        $order->update([
+            'agent_status' => 'accepted',
+            'distribution_status' => 'ready_for_collection',
+            'collection_note' => "অর্ডারটি {$point->name} পয়েন্ট কর্তৃক অনুমোদিত হয়েছে। অনুগ্রহ করে কার্ড দেখিয়ে পয়েন্ট থেকে বাজার সংগ্রহ করুন এবং অবশিষ্ট ৯০% ক্যাশ পরিশোধ করুন।",
+        ]);
+
+        $userCard = function_exists('GetUserCardNumber') ? GetUserCardNumber($order->user_id) : ($order->user->card_number ?? $order->user_id);
+        AppNotification::createNotification(
+            "মাসিক বাজার অর্ডার একসেপ্ট হয়েছে",
+            "আপনার প্যাকেজ অর্ডার '{$order->package_title}' {$point->name} পয়েন্ট কর্তৃক একসেপ্ট করা হয়েছে। পয়েন্টে এসে কার্ড নম্বর [{$userCard}] দেখিয়ে অবশিষ্ট ৯০% (৳" . number_format($order->due_amount, 2) . ") ক্যাশ পরিশোধ করে বাজার বুঝে নিন।",
+            'user',
+            $order->user_id,
+            route('user.monthly_bazaar.my_orders'),
+            'bazaar_order_accepted',
+            ['order_id' => $order->id]
+        );
+
+        return back()->with('success', "অর্ডারটি সফলভাবে একসেপ্ট করা হয়েছে এবং গ্রাহককে নোটিফিকেশন পাঠানো হয়েছে!");
+    }
+
+    /**
+     * Agent Point Confirms Remaining 90% Cash Payment & Handover of Goods.
+     */
+    public function deliverBazaarOrder(Request $request, $order_id)
+    {
+        $point = $this->getAgentPoint();
+        $order = MonthlyBazaarOrder::with(['user', 'item'])->where(function($q) use ($point) {
+            $q->where('agent_point_id', $point->id)->orWhere('agent_point', $point->name);
+        })->findOrFail($order_id);
+
+        $request->validate([
+            'collected_cash' => 'required|numeric|min:0',
+            'collected_by'   => 'required|string|max:255',
+            'remarks'        => 'nullable|string',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $collectedCash = floatval($request->collected_cash);
+            $userCard = function_exists('GetUserCardNumber') ? GetUserCardNumber($order->user_id) : ($order->user->card_number ?? $order->user->username ?? $order->user_id);
+
+            $order->update([
+                'status'                 => 'approved',
+                'agent_status'           => 'delivered',
+                'distribution_status'    => 'distributed',
+                'collected_cash_by_agent'=> $collectedCash,
+                'due_amount'             => max(0, $order->due_amount - $collectedCash),
+                'agent_collected_at'     => now(),
+                'agent_collected_by'     => Auth::id(),
+                'collection_note'        => "পণ্য ডেলিভারি সম্পন্ন। বাকি ক্যাশ ৳" . number_format($collectedCash, 2) . " পয়েন্টে পরিশোধ করেছেন ({$request->collected_by})।",
+            ]);
+
+            // Deduct local point stock if available
+            $itemTitle = $order->package_title;
+            $inventory = AgentPointInventory::where('agent_point_id', $point->id)
+                ->where(function($q) use ($itemTitle) {
+                    $q->where('product_name', $itemTitle)
+                      ->orWhere('product_name', 'like', "%{$itemTitle}%");
+                })->first();
+
+            $balanceAfter = 0;
+            if ($inventory) {
+                $inventory->available_stock = max(0, $inventory->available_stock - $order->quantity);
+                $inventory->distributed_stock += $order->quantity;
+                $inventory->save();
+                $balanceAfter = $inventory->available_stock;
+            }
+
+            // Log into Stock Ledger
+            AgentPointStockLedger::create([
+                'agent_point_id'   => $point->id,
+                'product_name'     => $order->package_title,
+                'unit'             => 'প্যাকেট',
+                'transaction_date' => now()->toDateString(),
+                'transaction_type' => 'delivered_to_cardholder',
+                'quantity_in'      => 0,
+                'quantity_out'     => $order->quantity,
+                'balance_after'    => $balanceAfter,
+                'reference_no'     => 'PKG-ORD-#' . $order->id,
+                'notes'            => "মাসিক বাজার প্যাকেজ ডেলিভারি: কার্ড নং {$userCard}। অগ্রিম ১০%: ৳{$order->advance_amount}, পয়েন্ট ক্যাশ: ৳{$collectedCash}।",
+                'recorded_by'      => Auth::id(),
+            ]);
+
+            // Log CardHolderCollection for Admin Reporting
+            $collectionNo = 'COL-' . date('Ym') . '-' . str_pad(CardHolderCollection::count() + 1, 4, '0', STR_PAD_LEFT);
+            $txnId = 'TXN-' . strtoupper(Str::random(10));
+
+            CardHolderCollection::create([
+                'collection_no'        => $collectionNo,
+                'transaction_id'       => $txnId,
+                'user_id'              => $order->user_id,
+                'card_number'          => $userCard,
+                'customer_name'        => $order->user->name ?? 'Customer',
+                'customer_phone'       => $order->user->phone ?? 'N/A',
+                'agent_point_id'       => $point->id,
+                'agent_user_id'        => Auth::id(),
+                'market_type'          => 'monthly_market',
+                'market_month'         => date('F'),
+                'market_year'          => (int) date('Y'),
+                'collection_date'      => now()->toDateString(),
+                'collection_time'      => date('H:i:s'),
+                'total_items_count'    => 1,
+                'total_distributed_qty'=> $order->quantity,
+                'total_amount'         => $order->total_price,
+                'paid_amount'          => $order->advance_amount + $collectedCash,
+                'due_amount'           => 0,
+                'delivery_type'        => 'paid',
+                'collection_status'    => 'fully_collected',
+                'delivered_by'         => Auth::id(),
+                'collected_by'         => $request->collected_by,
+                'collector_phone'      => $order->user->phone ?? 'N/A',
+                'verification_method'  => 'physical_card',
+                'status'               => 'completed',
+                'delivery_note'        => "অগ্রিম ১০%: ৳{$order->advance_amount} (Trx: {$order->trx_number}), পয়েন্ট ক্যাশ: ৳{$collectedCash}",
+                'remarks'              => $request->remarks,
+            ]);
+
+            // Notify Admin
+            AppNotification::createNotification(
+                "মাসিক বাজার ডেলিভারি ও ক্যাশ সংগ্রহ সম্পন্ন",
+                "এজেন্ট '{$point->name}' কার্ডহোল্ডার {$userCard} ({$order->user->name}) থেকে বাকি ৯০% (৳" . number_format($collectedCash, 2) . ") ক্যাশ বুঝে নিয়ে প্যাকেজ '{$order->package_title}' এর ডেলিভারি সম্পন্ন করেছেন।",
+                'admin',
+                null,
+                route('admin.monthly_bazaar.orders'),
+                'bazaar_order_delivered',
+                ['order_id' => $order->id]
+            );
+
+            // Notify Customer
+            AppNotification::createNotification(
+                "মাসিক বাজার ডেলিভারি নিশ্চিত",
+                "আপনার মাসিক বাজার প্যাকেজ '{$order->package_title}' পয়েন্ট থেকে বুঝে নেওয়ার এন্ট্রি সম্পন্ন হয়েছে। ধন্যবাদ!",
+                'user',
+                $order->user_id,
+                route('user.monthly_bazaar.my_orders'),
+                'bazaar_order_delivered',
+                ['order_id' => $order->id]
+            );
+
+            DB::commit();
+
+            return back()->with('success', "বাকি ৯০% ক্যাশ (৳" . number_format($collectedCash, 2) . ") গ্রহণ করা হয়েছে এবং পণ্য সফলভাবে ডেলিভারি দেওয়া হয়েছে!");
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'ডেলিভারি এন্ট্রিতে সমস্যা হয়েছে: ' . $e->getMessage());
+        }
     }
 
     /**

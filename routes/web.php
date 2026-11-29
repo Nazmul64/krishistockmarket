@@ -694,6 +694,8 @@ Route::group(['prefix' => 'agent', 'middleware' => ['auth', 'AgentChecker'], 'as
     Route::get('/orders', [\App\Http\Controllers\Agent\AgentPortalController::class, 'orders'])->name('orders');
     Route::post('/orders/process/{order_id}', [\App\Http\Controllers\Agent\AgentPortalController::class, 'processOrder'])->name('orders.process');
     Route::post('/orders/delivery/{order_id}', [\App\Http\Controllers\Agent\AgentPortalController::class, 'confirmDelivery'])->name('orders.delivery');
+    Route::post('/bazaar-orders/accept/{order_id}', [\App\Http\Controllers\Agent\AgentPortalController::class, 'acceptBazaarOrder'])->name('bazaar_orders.accept');
+    Route::post('/bazaar-orders/deliver/{order_id}', [\App\Http\Controllers\Agent\AgentPortalController::class, 'deliverBazaarOrder'])->name('bazaar_orders.deliver');
 
     // Customer-wise Product Collection & Daily Distribution (Module 09)
     Route::post('/distribution/verify-customer', [\App\Http\Controllers\Agent\AgentCustomerDistributionController::class, 'verifyCustomer'])->name('distribution.verify_customer');

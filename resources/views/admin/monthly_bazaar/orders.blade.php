@@ -134,11 +134,20 @@
                                                 </td>
                                                 <td class="text-center">
                                                     <span class="badge bg-info mb-1">{{ $item->payment_method }}</span><br>
+                                                    <div class="small mt-1">
+                                                        <span class="text-success fw-bold">১০% অগ্রিম: ৳{{ number_format($item->advance_amount, 2) }}</span><br>
+                                                        <span class="text-danger fw-bold">বাকি ৯০%: ৳{{ number_format($item->due_amount, 2) }}</span>
+                                                    </div>
                                                     @if($item->pay_from_number)
-                                                        <small>From: <strong>{{ $item->pay_from_number }}</strong></small><br>
+                                                        <small class="d-block text-muted">From: <strong>{{ $item->pay_from_number }}</strong></small>
                                                     @endif
                                                     @if($item->trx_number)
-                                                        <small>Trx: <code class="text-dark fw-bold">{{ $item->trx_number }}</code></small>
+                                                        <small class="d-block">Trx: <code class="text-dark fw-bold">{{ $item->trx_number }}</code></small>
+                                                    @endif
+                                                    @if($item->screenshot)
+                                                        <a href="{{ asset('upload/payment/' . $item->screenshot) }}" target="_blank" class="btn btn-xs btn-outline-primary mt-1">
+                                                            <i class="fa fa-image me-1"></i> স্ক্রিনশট দেখুন
+                                                        </a>
                                                     @endif
                                                 </td>
                                                 <td class="text-center">
@@ -149,6 +158,23 @@
                                                     @else
                                                         <span class="badge bg-danger py-1 px-2 mb-1"><i class="fa fa-times-circle me-1"></i>Rejected</span>
                                                     @endif
+
+                                                    {{-- Agent Acceptance & Cash Collection Tracking --}}
+                                                    @if($item->agent_status == 'delivered')
+                                                        <div class="mt-1 p-1 bg-light rounded border border-success font-size-11 text-start">
+                                                            <strong class="text-success"><i class="fa fa-check-circle"></i> পয়েন্ট ডেলিভারি সম্পন্ন</strong><br>
+                                                            <span>এজেন্ট ক্যাশ আদায়: <strong class="text-dark">৳{{ number_format($item->collected_cash_by_agent, 2) }}</strong></span>
+                                                        </div>
+                                                    @elseif($item->agent_status == 'accepted' || $item->agent_status == 'ready_for_collection')
+                                                        <div class="mt-1 p-1 bg-light rounded border border-info font-size-11 text-primary text-start">
+                                                            <i class="fa fa-hourglass-half"></i> এজেন্ট একসেপ্ট করেছেন (বাকি ক্যাশ আদায়ের অপেক্ষায়)
+                                                        </div>
+                                                    @else
+                                                        <div class="small text-muted mt-1 font-size-11">
+                                                            এজেন্ট একসেপ্টের অপেক্ষায়
+                                                        </div>
+                                                    @endif
+
                                                     <br>
                                                     <small class="text-muted d-block text-truncate" style="max-width: 180px;" title="{{ $item->collection_note }}">
                                                         {{ $item->collection_note ?? 'কোথা থেকে সংগ্রহ করতে হবে তথ্য দেওয়া হয়নি' }}

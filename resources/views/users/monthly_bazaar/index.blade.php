@@ -309,8 +309,30 @@
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-bold text-success fs-5">সর্বমোট মূল্য: <span id="modal_total_price">৳0</span></label>
+                    <div class="mb-3 p-3 rounded bg-light border">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted fw-bold">প্যাকেজের সর্বমোট মূল্য:</span>
+                            <span class="fs-5 fw-bold text-dark" id="modal_total_price">৳0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-1 text-danger">
+                            <span class="fw-bold"><i class="fa fa-check-circle me-1"></i> ১০% অগ্রিম পরিশোধযোগ্য:</span>
+                            <span class="fs-5 fw-bold" id="modal_advance_display">৳0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center text-primary border-top pt-1">
+                            <span class="fw-bold"><i class="fa fa-handshake-o me-1"></i> অবশিষ্ট বাকি ৯০% (এজেন্টকে ক্যাশ প্রদেয়):</span>
+                            <span class="fs-6 fw-bold" id="modal_due_display">৳0.00</span>
+                        </div>
+                        <input type="hidden" name="advance_amount" id="modal_advance_amount" value="0">
+                    </div>
+
+                    <!-- Advance Payment Policy Alert -->
+                    <div class="alert alert-warning py-2 mb-3">
+                        <div class="fw-bold text-dark font-size-13"><i class="fa fa-info-circle text-danger me-1"></i> অগ্রিম পেমেন্ট ও পয়েন্ট ডেলিভারি নিয়মাবলী:</div>
+                        <ul class="mb-0 ps-3 small text-dark mt-1">
+                            <li>অর্ডার নিশ্চিত করতে মোট মূল্যের <strong>কমপক্ষে ১০% টাকা অগ্রিম</strong> পেমেন্ট করতে হবে।</li>
+                            <li>পেমেন্ট করার পর <strong>Trx ID</strong> এবং <strong>স্ক্রিনশট</strong> দিন।</li>
+                            <li>এজেন্ট পয়েন্ট অর্ডার একসেপ্ট করার পর আপনি আপনার <strong>কার্ড নম্বর</strong> দেখিয়ে বাজার বুঝে নিবেন এবং <strong>অবশিষ্ট ৯০% টাকা সরাসরি এজেন্টকে ক্যাশ</strong> পরিশোধ করবেন।</li>
+                        </ul>
                     </div>
 
                     <!-- Area & Agent Point Selection (Dynamic from Admin DB) -->
@@ -338,7 +360,7 @@
                                 <option value="">-- Agent Point বেছে নিন --</option>
                                 @if(isset($agent_points) && count($agent_points) > 0)
                                     @foreach($agent_points as $ap)
-                                        <option value="{{ $ap->name }}">{{ $ap->name }} ({{ $ap->area }})</option>
+                                        <option value="{{ $ap->name }}">{{ $ap->name }} ({{ $ap->area ?? $ap->district }})</option>
                                     @endforeach
                                 @endif
                             </select>
@@ -346,7 +368,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold">পেমেন্ট মেথড সিলেক্ট করুন <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold">অগ্রিম পেমেন্ট মেথড সিলেক্ট করুন <span class="text-danger">*</span></label>
                         <select name="payment_method" id="payment_method_select" class="form-control" required>
                             <option value="">-- পেমেন্ট মেথড বেছে নিন --</option>
                             <option value="Wallet Balance (ওয়ালেট ব্যালেন্স)">Wallet Balance (ওয়ালেট ব্যালেন্স - ৳{{ number_format(Auth::user()->balance ?? 0, 2) }})</option>
@@ -355,13 +377,16 @@
                                     <option value="{{ $sys->pay_s_name }}">{{ $sys->pay_s_name }} ({{ $sys->pay_s_number }})</option>
                                 @endforeach
                             @endif
-                            <option value="Cash on Delivery (ক্যাশ অন ডেলিভারি)">Cash on Delivery (ক্যাশ অন ডেলিভারি)</option>
+                            <option value="bKash (বিকাশ)">bKash (বিকাশ - পার্সোনাল/মার্চেন্ট)</option>
+                            <option value="Nagad (নগদ)">Nagad (নগদ - পার্সোনাল/মার্চেন্ট)</option>
+                            <option value="Rocket (রকেট)">Rocket (রকেট)</option>
+                            <option value="Cash at Agent Point (পয়েন্টে সরাসরি ক্যাশ)">পয়েন্টে সরাসরি ক্যাশ (অর্ডার রিকোয়েস্ট)</option>
                         </select>
                     </div>
 
                     <!-- Payment instructions dynamically shown -->
                     <div id="payment_info_box" class="alert alert-secondary py-2 mb-3 d-none">
-                        <small class="fw-bold d-block text-dark mb-1">পেমেন্ট করার নাম্বারসমূহ:</small>
+                        <small class="fw-bold d-block text-dark mb-1">অগ্রিম ১০% পেমেন্ট পাঠানোর নাম্বারসমূহ:</small>
                         <ul class="mb-0 ps-3 small text-muted">
                             @foreach($payment_systems as $sys)
                                 <li><strong>{{ $sys->pay_s_name }}:</strong> {{ $sys->pay_s_number }}</li>
@@ -371,17 +396,17 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">যে নাম্বার থেকে পেমেন্ট করেছেন (Pay From Number)</label>
-                        <input type="text" class="form-control" name="pay_from_number" placeholder="যেমন: 01711****** (ক্যাশ অন ডেলিভারি হলে খালি রাখুন)">
+                        <input type="text" class="form-control" name="pay_from_number" placeholder="যেমন: 01711******">
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold">ট্রানজেকশন আইডি (Trx ID)</label>
-                        <input type="text" class="form-control" name="trx_number" placeholder="যেমন: 9J76HGTR (ক্যাশ অন ডেলিভারি হলে খালি রাখুন)">
+                        <label class="form-label fw-bold">ট্রানজেকশন আইডি (Trx ID) <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="trx_number" placeholder="যেমন: 9J76HGTR">
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold">পেমেন্ট স্ক্রিনশট (Screenshot Image)</label>
-                        <input type="file" class="form-control" name="screenshot">
+                        <label class="form-label fw-bold">পেমেন্ট স্ক্রিনশট (Screenshot Image) <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control" name="screenshot" accept="image/*">
                     </div>
                 </div>
 
@@ -420,7 +445,13 @@
         function updateTotal() {
             var qty = parseInt($('#modal_quantity').val()) || 1;
             var total = currentPrice * qty;
+            var advance = (total * 0.10);
+            var due = (total - advance);
+
             $('#modal_total_price').text('৳' + total.toFixed(2));
+            $('#modal_advance_display').text('৳' + advance.toFixed(2));
+            $('#modal_due_display').text('৳' + due.toFixed(2));
+            $('#modal_advance_amount').val(advance.toFixed(2));
         }
 
         $('#payment_method_select').on('change', function() {
