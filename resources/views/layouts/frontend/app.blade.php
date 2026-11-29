@@ -1002,7 +1002,7 @@
                         @endif
                     </button>
 
-                    <!-- Auth / Dashboard Buttons -->
+                    <!-- Auth / Dashboard Buttons with Portal Dropdowns -->
                     <div class="header-auth-buttons">
                         @auth
                             <a href="{{ route('dashboard') }}" class="btn-golden-action">
@@ -1010,12 +1010,119 @@
                             </a>
                         @else
                             <div class="d-flex align-items-center">
-                                <a href="{{ route('login') }}" class="btn-golden-action-outline" style="margin-right: 14px !important;">
-                                    <i class="fa fa-sign-in me-1"></i> {{ $isBn ? 'লগইন' : 'Login' }}
-                                </a>
-                                <a href="{{ route('register.referlink') }}" class="btn-golden-action">
-                                    <i class="fa fa-user-plus me-1"></i> {{ $isBn ? 'রেজিস্ট্রেশন' : 'Register' }}
-                                </a>
+                                <!-- Login Dropdown -->
+                                <div class="position-relative auth-dropdown-wrapper">
+                                    <button
+                                        type="button"
+                                        class="btn-golden-action-outline d-inline-flex align-items-center"
+                                        onclick="toggleBladeAuthDropdown('bladeLoginMenu')"
+                                        style="margin-right: 14px !important; cursor: pointer;"
+                                    >
+                                        <i class="fa fa-sign-in me-1"></i>
+                                        <span>{{ $isBn ? 'লগইন' : 'Login' }}</span>
+                                        <i class="fa fa-chevron-down ms-2" style="font-size: 10px;"></i>
+                                    </button>
+
+                                    <div id="bladeLoginMenu" class="auth-portal-dropdown-menu shadow-lg" style="display: none;">
+                                        <div class="auth-dropdown-header">
+                                            <span class="auth-dropdown-title">
+                                                <i class="fa fa-lock text-warning me-1"></i>
+                                                {{ $isBn ? 'লগইন ও প্রবেশ পোর্টাল' : 'Portal Login Access' }}
+                                            </span>
+                                        </div>
+
+                                        <a href="{{ route('login') }}" class="auth-dropdown-item">
+                                            <div class="auth-icon-badge bg-emerald">
+                                                <i class="fa fa-user"></i>
+                                            </div>
+                                            <div class="auth-item-info">
+                                                <div class="auth-item-title">{{ $isBn ? 'কাস্টমার লগইন' : 'Customer Login' }}</div>
+                                                <div class="auth-item-sub">{{ $isBn ? 'কেনাকাটা ও সাধারণ গ্রাহক একাউন্ট' : 'Shopper & Customer Account' }}</div>
+                                            </div>
+                                            <i class="fa fa-angle-right auth-arrow"></i>
+                                        </a>
+
+                                        <a href="{{ route('agent.login') }}" class="auth-dropdown-item">
+                                            <div class="auth-icon-badge bg-amber">
+                                                <i class="fa fa-handshake-o"></i>
+                                            </div>
+                                            <div class="auth-item-info">
+                                                <div class="auth-item-title">{{ $isBn ? 'এজেন্ট পয়েন্ট লগইন' : 'Agent Point Login' }}</div>
+                                                <div class="auth-item-sub">{{ $isBn ? 'মাসিক বাজার ডেলিভারি হাব ও পয়েন্ট' : 'Delivery Hub & Cash Collection' }}</div>
+                                            </div>
+                                            <i class="fa fa-angle-right auth-arrow"></i>
+                                        </a>
+
+                                        <a href="{{ route('supplier.login') }}" class="auth-dropdown-item">
+                                            <div class="auth-icon-badge bg-orange">
+                                                <i class="fa fa-truck"></i>
+                                            </div>
+                                            <div class="auth-item-info">
+                                                <div class="auth-item-title">{{ $isBn ? 'সাপ্লায়ার লগইন' : 'Supplier Login' }}</div>
+                                                <div class="auth-item-sub">{{ $isBn ? 'পণ্য সরবরাহ, চালান ও লেজার পোর্টাল' : 'Product Supply & Invoices' }}</div>
+                                            </div>
+                                            <i class="fa fa-angle-right auth-arrow"></i>
+                                        </a>
+
+                                        <div class="auth-dropdown-divider"></div>
+
+                                        <a href="{{ route('admin.login') }}" class="auth-dropdown-item admin-item">
+                                            <div class="auth-icon-badge bg-indigo">
+                                                <i class="fa fa-shield"></i>
+                                            </div>
+                                            <div class="auth-item-info">
+                                                <div class="auth-item-title">{{ $isBn ? 'অ্যাডমিন ও স্টাফ লগইন' : 'Admin & Staff Portal' }}</div>
+                                                <div class="auth-item-sub">{{ $isBn ? 'সিস্টেম সেন্ট্রাল কন্ট্রোল প্যানেল' : 'System Administration & ERP' }}</div>
+                                            </div>
+                                            <i class="fa fa-angle-right auth-arrow"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- Register Dropdown -->
+                                <div class="position-relative auth-dropdown-wrapper">
+                                    <button
+                                        type="button"
+                                        class="btn-golden-action d-inline-flex align-items-center"
+                                        onclick="toggleBladeAuthDropdown('bladeRegisterMenu')"
+                                        style="cursor: pointer;"
+                                    >
+                                        <i class="fa fa-user-plus me-1"></i>
+                                        <span>{{ $isBn ? 'রেজিস্ট্রেশন' : 'Register' }}</span>
+                                        <i class="fa fa-chevron-down ms-2" style="font-size: 10px;"></i>
+                                    </button>
+
+                                    <div id="bladeRegisterMenu" class="auth-portal-dropdown-menu shadow-lg" style="display: none;">
+                                        <div class="auth-dropdown-header">
+                                            <span class="auth-dropdown-title">
+                                                <i class="fa fa-user-plus text-success me-1"></i>
+                                                {{ $isBn ? 'নতুন একাউন্ট নিবন্ধন' : 'Create New Account' }}
+                                            </span>
+                                        </div>
+
+                                        <a href="{{ route('register.referlink') }}" class="auth-dropdown-item">
+                                            <div class="auth-icon-badge bg-emerald">
+                                                <i class="fa fa-user"></i>
+                                            </div>
+                                            <div class="auth-item-info">
+                                                <div class="auth-item-title">{{ $isBn ? 'কাস্টমার রেজিস্ট্রেশন' : 'Customer Registration' }}</div>
+                                                <div class="auth-item-sub">{{ $isBn ? 'নতুন গ্রাহক ও সাধারণ মেম্বারশিপ' : 'New Shopper & Member Account' }}</div>
+                                            </div>
+                                            <i class="fa fa-angle-right auth-arrow"></i>
+                                        </a>
+
+                                        <a href="{{ route('supplier.register') }}" class="auth-dropdown-item">
+                                            <div class="auth-icon-badge bg-orange">
+                                                <i class="fa fa-truck"></i>
+                                            </div>
+                                            <div class="auth-item-info">
+                                                <div class="auth-item-title">{{ $isBn ? 'সাপ্লায়ার রেজিস্ট্রেশন' : 'Supplier Registration' }}</div>
+                                                <div class="auth-item-sub">{{ $isBn ? 'পাইকারি মার্চেন্ট ও ভেন্ডর পার্টনার' : 'Vendor & Supply Partner Signup' }}</div>
+                                            </div>
+                                            <i class="fa fa-angle-right auth-arrow"></i>
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
                         @endauth
                     </div>
@@ -1090,15 +1197,76 @@
                     </a>
                 @else
                     <div class="small text-muted mb-2 fw-bold text-center">
-                        {{ $isBn ? 'একাউন্টে প্রবেশ করুন অথবা নিবন্ধন করুন' : 'Sign in to account or register' }}
+                        <i class="fa fa-users text-warning me-1"></i>
+                        {{ $isBn ? 'পোর্টাল নির্বাচন করুন (লগইন ও রেজিস্ট্রেশন)' : 'Select Portal (Login & Register)' }}
                     </div>
-                    <div class="d-flex align-items-center">
-                        <a href="{{ route('login') }}" class="mobile-drawer-btn-login flex-fill text-center py-2 text-decoration-none" style="margin-right: 10px;">
-                            <i class="fa fa-sign-in me-1"></i> {{ $isBn ? 'লগইন' : 'Login' }}
-                        </a>
-                        <a href="{{ route('register.referlink') }}" class="mobile-drawer-btn-register flex-fill text-center py-2 text-decoration-none">
-                            <i class="fa fa-user-plus me-1"></i> {{ $isBn ? 'রেজিস্টার' : 'Register' }}
-                        </a>
+
+                    <div class="d-flex flex-column gap-2">
+                        <!-- Customer Portal Card -->
+                        <div class="p-2 bg-white rounded-3 shadow-sm border">
+                            <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge rounded-circle p-1 bg-success text-white"><i class="fa fa-user"></i></span>
+                                    <span class="small fw-bold text-dark">{{ $isBn ? 'কাস্টমার পোর্টাল' : 'Customer Portal' }}</span>
+                                </div>
+                                <small class="text-muted">{{ $isBn ? 'গ্রাহক' : 'Shopper' }}</small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('login') }}" class="btn btn-sm btn-outline-dark flex-fill fw-bold py-1 text-decoration-none" style="font-size: 12px;">
+                                    <i class="fa fa-sign-in me-1"></i> {{ $isBn ? 'লগইন' : 'Login' }}
+                                </a>
+                                <a href="{{ route('register.referlink') }}" class="btn btn-sm btn-success flex-fill fw-bold py-1 text-decoration-none text-white" style="font-size: 12px;">
+                                    <i class="fa fa-user-plus me-1"></i> {{ $isBn ? 'রেজিস্টার' : 'Register' }}
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Agent Point Portal Card -->
+                        <div class="p-2 bg-white rounded-3 shadow-sm border">
+                            <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge rounded-circle p-1 bg-warning text-dark"><i class="fa fa-handshake-o"></i></span>
+                                    <span class="small fw-bold text-dark">{{ $isBn ? 'এজেন্ট পয়েন্ট হাব' : 'Agent Point Hub' }}</span>
+                                </div>
+                                <small class="text-muted">{{ $isBn ? 'ডেলিভারি' : 'Delivery' }}</small>
+                            </div>
+                            <a href="{{ route('agent.login') }}" class="btn btn-sm btn-outline-warning w-100 fw-bold py-1 text-decoration-none text-dark" style="font-size: 12px; background: #fffbeb;">
+                                <i class="fa fa-sign-in me-1"></i> {{ $isBn ? 'এজেন্ট পয়েন্ট লগইন' : 'Agent Login' }}
+                            </a>
+                        </div>
+
+                        <!-- Supplier Portal Card -->
+                        <div class="p-2 bg-white rounded-3 shadow-sm border">
+                            <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge rounded-circle p-1 bg-info text-white"><i class="fa fa-truck"></i></span>
+                                    <span class="small fw-bold text-dark">{{ $isBn ? 'সাপ্লায়ার পোর্টাল' : 'Supplier Portal' }}</span>
+                                </div>
+                                <small class="text-muted">{{ $isBn ? 'ভেন্ডর' : 'Vendor' }}</small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('supplier.login') }}" class="btn btn-sm btn-outline-primary flex-fill fw-bold py-1 text-decoration-none" style="font-size: 12px;">
+                                    <i class="fa fa-sign-in me-1"></i> {{ $isBn ? 'লগইন' : 'Login' }}
+                                </a>
+                                <a href="{{ route('supplier.register') }}" class="btn btn-sm btn-primary flex-fill fw-bold py-1 text-decoration-none text-white" style="font-size: 12px;">
+                                    <i class="fa fa-user-plus me-1"></i> {{ $isBn ? 'রেজিস্টার' : 'Register' }}
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Admin & Staff Portal Card -->
+                        <div class="p-2 bg-white rounded-3 shadow-sm border">
+                            <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge rounded-circle p-1 bg-secondary text-white"><i class="fa fa-shield"></i></span>
+                                    <span class="small fw-bold text-dark">{{ $isBn ? 'অ্যাডমিন ও স্টাফ' : 'Admin & Staff' }}</span>
+                                </div>
+                                <small class="text-muted">{{ $isBn ? 'কন্ট্রোল' : 'Control' }}</small>
+                            </div>
+                            <a href="{{ route('admin.login') }}" class="btn btn-sm btn-outline-secondary w-100 fw-bold py-1 text-decoration-none text-dark" style="font-size: 12px;">
+                                <i class="fa fa-lock me-1"></i> {{ $isBn ? 'অ্যাডমিন লগইন' : 'Admin Portal Login' }}
+                            </a>
+                        </div>
                     </div>
                 @endauth
             </div>
@@ -1724,6 +1892,35 @@
                         mobRes.style.display = 'none';
                     }
                 });
+                // Global Auth Dropdown Toggle for Blade Layout
+                window.toggleBladeAuthDropdown = function (id) {
+                    var menu = document.getElementById(id);
+                    var otherId = (id === 'bladeLoginMenu') ? 'bladeRegisterMenu' : 'bladeLoginMenu';
+                    var otherMenu = document.getElementById(otherId);
+                    if (otherMenu) otherMenu.style.display = 'none';
+                    if (menu) {
+                        menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+                    }
+                };
+
+                document.addEventListener('click', function (e) {
+                    if (!e.target.closest('.auth-dropdown-wrapper')) {
+                        var lm = document.getElementById('bladeLoginMenu');
+                        var rm = document.getElementById('bladeRegisterMenu');
+                        if (lm) lm.style.display = 'none';
+                        if (rm) rm.style.display = 'none';
+                    }
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        var lm = document.getElementById('bladeLoginMenu');
+                        var rm = document.getElementById('bladeRegisterMenu');
+                        if (lm) lm.style.display = 'none';
+                        if (rm) rm.style.display = 'none';
+                    }
+                });
+
                 // Sticky Navbar Scroll Elevation
                 window.addEventListener('scroll', function () {
                     var hdr = document.getElementById('bladeMainHeader');

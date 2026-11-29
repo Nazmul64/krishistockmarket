@@ -247,7 +247,13 @@ class FrontendController extends Controller
             'user_role' => $user ? $user->role : null,
             'dashboard_url' => route('dashboard'),
             'login_url' => route('login'),
-            'register_url' => route('register'),
+            'register_url' => route('register.referlink'),
+            'customer_login_url' => route('login'),
+            'customer_register_url' => route('register.referlink'),
+            'agent_login_url' => route('agent.login'),
+            'supplier_login_url' => route('supplier.login'),
+            'supplier_register_url' => route('supplier.register'),
+            'admin_login_url' => route('admin.login'),
             'logout_url' => route('logout'),
         ];
 
@@ -270,6 +276,15 @@ class FrontendController extends Controller
             'wholesale' => route('business.wholesale'),
             'franchise' => route('business.franchise'),
             'umrah_haj' => route('business.umrah_haj'),
+            'login' => route('login'),
+            'register' => route('register'),
+            'register_referlink' => route('register.referlink'),
+            'customer_login' => route('login'),
+            'customer_register' => route('register.referlink'),
+            'agent_login' => route('agent.login'),
+            'supplier_login' => route('supplier.login'),
+            'supplier_register' => route('supplier.register'),
+            'admin_login' => route('admin.login'),
             'live_search' => route('api.live_search'),
             'csrf_token' => csrf_token(),
         ];
@@ -314,6 +329,7 @@ class FrontendController extends Controller
                     return [
                         'id' => $p->id,
                         'name' => $p->name,
+                        'name_bn' => $p->name_bn ?: $p->name,
                         'slug' => $p->slug,
                         'price' => (float)$p->price,
                         'formatted_price' => '৳ ' . number_format($p->price, 0),

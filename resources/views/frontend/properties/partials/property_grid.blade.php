@@ -1,5 +1,5 @@
 @php
-    $activeBtnColor = setting('button_color') ?: '#007e8a';
+    $activeBtnColor = \App\Models\Ui\UiComponentSetting::get('global_button_bg_color', setting('button_color') ?: '#007e8a');
 @endphp
 
 @forelse($properties as $item)

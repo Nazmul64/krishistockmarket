@@ -3,7 +3,7 @@
 @section('content')
 @php
     $isBn = $isBn ?? (request()->cookie('ekrishi_lang', 'en') === 'bn');
-    $activeBtnColor = setting('button_color') ?: '#007e8a';
+    $activeBtnColor = \App\Models\Ui\UiComponentSetting::get('global_button_bg_color', setting('button_color') ?: '#007e8a');
 @endphp
 <!-- Floating Animated Toast Notification for Booking / Inquiries -->
 <div id="propertyToastNotification" class="property-toast-wrap" style="display: none;">

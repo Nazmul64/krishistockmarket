@@ -3,6 +3,7 @@
 @section('content')
 @php
     $isBn = $isBn ?? (request()->cookie('ekrishi_lang', 'en') === 'bn');
+    $activeBtnColor = \App\Models\Ui\UiComponentSetting::get('global_button_bg_color', setting('button_color') ?: '#007e8a');
 @endphp
 <!-- Floating Animated Toast Notification for Booking / Inquiries -->
 <div id="propertyToastNotification" class="property-toast-wrap" style="display: none;">
@@ -566,20 +567,20 @@ document.addEventListener('DOMContentLoaded', function() {
     font-size: 13px;
 }
 .btn-submit-booking {
-    background: {{ setting('button_color') ?: '#007e8a' }};
+    background: {{ $activeBtnColor }};
     color: #ffffff;
     border: none;
     border-radius: 50px;
     font-size: 15px;
     cursor: pointer;
-    box-shadow: 0 4px 14px {{ setting('button_color') ?: '#007e8a' }}50;
+    box-shadow: 0 4px 14px {{ $activeBtnColor }}50;
     transition: all 0.25s ease;
 }
 .btn-submit-booking:hover {
-    background: {{ setting('button_color') ?: '#007e8a' }};
+    background: {{ $activeBtnColor }};
     opacity: 0.9;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px {{ setting('button_color') ?: '#007e8a' }}65;
+    box-shadow: 0 6px 20px {{ $activeBtnColor }}65;
     color: #ffffff;
 }
 .booking-security-note {

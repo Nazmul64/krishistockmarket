@@ -33,6 +33,10 @@ export default function Navbar({
     const searchWrapRef = useRef(null);
     const mobileSearchWrapRef = useRef(null);
     const debounceTimerRef = useRef(null);
+    const loginDropdownRef = useRef(null);
+    const registerDropdownRef = useRef(null);
+    const [loginDropdownOpen, setLoginDropdownOpen] = useState(false);
+    const [registerDropdownOpen, setRegisterDropdownOpen] = useState(false);
 
     // Dynamic Typewriter Search Placeholder Effect (Web & Apps synchronization)
     const searchPhrases = lang === 'bn' ? [
@@ -112,7 +116,7 @@ export default function Navbar({
         }
     }, [mobileMenuOpen]);
 
-    // Close search dropdown on click outside
+    // Close search dropdown and auth dropdowns on click outside / escape
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (
@@ -123,10 +127,28 @@ export default function Navbar({
             ) {
                 setSearchOpen(false);
             }
+            if (loginDropdownRef.current && !loginDropdownRef.current.contains(event.target)) {
+                setLoginDropdownOpen(false);
+            }
+            if (registerDropdownRef.current && !registerDropdownRef.current.contains(event.target)) {
+                setRegisterDropdownOpen(false);
+            }
+        };
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setSearchOpen(false);
+                setLoginDropdownOpen(false);
+                setRegisterDropdownOpen(false);
+            }
         };
 
         document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
     }, []);
 
     const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
@@ -656,12 +678,131 @@ export default function Navbar({
                                     </a>
                                 ) : (
                                     <div className="d-flex align-items-center">
-                                        <a href={auth.login_url} className="btn-golden-action-outline" style={{ marginRight: '14px' }}>
-                                            <i className="fa fa-sign-in me-1"></i> {t.login}
-                                        </a>
-                                        <a href={auth.register_url} className="btn-golden-action">
-                                            <i className="fa fa-user-plus me-1"></i> {t.register}
-                                        </a>
+                                        {/* Login Dropdown */}
+                                        <div className="position-relative auth-dropdown-wrapper" ref={loginDropdownRef}>
+                                            <button
+                                                type="button"
+                                                className="btn-golden-action-outline d-inline-flex align-items-center"
+                                                onClick={() => {
+                                                    setLoginDropdownOpen(prev => !prev);
+                                                    setRegisterDropdownOpen(false);
+                                                }}
+                                                aria-expanded={loginDropdownOpen}
+                                                style={{ marginRight: '14px', cursor: 'pointer' }}
+                                            >
+                                                <i className="fa fa-sign-in me-1"></i>
+                                                <span>{t.login || (lang === 'bn' ? 'লগইন' : 'Login')}</span>
+                                                <i className={`fa fa-chevron-${loginDropdownOpen ? 'up' : 'down'} ms-2`} style={{ fontSize: '10px' }}></i>
+                                            </button>
+
+                                            {loginDropdownOpen && (
+                                                <div className="auth-portal-dropdown-menu shadow-lg">
+                                                    <div className="auth-dropdown-header">
+                                                        <span className="auth-dropdown-title">
+                                                            <i className="fa fa-lock text-warning me-1"></i>
+                                                            {lang === 'bn' ? 'লগইন ও প্রবেশ পোর্টাল' : 'Portal Login Access'}
+                                                        </span>
+                                                    </div>
+
+                                                    <a href={routes.customer_login || routes.login || auth.customer_login_url || auth.login_url || '/login'} className="auth-dropdown-item" onClick={() => setLoginDropdownOpen(false)}>
+                                                        <div className="auth-icon-badge bg-emerald">
+                                                            <i className="fa fa-user"></i>
+                                                        </div>
+                                                        <div className="auth-item-info">
+                                                            <div className="auth-item-title">{lang === 'bn' ? 'কাস্টমার লগইন' : 'Customer Login'}</div>
+                                                            <div className="auth-item-sub">{lang === 'bn' ? 'কেনাকাটা ও সাধারণ গ্রাহক একাউন্ট' : 'Shopper & Customer Account'}</div>
+                                                        </div>
+                                                        <i className="fa fa-angle-right auth-arrow"></i>
+                                                    </a>
+
+                                                    <a href={routes.agent_login || auth.agent_login_url || '/agent/login'} className="auth-dropdown-item" onClick={() => setLoginDropdownOpen(false)}>
+                                                        <div className="auth-icon-badge bg-amber">
+                                                            <i className="fa fa-handshake-o"></i>
+                                                        </div>
+                                                        <div className="auth-item-info">
+                                                            <div className="auth-item-title">{lang === 'bn' ? 'এজেন্ট পয়েন্ট লগইন' : 'Agent Point Login'}</div>
+                                                            <div className="auth-item-sub">{lang === 'bn' ? 'মাসিক বাজার ডেলিভারি হাব ও পয়েন্ট' : 'Delivery Hub & Cash Collection'}</div>
+                                                        </div>
+                                                        <i className="fa fa-angle-right auth-arrow"></i>
+                                                    </a>
+
+                                                    <a href={routes.supplier_login || auth.supplier_login_url || '/supplier/login'} className="auth-dropdown-item" onClick={() => setLoginDropdownOpen(false)}>
+                                                        <div className="auth-icon-badge bg-orange">
+                                                            <i className="fa fa-truck"></i>
+                                                        </div>
+                                                        <div className="auth-item-info">
+                                                            <div className="auth-item-title">{lang === 'bn' ? 'সাপ্লায়ার লগইন' : 'Supplier Login'}</div>
+                                                            <div className="auth-item-sub">{lang === 'bn' ? 'পণ্য সরবরাহ, চালান ও লেজার পোর্টাল' : 'Product Supply & Invoices'}</div>
+                                                        </div>
+                                                        <i className="fa fa-angle-right auth-arrow"></i>
+                                                    </a>
+
+                                                    <div className="auth-dropdown-divider"></div>
+
+                                                    <a href={routes.admin_login || auth.admin_login_url || '/admin/login'} className="auth-dropdown-item admin-item" onClick={() => setLoginDropdownOpen(false)}>
+                                                        <div className="auth-icon-badge bg-indigo">
+                                                            <i className="fa fa-shield"></i>
+                                                        </div>
+                                                        <div className="auth-item-info">
+                                                            <div className="auth-item-title">{lang === 'bn' ? 'অ্যাডমিন ও স্টাফ লগইন' : 'Admin & Staff Portal'}</div>
+                                                            <div className="auth-item-sub">{lang === 'bn' ? 'সিস্টেম সেন্ট্রাল কন্ট্রোল প্যানেল' : 'System Administration & ERP'}</div>
+                                                        </div>
+                                                        <i className="fa fa-angle-right auth-arrow"></i>
+                                                    </a>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Register Dropdown */}
+                                        <div className="position-relative auth-dropdown-wrapper" ref={registerDropdownRef}>
+                                            <button
+                                                type="button"
+                                                className="btn-golden-action d-inline-flex align-items-center"
+                                                onClick={() => {
+                                                    setRegisterDropdownOpen(prev => !prev);
+                                                    setLoginDropdownOpen(false);
+                                                }}
+                                                aria-expanded={registerDropdownOpen}
+                                                style={{ cursor: 'pointer' }}
+                                            >
+                                                <i className="fa fa-user-plus me-1"></i>
+                                                <span>{t.register || (lang === 'bn' ? 'রেজিস্ট্রেশন' : 'Register')}</span>
+                                                <i className={`fa fa-chevron-${registerDropdownOpen ? 'up' : 'down'} ms-2`} style={{ fontSize: '10px' }}></i>
+                                            </button>
+
+                                            {registerDropdownOpen && (
+                                                <div className="auth-portal-dropdown-menu shadow-lg">
+                                                    <div className="auth-dropdown-header">
+                                                        <span className="auth-dropdown-title">
+                                                            <i className="fa fa-user-plus text-success me-1"></i>
+                                                            {lang === 'bn' ? 'নতুন একাউন্ট নিবন্ধন' : 'Create New Account'}
+                                                        </span>
+                                                    </div>
+
+                                                    <a href={routes.customer_register || routes.register_referlink || routes.register || auth.customer_register_url || auth.register_url || '/user/register'} className="auth-dropdown-item" onClick={() => setRegisterDropdownOpen(false)}>
+                                                        <div className="auth-icon-badge bg-emerald">
+                                                            <i className="fa fa-user"></i>
+                                                        </div>
+                                                        <div className="auth-item-info">
+                                                            <div className="auth-item-title">{lang === 'bn' ? 'কাস্টমার রেজিস্ট্রেশন' : 'Customer Registration'}</div>
+                                                            <div className="auth-item-sub">{lang === 'bn' ? 'নতুন গ্রাহক ও সাধারণ মেম্বারশিপ' : 'New Shopper & Member Account'}</div>
+                                                        </div>
+                                                        <i className="fa fa-angle-right auth-arrow"></i>
+                                                    </a>
+
+                                                    <a href={routes.supplier_register || auth.supplier_register_url || '/supplier/register'} className="auth-dropdown-item" onClick={() => setRegisterDropdownOpen(false)}>
+                                                        <div className="auth-icon-badge bg-orange">
+                                                            <i className="fa fa-truck"></i>
+                                                        </div>
+                                                        <div className="auth-item-info">
+                                                            <div className="auth-item-title">{lang === 'bn' ? 'সাপ্লায়ার রেজিস্ট্রেশন' : 'Supplier Registration'}</div>
+                                                            <div className="auth-item-sub">{lang === 'bn' ? 'পাইকারি মার্চেন্ট ও ভেন্ডর পার্টনার' : 'Vendor & Supply Partner Signup'}</div>
+                                                        </div>
+                                                        <i className="fa fa-angle-right auth-arrow"></i>
+                                                    </a>
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 )}
                             </div>
@@ -731,15 +872,76 @@ export default function Navbar({
                         ) : (
                             <div>
                                 <div className="small text-muted mb-2 fw-bold text-center">
-                                    {lang === 'bn' ? 'একাউন্টে প্রবেশ করুন অথবা নিবন্ধন করুন' : 'Sign in to account or register'}
+                                    <i className="fa fa-users text-warning me-1"></i>
+                                    {lang === 'bn' ? 'পোর্টাল নির্বাচন করুন (লগইন ও রেজিস্ট্রেশন)' : 'Select Portal (Login & Register)'}
                                 </div>
-                                <div className="d-flex align-items-center">
-                                    <a href={auth.login_url} className="mobile-drawer-btn-login flex-fill text-center py-2 text-decoration-none" style={{ marginRight: '10px' }}>
-                                        <i className="fa fa-sign-in me-1"></i> {t.login}
-                                    </a>
-                                    <a href={auth.register_url} className="mobile-drawer-btn-register flex-fill text-center py-2 text-decoration-none">
-                                        <i className="fa fa-user-plus me-1"></i> {t.register}
-                                    </a>
+
+                                <div className="d-flex flex-column gap-2">
+                                    {/* Customer Portal Card */}
+                                    <div className="p-2 bg-white rounded-3 shadow-sm border">
+                                        <div className="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                            <div className="d-flex align-items-center gap-2">
+                                                <span className="badge rounded-circle p-1 bg-success text-white"><i className="fa fa-user"></i></span>
+                                                <span className="small fw-bold text-dark">{lang === 'bn' ? 'কাস্টমার পোর্টাল' : 'Customer Portal'}</span>
+                                            </div>
+                                            <small className="text-muted">{lang === 'bn' ? 'গ্রাহক' : 'Shopper'}</small>
+                                        </div>
+                                        <div className="d-flex gap-2">
+                                            <a href={routes.customer_login || routes.login || auth.login_url || '/login'} className="btn btn-sm btn-outline-dark flex-fill fw-bold py-1 text-decoration-none" style={{ fontSize: '12px' }}>
+                                                <i className="fa fa-sign-in me-1"></i> {lang === 'bn' ? 'লগইন' : 'Login'}
+                                            </a>
+                                            <a href={routes.customer_register || routes.register_referlink || routes.register || auth.register_url || '/user/register'} className="btn btn-sm btn-success flex-fill fw-bold py-1 text-decoration-none text-white" style={{ fontSize: '12px' }}>
+                                                <i className="fa fa-user-plus me-1"></i> {lang === 'bn' ? 'রেজিস্টার' : 'Register'}
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    {/* Agent Point Portal Card */}
+                                    <div className="p-2 bg-white rounded-3 shadow-sm border">
+                                        <div className="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                            <div className="d-flex align-items-center gap-2">
+                                                <span className="badge rounded-circle p-1 bg-warning text-dark"><i className="fa fa-handshake-o"></i></span>
+                                                <span className="small fw-bold text-dark">{lang === 'bn' ? 'এজেন্ট পয়েন্ট হাব' : 'Agent Point Hub'}</span>
+                                            </div>
+                                            <small className="text-muted">{lang === 'bn' ? 'ডেলিভারি' : 'Delivery'}</small>
+                                        </div>
+                                        <a href={routes.agent_login || auth.agent_login_url || '/agent/login'} className="btn btn-sm btn-outline-warning w-100 fw-bold py-1 text-decoration-none text-dark" style={{ fontSize: '12px', background: '#fffbeb' }}>
+                                            <i className="fa fa-sign-in me-1"></i> {lang === 'bn' ? 'এজেন্ট পয়েন্ট লগইন' : 'Agent Login'}
+                                        </a>
+                                    </div>
+
+                                    {/* Supplier Portal Card */}
+                                    <div className="p-2 bg-white rounded-3 shadow-sm border">
+                                        <div className="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                            <div className="d-flex align-items-center gap-2">
+                                                <span className="badge rounded-circle p-1 bg-info text-white"><i className="fa fa-truck"></i></span>
+                                                <span className="small fw-bold text-dark">{lang === 'bn' ? 'সাপ্লায়ার পোর্টাল' : 'Supplier Portal'}</span>
+                                            </div>
+                                            <small className="text-muted">{lang === 'bn' ? 'ভেন্ডর' : 'Vendor'}</small>
+                                        </div>
+                                        <div className="d-flex gap-2">
+                                            <a href={routes.supplier_login || auth.supplier_login_url || '/supplier/login'} className="btn btn-sm btn-outline-primary flex-fill fw-bold py-1 text-decoration-none" style={{ fontSize: '12px' }}>
+                                                <i className="fa fa-sign-in me-1"></i> {lang === 'bn' ? 'লগইন' : 'Login'}
+                                            </a>
+                                            <a href={routes.supplier_register || auth.supplier_register_url || '/supplier/register'} className="btn btn-sm btn-primary flex-fill fw-bold py-1 text-decoration-none text-white" style={{ fontSize: '12px' }}>
+                                                <i className="fa fa-user-plus me-1"></i> {lang === 'bn' ? 'রেজিস্টার' : 'Register'}
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    {/* Admin & Staff Portal Card */}
+                                    <div className="p-2 bg-white rounded-3 shadow-sm border">
+                                        <div className="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                            <div className="d-flex align-items-center gap-2">
+                                                <span className="badge rounded-circle p-1 bg-secondary text-white"><i className="fa fa-shield"></i></span>
+                                                <span className="small fw-bold text-dark">{lang === 'bn' ? 'অ্যাডমিন ও স্টাফ' : 'Admin & Staff'}</span>
+                                            </div>
+                                            <small className="text-muted">{lang === 'bn' ? 'কন্ট্রোল' : 'Control'}</small>
+                                        </div>
+                                        <a href={routes.admin_login || auth.admin_login_url || '/admin/login'} className="btn btn-sm btn-outline-secondary w-100 fw-bold py-1 text-decoration-none text-dark" style={{ fontSize: '12px' }}>
+                                            <i className="fa fa-lock me-1"></i> {lang === 'bn' ? 'অ্যাডমিন লগইন' : 'Admin Portal Login'}
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         )}
