@@ -155,7 +155,45 @@ class PortalLoginController extends Controller
                 "Cross-portal login blocked: User {$user->username} attempted to enter {$portal} portal"
             );
 
-            return back()->withInput($request->only('username'))->with('error', 'Unauthorized Portal Access: আপনি এই পোর্টালে প্রবেশের অনুমতিপ্রাপ্ত নন! অনুগ্রহ করে আপনার নির্ধারিত পোর্টালে লগইন করুন।');
+            $roleNames = [
+                'supplier' => 'সাপ্লায়ার (Supplier)',
+                'seller' => 'সাপ্লায়ার (Supplier)',
+                'agent' => 'এজেন্ট পয়েন্ট (Agent)',
+                'agent_manager' => 'এজেন্ট ম্যানেজার (Agent Manager)',
+                'super_admin' => 'সুপার এডমিন (Super Admin)',
+                'admin' => 'এডমিন (Admin)',
+                'manager' => 'ম্যানেজার (Manager)',
+                'employee' => 'এমপ্লয়ী (Employee)',
+                'staff' => 'স্টাফ (Staff)',
+                'support_lead' => 'সাপোর্ট লিড (Support Lead)',
+                'support_agent' => 'সাপোর্ট এজেন্ট (Support Agent)',
+                'security_analyst' => 'সিকিউরিটি অ্যানালিস্ট (Security Analyst)',
+                'auditor' => 'অডিটর (Auditor)',
+                'user' => 'কাস্টমার (Customer)',
+                'customer' => 'কাস্টমার (Customer)',
+            ];
+            $roleNameBn = $roleNames[$user->role] ?? $user->role;
+
+            $portalUrls = [
+                'supplier' => url('/supplier/login'),
+                'seller' => url('/supplier/login'),
+                'agent' => url('/agent/login'),
+                'agent_manager' => url('/agent/login'),
+                'admin' => url('/admin/login'),
+                'super_admin' => url('/admin/login'),
+                'manager' => url('/manager/login'),
+                'employee' => url('/employee/login'),
+                'staff' => url('/staff/login'),
+                'support_lead' => url('/support/login'),
+                'support_agent' => url('/support/login'),
+                'security_analyst' => url('/security/login'),
+                'auditor' => url('/audit/login'),
+                'user' => url('/login'),
+                'customer' => url('/login'),
+            ];
+            $correctLoginUrl = $portalUrls[$user->role] ?? url('/login');
+
+            return back()->withInput($request->only('username'))->with('error', "অননুমোদিত পোর্টাল: আপনার একাউন্টটি একটি '{$roleNameBn}' একাউন্ট। আপনি ভুল করে অন্য পোর্টালে লগইন করার চেষ্টা করছেন। অনুগ্রহ করে আপনার নির্ধারিত পোর্টালে লগইন করুন: {$correctLoginUrl}");
         }
 
         // Clear rate limiter
