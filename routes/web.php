@@ -516,6 +516,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminCheck'], function () {
     Route::get('/suppliers/show/{id}', [AdminSupplierController::class, 'show'])->name('admin.suppliers.show');
     Route::get('/suppliers/verify-supplies', [AdminSupplierController::class, 'pendingSupplies'])->name('admin.suppliers.pending_supplies');
     Route::get('/suppliers/supply/approve/{id}', [AdminSupplierController::class, 'approveSupply'])->name('admin.suppliers.supply.approve');
+    Route::post('/suppliers/supply/dispatch-agent/{id}', [AdminSupplierController::class, 'dispatchToAgent'])->name('admin.suppliers.supply.dispatch_agent');
     Route::get('/suppliers/supply/reject/{id}', [AdminSupplierController::class, 'rejectSupply'])->name('admin.suppliers.supply.reject');
     Route::post('/suppliers/supply/reject-post/{id}', [AdminSupplierController::class, 'rejectSupply'])->name('admin.suppliers.supply.reject_post');
     Route::post('/suppliers/payment/store', [AdminSupplierController::class, 'storePayment'])->name('admin.suppliers.payment.store');
@@ -1232,3 +1233,17 @@ $registerSuperShopModule('admin/supershop', 'admin.supershop.');
 
 // 2. Direct clean URL prefix: supershop/*
 $registerSuperShopModule('supershop', 'supershop.');
+
+// Notification Handling
+Route::middleware(['auth'])->group(function () {
+    Route::get('/notifications/read/{id}', function ($id) {
+        $notif = \App\Models\AppNotification::find($id);
+        if ($notif) {
+            $notif->update(['is_read' => true]);
+            if ($notif->link) {
+                return redirect($notif->link);
+            }
+        }
+        return redirect()->back();
+    })->name('notifications.read');
+});

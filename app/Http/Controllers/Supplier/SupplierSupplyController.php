@@ -19,12 +19,14 @@ class SupplierSupplyController extends Controller
         $user = User::with('supplierProfile')->findOrFail($supplierId);
 
         $supplies = SupplierSupply::where('supplier_id', $supplierId)->get();
-        $approvedSupplies = $supplies->where('status', 'approved');
+        $approvedSupplies = $supplies->whereIn('status', ['approved', 'dispatched_to_agent', 'received_by_agent']);
         $payments = SupplierPayment::where('supplier_id', $supplierId)->get();
 
         $totalSuppliesCount = $supplies->count();
         $approvedCount = $approvedSupplies->count();
         $pendingCount = $supplies->where('status', 'pending')->count();
+        $dispatchedCount = $supplies->where('status', 'dispatched_to_agent')->count();
+        $receivedCount = $supplies->where('status', 'received_by_agent')->count();
         $rejectedCount = $supplies->where('status', 'rejected')->count();
 
         $totalQuantitySupplied = $approvedSupplies->sum('quantity');
@@ -54,7 +56,10 @@ class SupplierSupplyController extends Controller
 
     public function index()
     {
-        $supplies = SupplierSupply::where('supplier_id', Auth::id())->orderBy('created_at', 'desc')->get();
+        $supplies = SupplierSupply::with(['agentPoint', 'dispatch', 'agentUser'])
+            ->where('supplier_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->get();
         return view('supplier.supplies.index', compact('supplies'));
     }
 
@@ -131,6 +136,19 @@ class SupplierSupplyController extends Controller
             ]);
         }
 
+        // Notify Admin about new supply entry
+        $supplierUser = Auth::user();
+        $companyName = optional($supplierUser->supplierProfile)->company_name ?? $supplierUser->name;
+        \App\Models\AppNotification::createNotification(
+            "নতুন পণ্য সরবরাহ এন্ট্রি",
+            "সাপ্লায়ার {$companyName} চালান নং [{$request->invoice_no}] এন্ট্রি করেছেন। ভেরিফাই ও এজেন্ট পয়েন্টে প্রেরণের অপেক্ষায়।",
+            'admin',
+            null,
+            route('admin.suppliers.pending_supplies'),
+            'supply_created',
+            ['invoice_no' => $request->invoice_no, 'supplier_id' => Auth::id()]
+        );
+
         return redirect()->route('supplier.supplies.index')->with('success', 'পণ্য সরবরাহ এন্ট্রি সফলভাবে সম্পন্ন হয়েছে! অ্যাডমিন অনুমোদনের পর লেজারে যুক্ত হবে।');
     }
 
@@ -140,7 +158,10 @@ class SupplierSupplyController extends Controller
         $supplier = User::with(['supplierProfile'])->findOrFail($supplierId);
 
         $openingBalance = $supplier->supplierProfile ? $supplier->supplierProfile->opening_balance : 0;
-        $approvedSupplies = SupplierSupply::where('supplier_id', $supplierId)->where('status', 'approved')->orderBy('supply_date', 'asc')->get();
+        $approvedSupplies = SupplierSupply::where('supplier_id', $supplierId)
+            ->whereIn('status', ['approved', 'dispatched_to_agent', 'received_by_agent'])
+            ->orderBy('supply_date', 'asc')
+            ->get();
         $payments = SupplierPayment::where('supplier_id', $supplierId)->orderBy('payment_date', 'asc')->get();
 
         $totalSupply = $approvedSupplies->sum('total_amount');

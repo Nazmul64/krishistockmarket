@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AgentPoint;
+use App\Models\AgentPointDispatch;
+use App\Models\AgentPointDispatchItem;
+use App\Models\AppNotification;
 use App\Models\MonthlyBazaarItem;
 use App\Models\SupplierPayment;
 use App\Models\SupplierProfile;
@@ -114,7 +118,8 @@ class AdminSupplierController extends Controller
 
         $openingBalance = $supplier->supplierProfile ? $supplier->supplierProfile->opening_balance : 0;
 
-        $approvedSuppliesQuery = SupplierSupply::where('supplier_id', $id)->where('status', 'approved');
+        $approvedSuppliesQuery = SupplierSupply::where('supplier_id', $id)
+            ->whereIn('status', ['approved', 'dispatched_to_agent', 'received_by_agent']);
         if ($request->filled('start_date') && $request->filled('end_date')) {
             $approvedSuppliesQuery->whereBetween('supply_date', [$request->start_date, $request->end_date]);
         }
@@ -220,8 +225,96 @@ class AdminSupplierController extends Controller
 
     public function pendingSupplies()
     {
-        $supplies = SupplierSupply::with('supplier.supplierProfile')->orderBy('created_at', 'desc')->get();
-        return view('admin.suppliers.pending_supplies', compact('supplies'));
+        $supplies = SupplierSupply::with(['supplier.supplierProfile', 'agentPoint', 'dispatch', 'agentUser'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+        $agentPoints = AgentPoint::where('status', 'active')->orderBy('name')->get();
+        return view('admin.suppliers.pending_supplies', compact('supplies', 'agentPoints'));
+    }
+
+    public function dispatchToAgent(Request $request, $id)
+    {
+        $request->validate([
+            'agent_point_id' => 'required|exists:agent_points,id',
+            'dispatch_date'  => 'required|date',
+            'vehicle_info'   => 'nullable|string|max:255',
+            'driver_info'    => 'nullable|string|max:255',
+            'driver_mobile'  => 'nullable|string|max:50',
+            'delivery_note'  => 'nullable|string',
+            'dispatch_note'  => 'nullable|string',
+        ]);
+
+        $supply = SupplierSupply::with('supplier.supplierProfile')->findOrFail($id);
+        $point = AgentPoint::findOrFail($request->agent_point_id);
+
+        DB::transaction(function () use ($request, $supply, $point) {
+            $dispatchCount = AgentPointDispatch::count() + 1;
+            $dispatchNo = 'DSP-' . date('Ym') . '-' . str_pad($dispatchCount, 4, '0', STR_PAD_LEFT);
+
+            $dispatch = AgentPointDispatch::create([
+                'dispatch_no'        => $dispatchNo,
+                'distribution_month' => date('F', strtotime($request->dispatch_date)),
+                'distribution_year'  => date('Y', strtotime($request->dispatch_date)),
+                'agent_point_id'     => $point->id,
+                'supplier_id'        => $supply->supplier_id,
+                'supplier_supply_id' => $supply->id,
+                'supply_flow'        => 'direct_agent_supply',
+                'area'               => $point->area ?? $point->district ?? 'Agent Area',
+                'vehicle_info'       => $request->vehicle_info ?? $supply->delivery_note,
+                'driver_info'        => $request->driver_info,
+                'driver_mobile'      => $request->driver_mobile,
+                'delivery_note'      => $request->delivery_note ?? $supply->delivery_note,
+                'dispatch_note'      => $request->dispatch_note ?? "চালান [{$supply->invoice_no}] সরাসরি এজেন্ট পয়েন্টে বরাদ্দ",
+                'dispatch_date'      => $request->dispatch_date,
+                'dispatched_by'      => Auth::id(),
+                'status'             => 'in_transit',
+            ]);
+
+            AgentPointDispatchItem::create([
+                'dispatch_id'       => $dispatch->id,
+                'product_name'      => $supply->product_name,
+                'unit'              => $supply->unit,
+                'sent_quantity'     => $supply->quantity,
+                'received_quantity' => 0,
+                'short_quantity'    => 0,
+                'damaged_quantity'  => 0,
+            ]);
+
+            $supply->update([
+                'status'         => 'dispatched_to_agent',
+                'agent_point_id' => $point->id,
+                'dispatch_id'    => $dispatch->id,
+                'dispatched_at'  => now(),
+                'dispatched_by'  => Auth::id(),
+                'approved_by'    => Auth::id(),
+                'approved_at'    => now(),
+                'delivery_note'  => $request->delivery_note ?? $supply->delivery_note,
+            ]);
+
+            // Notify Agent
+            AppNotification::createNotification(
+                "নতুন পণ্যের চালান বরাদ্দ",
+                "চালান নং [{$dispatchNo}] ({$supply->product_name}: {$supply->quantity} {$supply->unit}) আপনার '{$point->name}' পয়েন্টে পাঠানো হয়েছে। পণ্য বুঝে পাওয়ার পর প্রাপ্তি নিশ্চিত করুন।",
+                'agent',
+                $point->agent_user_id,
+                route('agent.stock.incoming'),
+                'supply_dispatched',
+                ['dispatch_id' => $dispatch->id, 'supply_id' => $supply->id]
+            );
+
+            // Notify Supplier
+            AppNotification::createNotification(
+                "চালান অনুমোদিত ও এজেন্ট পয়েন্টে প্রেরিত",
+                "আপনার চালান নং [{$supply->invoice_no}] এডমিন কর্তৃক অনুমোদিত হয়েছে এবং '{$point->name}'-এ পাঠানো হয়েছে।",
+                'supplier',
+                $supply->supplier_id,
+                route('supplier.supplies.index'),
+                'supply_dispatched',
+                ['supply_id' => $supply->id]
+            );
+        });
+
+        return redirect()->back()->with('success', "চালানটি সফলভাবে অনুমোদন করে '{$point->name}' পয়েন্টে পাঠানো হয়েছে!");
     }
 
     public function approveSupply($id)
@@ -254,6 +347,16 @@ class AdminSupplierController extends Controller
                 'status' => 'active',
             ]);
         }
+
+        // Notify Supplier
+        AppNotification::createNotification(
+            "চালান অনুমোদিত (সেন্ট্রাল ওয়্যারহাউজ)",
+            "আপনার চালান নং [{$supply->invoice_no}] ({$supply->product_name}) এডমিন কর্তৃক অনুমোদিত হয়েছে এবং সেন্ট্রাল স্টকে জমা হয়েছে।",
+            'supplier',
+            $supply->supplier_id,
+            route('supplier.supplies.index'),
+            'supply_approved'
+        );
 
         return redirect()->back()->with('success', 'পণ্য সরবরাহ সফলভাবে অনুমোদন করা হয়েছে এবং সেন্ট্রাল স্টক বৃদ্ধি করা হয়েছে!');
     }

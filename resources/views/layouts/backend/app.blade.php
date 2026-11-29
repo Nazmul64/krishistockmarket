@@ -244,11 +244,60 @@
                         </li>
 
                         <!-- Notifications Bell -->
-                        <li class="nav-item position-relative">
-                            <a href="javascript:void(0)" class="nav-link btn-header-icon position-relative" title="Notifications">
+                        @php
+                            $backendUserNotifications = Auth::check() 
+                                ? \App\Models\AppNotification::forUser(Auth::user())->latest()->take(8)->get()
+                                : collect();
+                            $backendUnreadNotifCount = Auth::check()
+                                ? \App\Models\AppNotification::forUser(Auth::user())->where('is_read', false)->count()
+                                : 0;
+                        @endphp
+                        <li class="nav-item dropdown position-relative">
+                            <a href="#" class="nav-link btn-header-icon position-relative dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
                                 <i class="fa fa-bell-o"></i>
-                                <span class="header-badge-count">5</span>
+                                @if($backendUnreadNotifCount > 0)
+                                    <span class="header-badge-count bg-danger">{{ $backendUnreadNotifCount }}</span>
+                                @endif
                             </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg py-0 border-0 rounded-3 mt-2" style="width: 330px; max-height: 420px; overflow-y: auto; z-index: 1060;">
+                                <li class="p-3 bg-primary text-white d-flex justify-content-between align-items-center rounded-top">
+                                    <span class="fw-bold fs-6"><i class="fa fa-bell me-1"></i> নোটিফিকেশন</span>
+                                    @if($backendUnreadNotifCount > 0)
+                                        <span class="badge bg-danger text-white">{{ $backendUnreadNotifCount }} নতুন</span>
+                                    @else
+                                        <span class="badge bg-light text-primary">সব পঠিত</span>
+                                    @endif
+                                </li>
+                                @forelse($backendUserNotifications as $notif)
+                                    <li>
+                                        <a href="{{ route('notifications.read', $notif->id) }}" class="dropdown-item p-2 border-bottom d-flex align-items-start {{ $notif->is_read ? 'bg-white' : 'bg-light' }}">
+                                            <div class="me-2 mt-1">
+                                                @if($notif->type == 'supply_received')
+                                                    <span class="badge bg-success rounded-circle p-2"><i class="fa fa-check"></i></span>
+                                                @elseif($notif->type == 'supply_dispatched')
+                                                    <span class="badge bg-info rounded-circle p-2"><i class="fa fa-truck"></i></span>
+                                                @elseif($notif->type == 'supply_created')
+                                                    <span class="badge bg-warning rounded-circle p-2"><i class="fa fa-file-text-o"></i></span>
+                                                @else
+                                                    <span class="badge bg-primary rounded-circle p-2"><i class="fa fa-bell"></i></span>
+                                                @endif
+                                            </div>
+                                            <div style="white-space: normal; font-size: 12px; width: 100%;">
+                                                <div class="fw-bold text-dark">{{ $notif->title }}</div>
+                                                <div class="text-muted" style="font-size: 11px;">{{ Str::limit($notif->message, 85) }}</div>
+                                                <div class="text-secondary mt-1" style="font-size: 10px;">
+                                                    <i class="fa fa-clock-o"></i> {{ $notif->created_at->diffForHumans() }}
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                @empty
+                                    <li class="p-4 text-center text-muted small">
+                                        <i class="fa fa-bell-slash-o fa-2x d-block mb-2 text-secondary"></i>
+                                        কোন নতুন নোটিফিকেশন নেই
+                                    </li>
+                                @endforelse
+                            </ul>
                         </li>
 
                         <!-- Messages -->

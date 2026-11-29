@@ -196,13 +196,20 @@
                                                     </div>
 
                                                     <div class="row g-3">
-                                                        <div class="col-md-6">
-                                                            <label class="form-label fw-semibold">Upload Challan / Receipt Copy (চালান/রসিদের ছবি বা পিডিএফ)</label>
-                                                            <input type="file" name="receive_attachment" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                                                        <div class="col-md-12">
+                                                            <div class="p-3 rounded bg-light border border-success">
+                                                                <label class="form-label fw-bold text-success mb-1">
+                                                                    <i class="fa fa-commenting me-1"></i> এজেন্টের প্রাপ্তি স্বীকার ও মন্তব্য (Receiving Confirmation Note) <span class="text-danger">*</span>
+                                                                </label>
+                                                                <textarea name="notes" rows="2" class="form-control fw-bold text-dark" placeholder="যেমন: হ্যাঁ মাল পাইছি। সবকিছু বুঝিয়ে পাইছি।" required>হ্যাঁ মাল পাইছি। সবকিছু বুঝিয়ে পাইছি।</textarea>
+                                                                <small class="text-muted d-block mt-1">
+                                                                    <i class="fa fa-info-circle text-info"></i> এই মন্তব্যটি সরাসরি <strong>সাপ্লায়ার</strong> এবং <strong>এডমিন</strong> উভয়ের ড্যাশবোর্ডে নোটিফিকেশন ও ট্র্যাকিং স্ট্যাটাস হিসেবে প্রদর্শিত হবে।
+                                                                </small>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-md-6">
-                                                            <label class="form-label fw-semibold">Receiving Notes (কোনো বিশেষ মন্তব্য থাকলে)</label>
-                                                            <textarea name="notes" rows="2" class="form-control" placeholder="মন্তব্য লিখুন..."></textarea>
+                                                        <div class="col-md-12">
+                                                            <label class="form-label fw-semibold">Upload Challan / Receipt Copy (চালান/রসিদের ছবি বা পিডিএফ - ঐচ্ছিক)</label>
+                                                            <input type="file" name="receive_attachment" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
                                                         </div>
                                                     </div>
                                                 </div>

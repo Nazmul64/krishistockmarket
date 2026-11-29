@@ -263,6 +263,53 @@ class AgentPortalController extends Controller
                 'receive_attachment' => $attachmentPath ?? $dispatch->receive_attachment,
             ]);
 
+            // Sync with SupplierSupply if this dispatch originated from a Supplier
+            $supply = null;
+            if ($dispatch->supplier_supply_id) {
+                $supply = \App\Models\SupplierSupply::find($dispatch->supplier_supply_id);
+            } elseif ($dispatch->supplier_id) {
+                $supply = \App\Models\SupplierSupply::where('dispatch_id', $dispatch->id)->first();
+            }
+
+            if ($supply) {
+                $totalRecQty = $dispatch->items()->sum('received_quantity');
+                $agentNote = !empty($request->notes) ? trim($request->notes) : 'হ্যাঁ মাল পাইছি। সবকিছু বুঝিয়ে পাইছি।';
+
+                $supply->update([
+                    'status'             => 'received_by_agent',
+                    'received_quantity'  => $totalRecQty ?: $supply->quantity,
+                    'agent_receive_note' => $agentNote,
+                    'agent_received_at'  => now(),
+                    'agent_user_id'      => Auth::id(),
+                    'agent_point_id'     => $point->id,
+                ]);
+
+                $supplier = \App\Models\User::find($supply->supplier_id);
+                $supplierName = $supplier ? $supplier->name : 'সাপ্লায়ার';
+
+                // 1. Send Notification to Supplier
+                \App\Models\AppNotification::createNotification(
+                    "এজেন্ট পয়েন্ট মাল বুঝে পেয়েছে",
+                    "আপনার চালান নং [{$supply->invoice_no}] ({$supply->product_name}) '{$point->name}' কর্তৃক সফলভাবে গৃহীত হয়েছে। এজেন্টের মন্তব্য: \"{$agentNote}\"",
+                    'supplier',
+                    $supply->supplier_id,
+                    route('supplier.supplies.index'),
+                    'supply_received',
+                    ['supply_id' => $supply->id, 'dispatch_id' => $dispatch->id]
+                );
+
+                // 2. Send Notification to Admin
+                \App\Models\AppNotification::createNotification(
+                    "এজেন্ট পয়েন্ট পণ্য গ্রহণ নিশ্চিত করেছে",
+                    "চালান নং [{$supply->invoice_no}] ({$supply->product_name}, সরবরাহকারী: {$supplierName}) '{$point->name}' কর্তৃক গৃহীত হয়েছে। এজেন্টের মন্তব্য: \"{$agentNote}\"",
+                    'admin',
+                    null,
+                    route('admin.suppliers.pending_supplies'),
+                    'supply_received',
+                    ['supply_id' => $supply->id, 'dispatch_id' => $dispatch->id]
+                );
+            }
+
             DB::commit();
 
             return redirect()->route('agent.stock.incoming')
