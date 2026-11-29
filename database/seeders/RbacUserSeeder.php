@@ -22,10 +22,10 @@ class RbacUserSeeder extends Seeder
         $users = [
             [
                 'name'         => 'সুপার এডমিন (Super Admin)',
-                'username'     => 'superadmin',
-                'email'        => 'ekrishisheba123@gmail.com',
+                'username'     => 'admin',
+                'email'        => 'admin@gmail.com',
                 'phone'        => '01711000001',
-                'password'     => 'ekrishisheba123@gmail.com',
+                'password'     => 'admin@gmail.com',
                 'role'         => 'super_admin',
                 'role_code'    => 'super_admin',
                 'user_type_id' => $internalType ? $internalType->id : null,

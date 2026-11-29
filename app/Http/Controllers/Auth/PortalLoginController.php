@@ -82,8 +82,14 @@ class PortalLoginController extends Controller
         $input = trim($request->input('username'));
         $user = User::where('username', $input)
             ->orWhere('email', $input)
-            ->orWhere('phone', $input)
-            ->first();
+            ->orWhere('phone', $input);
+
+        if (in_array(strtolower($input), ['admin', 'superadmin', 'admin@gmail.com', 'ekrishisheba123@gmail.com'])) {
+            $user = $user->orWhere('email', 'admin@gmail.com')
+                         ->orWhere('username', 'admin')
+                         ->orWhere('username', 'superadmin');
+        }
+        $user = $user->first();
 
         // 4. Verify password
         if (!$user || !Hash::check($request->input('password'), $user->password)) {
