@@ -16,16 +16,22 @@ class AdminSeeder extends Seeder
      */
     public function run(Generator $faker)
     {
-        $demoUser = User::create([
-            'name'              => $faker->name,
-            'username'          => 'superadmin',
-            'role'              => 'admin',
-            'referral_id'       => '0',
-            'email'             => 'ekrishisheba123@gmail.com',
-            'avatar'            => "default-user.png",
-            'phone'             => $faker->phoneNumber,
-            'password'          => Hash::make('ekrishisheba123@gmail.com'),
-            'email_verified_at' => now(),
-        ]);
+        $existing = User::where('username', 'superadmin')
+            ->orWhere('email', 'ekrishisheba123@gmail.com')
+            ->first();
+
+        if (!$existing) {
+            User::create([
+                'name'              => 'Super Admin',
+                'username'          => 'superadmin',
+                'role'              => 'admin',
+                'referral_id'       => '0',
+                'email'             => 'ekrishisheba123@gmail.com',
+                'avatar'            => "default-user.png",
+                'phone'             => '01711000001',
+                'password'          => Hash::make('ekrishisheba123@gmail.com'),
+                'email_verified_at' => now(),
+            ]);
+        }
     }
 }
