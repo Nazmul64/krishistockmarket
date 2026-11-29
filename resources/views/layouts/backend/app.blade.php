@@ -652,10 +652,36 @@
                                                 <span>এলাকাভিত্তিক ডিস্ট্রিবিউশন হিসাব</span>
                                             </a>
                                         </li>
-                                        <li class="{{ Str::startsWith(optional(Request::route())->getName() ?? '', 'admin.agents.') ? 'active' : '' }}">
+                                    </ul>
+                                </li>
+                            @endif
+
+                            <!-- ========================================================================= -->
+                            <!-- Agent Station (এজেন্ট স্টেশন ও পয়েন্ট ব্যবস্থাপনা) -->
+                            <!-- ========================================================================= -->
+                            @if(Auth::user()->role == 'super_admin' || Auth::user()->role == 'admin' || Auth::user()->hasRole('super_admin') || Auth::user()->hasRole('admin') || Auth::user()->hasPermission('employee_agent'))
+                                <li class="header text-uppercase text-primary fw-bold" style="letter-spacing: 0.5px;">
+                                    <i class="fa fa-handshake-o text-primary me-1"></i> এজেন্ট স্টেশন (Agent Station)
+                                </li>
+                                <li class="treeview {{ (Str::startsWith(optional(Request::route())->getName() ?? '', 'admin.agents.') || Str::startsWith(optional(Request::route())->getName() ?? '', 'admin.agent_ledger.')) ? 'menu-open active' : '' }}">
+                                    <a href="#">
+                                        <i class="fa fa-users text-primary"></i>
+                                        <span>এজেন্ট ও পয়েন্ট ব্যবস্থাপনা</span>
+                                        <span class="pull-right-container">
+                                            <i class="fa fa-angle-right pull-right"></i>
+                                        </span>
+                                    </a>
+                                    <ul class="treeview-menu {{ (Str::startsWith(optional(Request::route())->getName() ?? '', 'admin.agents.') || Str::startsWith(optional(Request::route())->getName() ?? '', 'admin.agent_ledger.')) ? 'd-block' : '' }}">
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.agents.create' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.agents.create') }}">
+                                                <i class="fa fa-user-plus text-success"></i>
+                                                <span class="fw-bold text-success">+ নতুন এজেন্ট তৈরি করুন</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.agents.index' ? 'active' : '' }}">
                                             <a href="{{ route('admin.agents.index') }}">
-                                                <i class="fa fa-users text-primary"></i>
-                                                <span>এজেন্ট ও পয়েন্ট ব্যবস্থাপনা</span>
+                                                <i class="fa fa-list text-primary"></i>
+                                                <span>সকল এজেন্ট ও পয়েন্ট তালিকা</span>
                                             </a>
                                         </li>
                                         <li class="{{ optional(Request::route())->getName() == 'admin.agents.assign_cardholders' ? 'active' : '' }}">
@@ -670,21 +696,48 @@
                                                 <span>পণ্য বরাদ্দ ও ডিস্ট্রিবিউশন</span>
                                             </a>
                                         </li>
-
-                                        <!-- Module 10: Central Customer Distribution Monitoring -->
-                                        <li class="header text-uppercase text-info fw-bold py-2 px-3 font-size-11" style="letter-spacing: 0.5px;">
-                                            <i class="fa fa-cubes text-info me-1"></i> ডিস্ট্রিবিউশন মনিটরিং
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.agent_ledger.index' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.agent_ledger.index') }}">
+                                                <i class="fa fa-book text-secondary"></i>
+                                                <span>বিপণন এজেন্ট লাইভ হিসাব ও লেজার</span>
+                                            </a>
                                         </li>
-                                        <li class="{{ optional(Request::route())->getName() == 'admin.distribution.dashboard' ? 'active' : '' }}">
-                                            <a href="{{ route('admin.distribution.dashboard') }}">
-                                                <i class="fa fa-dashboard text-danger"></i>
-                                                <span>সেন্ট্রাল বিতরণ ড্যাশবোর্ড</span>
+                                    </ul>
+                                </li>
+                            @endif
+
+                            <!-- ========================================================================= -->
+                            <!-- Customer Station & Distribution History (কাস্টমার হিস্ট্রি ও বিতরণ) -->
+                            <!-- ========================================================================= -->
+                            @if(Auth::user()->role == 'super_admin' || Auth::user()->role == 'admin' || Auth::user()->hasRole('super_admin') || Auth::user()->hasRole('admin') || Auth::user()->hasPermission('user_financial'))
+                                <li class="header text-uppercase text-info fw-bold" style="letter-spacing: 0.5px;">
+                                    <i class="fa fa-address-book text-info me-1"></i> কাস্টমার হিস্ট্রি ও স্টেশন
+                                </li>
+                                <li class="treeview {{ (Str::startsWith(optional(Request::route())->getName() ?? '', 'admin.distribution.') || optional(Request::route())->getName() == 'alluser') ? 'menu-open active' : '' }}">
+                                    <a href="#">
+                                        <i class="fa fa-cubes text-info"></i>
+                                        <span>কাস্টমার বিতরণ ও হিস্ট্রি</span>
+                                        <span class="pull-right-container">
+                                            <i class="fa fa-angle-right pull-right"></i>
+                                        </span>
+                                    </a>
+                                    <ul class="treeview-menu {{ (Str::startsWith(optional(Request::route())->getName() ?? '', 'admin.distribution.') || optional(Request::route())->getName() == 'alluser') ? 'd-block' : '' }}">
+                                        <li class="{{ optional(Request::route())->getName() == 'alluser' ? 'active' : '' }}">
+                                            <a href="{{ route('alluser') }}">
+                                                <i class="fa fa-users text-primary"></i>
+                                                <span>সকল কাস্টমার তালিকা (All Users)</span>
                                             </a>
                                         </li>
                                         <li class="{{ optional(Request::route())->getName() == 'admin.distribution.customer_list' ? 'active' : '' }}">
                                             <a href="{{ route('admin.distribution.customer_list') }}">
                                                 <i class="fa fa-id-card text-success"></i>
-                                                <span>গ্রাহক সংগ্রহ খতিয়ান</span>
+                                                <span>গ্রাহক সংগ্রহ খতিয়ান (Customer Ledger)</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.distribution.dashboard' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.distribution.dashboard') }}">
+                                                <i class="fa fa-dashboard text-danger"></i>
+                                                <span>সেন্ট্রাল বিতরণ ড্যাশবোর্ড</span>
                                             </a>
                                         </li>
                                         <li class="{{ optional(Request::route())->getName() == 'admin.distribution.daily_agent_report' ? 'active' : '' }}">
@@ -715,6 +768,50 @@
                                             <a href="{{ route('admin.distribution.daily_closings') }}">
                                                 <i class="fa fa-lock text-danger"></i>
                                                 <span>দৈনিক ক্লোজিং অডিট অনুমোদন</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            @endif
+
+                            <!-- ========================================================================= -->
+                            <!-- Supplier Station (সাপ্লায়ার স্টেশন ও সরবরাহ) -->
+                            <!-- ========================================================================= -->
+                            @if(Auth::user()->role == 'super_admin' || Auth::user()->role == 'admin' || Auth::user()->hasRole('super_admin') || Auth::user()->hasRole('admin') || Auth::user()->hasPermission('supplier_management'))
+                                <li class="header text-uppercase text-success fw-bold" style="letter-spacing: 0.5px;">
+                                    <i class="fa fa-truck text-success me-1"></i> সাপ্লায়ার স্টেশন (Supplier Station)
+                                </li>
+                                <li class="treeview {{ Str::startsWith(optional(Request::route())->getName() ?? '', 'admin.suppliers.') ? 'menu-open active' : '' }}">
+                                    <a href="#">
+                                        <i class="fa fa-truck text-success"></i>
+                                        <span>সাপ্লায়ার ও সরবরাহ ব্যবস্থাপনা</span>
+                                        <span class="pull-right-container">
+                                            <i class="fa fa-angle-right pull-right"></i>
+                                        </span>
+                                    </a>
+                                    <ul class="treeview-menu {{ Str::startsWith(optional(Request::route())->getName() ?? '', 'admin.suppliers.') ? 'd-block' : '' }}">
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.suppliers.create' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.suppliers.create') }}">
+                                                <i class="fa fa-user-plus text-success"></i>
+                                                <span class="fw-bold text-success">+ নতুন সাপ্লায়ার যোগ করুন</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.suppliers.index' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.suppliers.index') }}">
+                                                <i class="fa fa-list text-primary"></i>
+                                                <span>সকল সাপ্লায়ার তালিকা</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.suppliers.pending_supplies' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.suppliers.pending_supplies') }}">
+                                                <i class="fa fa-check-square-o text-warning"></i>
+                                                <span>পণ্য সরবরাহ ভেরিফিকেশন ও পয়েন্টে প্রেরণ</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.suppliers.reports' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.suppliers.reports') }}">
+                                                <i class="fa fa-file-text-o text-info"></i>
+                                                <span>সাপ্লায়ার রিপোর্টস ও স্টেটমেন্ট</span>
                                             </a>
                                         </li>
                                     </ul>
@@ -1462,43 +1559,7 @@
                             </li>
                             @endif
 
-                            @if(Auth::user()->hasPermission('supplier_management'))
-                            <li class="header">Supplier Management</li>
-                            <li class="treeview {{ (optional(Request::route())->getName() == 'admin.suppliers.index') || (optional(Request::route())->getName() == 'admin.suppliers.create') || (optional(Request::route())->getName() == 'admin.suppliers.pending_supplies') || (optional(Request::route())->getName() == 'admin.suppliers.reports') || (optional(Request::route())->getName() == 'admin.suppliers.show') ? 'menu-open' : '' }}">
-                                <a href="#">
-                                    <span>সাপ্লায়ার ব্যবস্থাপনা</span>
-                                    <span class="pull-right-container">
-                                        <i class="fa fa-angle-right pull-right"></i>
-                                    </span>
-                                </a>
-                                <ul class="treeview-menu {{ (optional(Request::route())->getName() == 'admin.suppliers.index') || (optional(Request::route())->getName() == 'admin.suppliers.create') || (optional(Request::route())->getName() == 'admin.suppliers.pending_supplies') || (optional(Request::route())->getName() == 'admin.suppliers.reports') || (optional(Request::route())->getName() == 'admin.suppliers.show') ? 'd-block' : '' }}">
-                                    <li class="">
-                                        <a href="{{ route('admin.suppliers.index') }}">
-                                            <i class="ti-more"></i>
-                                            <span>সকল সাপ্লায়ার</span>
-                                        </a>
-                                    </li>
-                                    <li class="">
-                                        <a href="{{ route('admin.suppliers.create') }}">
-                                            <i class="ti-more"></i>
-                                            <span>নতুন সাপ্লায়ার যোগ করুন</span>
-                                        </a>
-                                    </li>
-                                    <li class="">
-                                        <a href="{{ route('admin.suppliers.pending_supplies') }}">
-                                            <i class="ti-more"></i>
-                                            <span>পণ্য সরবরাহ ভেরিফিকেশন</span>
-                                        </a>
-                                    </li>
-                                    <li class="">
-                                        <a href="{{ route('admin.suppliers.reports') }}">
-                                            <i class="ti-more"></i>
-                                            <span>সাপ্লায়ার রিপোর্টস</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </li>
-                            @endif
+
 
                             <!-- Monthly Market Request & Area Distribution System (SRD Modules 02, 03, 04) -->
                             <li class="header">মাসিক বাজার ও ডিস্ট্রিবিউশন</li>
