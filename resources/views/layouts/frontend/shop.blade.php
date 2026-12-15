@@ -1474,8 +1474,14 @@
                 max-width: calc(100vw - 20px) !important;
             }
             .floating-cart-badge {
-                bottom: 75px !important;
-                right: 16px !important;
+                top: auto !important;
+                bottom: 140px !important;
+                right: 14px !important;
+                transform: none !important;
+                height: auto !important;
+            }
+            .floating-cart-badge:hover {
+                transform: scale(1.04) !important;
             }
             .shop-sidebar {
                 margin-bottom: 20px;
@@ -1485,15 +1491,25 @@
             }
         }
         @media (max-width: 768px) {
+            /* On mobile, bottom navigation already has the prominent Cart button + top-right Cart icon */
             .floating-cart-badge {
-                right: 12px !important;
-                padding: 2px !important;
-                border-radius: 10px !important;
+                display: none !important;
             }
-            .floating-cart-inner {
-                min-width: 58px !important;
-                width: 58px !important;
-                border-radius: 8px !important;
+            .shop-brand-logo img {
+                max-height: 32px !important;
+                max-width: 118px !important;
+                object-fit: contain !important;
+            }
+            .shop-header-inner,
+            .shop-main-header .container-fluid {
+                gap: 6px !important;
+            }
+            .shop-header-actions {
+                gap: 6px !important;
+                flex-shrink: 0 !important;
+            }
+            .shop-whatsapp-pill {
+                display: none !important;
             }
         }
         @media (max-width: 576px) {
