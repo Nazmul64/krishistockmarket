@@ -594,7 +594,15 @@ class EcommerceApiController extends Controller
      */
     public function paymentMethods(Request $request)
     {
+        // COD is always available; other gateways only show if API key is configured in admin panel
         $methods = ShopPaymentMethod::where('is_active', true)
+            ->where(function ($query) {
+                $query->where('code', 'cod')
+                    ->orWhere(function ($q) {
+                        $q->whereNotNull('api_key')
+                            ->where('api_key', '!=', '');
+                    });
+            })
             ->orderBy('order_num', 'asc')
             ->get()
             ->map(function ($p) {
@@ -609,6 +617,19 @@ class EcommerceApiController extends Controller
                     'discount_percent' => 0,
                 ];
             })->values()->all();
+
+        if (empty($methods)) {
+            $methods[] = [
+                'id' => 1,
+                'name' => 'Cash on Delivery (ক্যাশ অন ডেলিভারি)',
+                'code' => 'cod',
+                'merchant_number' => null,
+                'instructions' => 'পণ্য হাতে পেয়ে চেক করে ডেলিভারিম্যানকে মূল্য পরিশোধ করুন।',
+                'logo_url' => null,
+                'is_manual' => false,
+                'discount_percent' => 0,
+            ];
+        }
 
         $bkashSvc = app(\App\Services\BkashPaymentService::class);
         if ($bkashSvc->isConfigured()) {
