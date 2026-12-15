@@ -934,6 +934,15 @@ export default function Navbar({
                                 )}
                             </div>
 
+                            <a
+                                href="/our-team"
+                                className={`sub-nav-link-item ${currentPath.includes('/our-team') ? 'active' : ''}`}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                            >
+                                <i className="fa fa-users" style={{ color: '#007e8a', fontSize: '12px' }}></i>
+                                <span>{lang === 'bn' ? 'টিম মেম্বার' : 'Team Member'}</span>
+                            </a>
+
                             {/* Member Welfare & CSR Support Dropdown (Healthcare, Education, Marriage) */}
                             <div
                                 className="eks-nav-dd-wrap"

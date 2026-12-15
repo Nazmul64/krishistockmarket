@@ -1311,6 +1311,10 @@
                         </div>
                     </div>
 
+                    <a href="{{ route('our.team') }}" class="sub-nav-link-item {{ Route::is('our.team') ? 'active' : '' }}">
+                        <i class="fa fa-users me-1" style="color: #007e8a;"></i>{{ $isBn ? 'টিম মেম্বার' : 'Team Member' }}
+                    </a>
+
                     <a href="{{ route('our_videos') }}" class="sub-nav-link-item {{ Route::is('our_videos') ? 'active' : '' }}">
                         <i class="fa fa-play-circle text-danger me-1"></i>{{ $isBn ? 'আমাদের ভিডিও' : 'Our Videos' }}
                     </a>

@@ -15,10 +15,11 @@ class TeamMemberSeeder extends Seeder
 
         $members = [
             [
-                'name'        => 'Md. Nazmul Hossain',
-                'name_bn'     => 'মোঃ নাজমুল হোসেন',
+                'name'        => 'Ekram',
+                'name_bn'     => 'ইকরাম',
                 'designation' => 'Chief Executive Officer (CEO)',
                 'role_type'   => 'ceo',
+                'photo'       => 'upload/team_members/team_1.jpg',
                 'phone'       => '+880163256897',
                 'bio'         => 'ই-কৃষি সেবার কৌশলগত নেতৃত্ব ও আধুনিক কৃষি বিপণন ব্যবস্থাপনার প্রধান।',
                 'order_num'   => 1,
@@ -29,6 +30,7 @@ class TeamMemberSeeder extends Seeder
                 'name_bn'     => 'মোঃ রফিকুল ইসলাম',
                 'designation' => 'Operations Manager',
                 'role_type'   => 'manager',
+                'photo'       => 'upload/team_members/team_2.jpg',
                 'phone'       => '01711000002',
                 'bio'         => 'শাখা পরিচালনা, মাসিক বাজার সরবরাহ ও এজেন্ট নেটওয়ার্ক তদারকি।',
                 'order_num'   => 2,
@@ -37,8 +39,9 @@ class TeamMemberSeeder extends Seeder
             [
                 'name'        => 'Md. Kamrul Hasan',
                 'name_bn'     => 'মোঃ কামরুল হাসান',
-                'designation' => 'Branch & Sales Manager',
+                'designation' => 'Branch Manager',
                 'role_type'   => 'manager',
+                'photo'       => 'upload/team_members/team_3.jpg',
                 'phone'       => '01711000003',
                 'bio'         => 'সুপার শপ বিক্রয় ব্যবস্থাপনা ও গ্রাহক সেবা নিশ্চিতকরণ।',
                 'order_num'   => 3,
@@ -49,6 +52,7 @@ class TeamMemberSeeder extends Seeder
                 'name_bn'     => 'মোঃ সজীব আহমেদ',
                 'designation' => 'Senior Salesman',
                 'role_type'   => 'salesman',
+                'photo'       => 'upload/team_members/team_4.jpg',
                 'phone'       => '01711000004',
                 'bio'         => 'গ্রাহকদের সরাসরি পণ্য পরামর্শ, অর্ডার ও দ্রুত ডেলিভারি সহায়তা।',
                 'order_num'   => 4,
