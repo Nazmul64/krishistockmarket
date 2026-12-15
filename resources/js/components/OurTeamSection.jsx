@@ -91,8 +91,10 @@ export default function OurTeamSection({ lang = 'bn' }) {
                 ) : (
                     <div
                         ref={sliderRef}
-                        className="d-flex gap-3 pb-2"
                         style={{
+                            display: 'flex',
+                            gap: '20px',
+                            paddingBottom: '10px',
                             overflowX: 'auto',
                             scrollSnapType: 'x mandatory',
                             scrollbarWidth: 'none',
@@ -103,11 +105,18 @@ export default function OurTeamSection({ lang = 'bn' }) {
                             <div
                                 key={m.id}
                                 style={{
-                                    flex: '0 0 230px',
+                                    flex: members.length <= 4 ? '1 0 240px' : '0 0 265px',
+                                    minWidth: '220px',
                                     scrollSnapAlign: 'start',
                                 }}
                             >
-                                <div className="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white text-center">
+                                <div
+                                    className="card h-100 rounded-4 overflow-hidden bg-white text-center"
+                                    style={{
+                                        border: '1px solid #e2e8f0',
+                                        boxShadow: '0 6px 18px rgba(15, 23, 42, 0.06)',
+                                    }}
+                                >
                                     <div style={{ width: '100%', aspectRatio: '4 / 5', background: '#e2e8f0', overflow: 'hidden' }}>
                                         {m.photo ? (
                                             <img

@@ -19,7 +19,7 @@ class TeamMemberSeeder extends Seeder
                 'name_bn'     => 'ইকরাম',
                 'designation' => 'Chief Executive Officer (CEO)',
                 'role_type'   => 'ceo',
-                'photo'       => 'upload/team_members/team_1.jpg',
+                'photo'       => 'upload/team_members/ekram_ceo.jpg',
                 'phone'       => '+880163256897',
                 'bio'         => 'ই-কৃষি সেবার কৌশলগত নেতৃত্ব ও আধুনিক কৃষি বিপণন ব্যবস্থাপনার প্রধান।',
                 'order_num'   => 1,
