@@ -1560,7 +1560,7 @@
                 </span>
                 <a href="{{ route('shop.track_order') }}" class="text-warning text-decoration-none me-2 fw-semibold"><i class="fa fa-truck-fast me-1"></i>অর্ডার ট্র্যাক করুন</a>
                 <span class="d-none d-md-inline">
-                    | <a href="{{ route('/') }}" class="text-info text-decoration-none"><i class="fa fa-home me-1"></i> মূল ওয়েবসাইটে ফিরুন</a>
+                    | <a href="{{ route('main.website') }}" class="text-info text-decoration-none"><i class="fa fa-home me-1"></i> মূল ওয়েবসাইটে ফিরুন</a>
                 </span>
             </div>
         </div>

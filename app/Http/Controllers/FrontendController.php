@@ -445,7 +445,7 @@ class FrontendController extends Controller
         ];
     }
 
-    public function index()
+    public function index(Request $request)
     {
         if (setting('coming_soon_status') === '1') {
             $user = Auth::user();
@@ -454,6 +454,18 @@ class FrontendController extends Controller
                 return view('frontend.coming_soon');
             }
         }
+
+        // Dynamic Admin Homepage Switch: E-Commerce SuperShop vs Main Website (Default)
+        if (setting('default_homepage_mode', 'main_website') === 'ecommerce_shop' && !$request->boolean('main_home')) {
+            return app(\App\Http\Controllers\EcommerceShopController::class)->index($request);
+        }
+
+        $data = $this->getHomepageData();
+        return view('frontend.index', compact('data'));
+    }
+
+    public function mainHome()
+    {
         $data = $this->getHomepageData();
         return view('frontend.index', compact('data'));
     }

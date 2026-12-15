@@ -36,6 +36,68 @@
                                 <div class="row">
 
                                     <!-- ============================================================== -->
+                                    <!-- 🏠 Default Homepage / Landing Page Switcher (Admin Controlled) -->
+                                    <!-- ============================================================== -->
+                                    @php
+                                        $currentHomepageMode = setting('default_homepage_mode') ?: 'main_website';
+                                    @endphp
+                                    <div class="col-12 mb-4" id="default_homepage_mode_card">
+                                        <div class="box box-solid" style="background: #ffffff; border: 2px solid #007e8a; border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 126, 138, 0.12); overflow: hidden;">
+                                            <div class="box-header with-border" style="background: linear-gradient(135deg, #007e8a 0%, #0f766e 100%); color: #ffffff; padding: 16px 22px;">
+                                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                                    <div>
+                                                        <h4 class="box-title mb-0 fw-bold text-white" style="font-size: 17px;">
+                                                            <i class="fa fa-home me-2"></i> ওয়েবসাইট ডিফল্ট হোমপেজ নির্বাচন (Default Homepage Mode)
+                                                        </h4>
+                                                        <p class="mb-0 text-white-50 small">
+                                                            এখান থেকে সিলেক্ট করুন ওয়েবসাইটে ঢুকলেই প্রথমে কোন পেজটি সামনে আসবে (মূল ওয়েবসাইট নাকি ই-কমার্স সুপার শপ)।
+                                                        </p>
+                                                    </div>
+                                                    <button type="submit" class="btn btn-light btn-sm rounded-pill px-4 fw-bold" style="color: #007e8a;">
+                                                        <i class="fa fa-save me-1"></i> সেভ করুন
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="box-body p-4">
+                                                <div class="row g-3">
+                                                    <div class="col-md-6">
+                                                        <label class="d-block p-3 rounded-3 h-100 cursor-pointer" style="cursor: pointer; border: 2px solid {{ $currentHomepageMode === 'main_website' ? '#007e8a' : '#e2e8f0' }}; background: {{ $currentHomepageMode === 'main_website' ? '#f0fdfa' : '#ffffff' }};">
+                                                            <div class="d-flex align-items-start gap-3">
+                                                                <input type="radio" name="default_homepage_mode" value="main_website" {{ $currentHomepageMode === 'main_website' ? 'checked' : '' }} class="form-check-input mt-1" style="width: 20px; height: 20px;">
+                                                                <div>
+                                                                    <div class="fw-bold text-dark" style="font-size: 15px;">
+                                                                        মূল ওয়েবসাইট হোমপেজ (Main Website)
+                                                                        <span class="badge bg-success ms-1" style="font-size: 10px;">Default</span>
+                                                                    </div>
+                                                                    <p class="text-muted small mb-0 mt-1">
+                                                                        বাই ডিফল্ট ওয়েবসাইটে ঢুকলে মূল ই-কৃষি সেবা হোমপেজ (স্লাইডার, প্রোডাক্ট, আউটলেট, টিম মেম্বার) সামনে আসবে।
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="d-block p-3 rounded-3 h-100 cursor-pointer" style="cursor: pointer; border: 2px solid {{ $currentHomepageMode === 'ecommerce_shop' ? '#007e8a' : '#e2e8f0' }}; background: {{ $currentHomepageMode === 'ecommerce_shop' ? '#f0fdfa' : '#ffffff' }};">
+                                                            <div class="d-flex align-items-start gap-3">
+                                                                <input type="radio" name="default_homepage_mode" value="ecommerce_shop" {{ $currentHomepageMode === 'ecommerce_shop' ? 'checked' : '' }} class="form-check-input mt-1" style="width: 20px; height: 20px;">
+                                                                <div>
+                                                                    <div class="fw-bold text-dark" style="font-size: 15px;">
+                                                                        ই-কমার্স / সুপার শপ হোমপেজ (Our Products)
+                                                                        <span class="badge bg-primary ms-1" style="font-size: 10px;">E-Commerce</span>
+                                                                    </div>
+                                                                    <p class="text-muted small mb-0 mt-1">
+                                                                        এটি সিলেক্ট করলে ওয়েবসাইটে ঢুকলেই সরাসরি সুপার শপ / ই-কমার্স (ক্যাটাগরি সাইডবার, মাসিক বাজার, কম্বো অফার) সামনে চলে আসবে।
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- ============================================================== -->
                                     <!-- 🎨 Theme, Colors & Display Control (হেডার, বাটন ও ডিসপ্লে সেটিংস) -->
                                     <!-- ============================================================== -->
                                     <div class="col-12 mb-4" id="theme_display_settings_card">

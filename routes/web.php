@@ -65,6 +65,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [\App\Http\Controllers\FrontendController::class, 'index'])->name('/');
+Route::get('/main-website', [\App\Http\Controllers\FrontendController::class, 'mainHome'])->name('main.website');
 Route::get('/coming-soon', [\App\Http\Controllers\FrontendController::class, 'comingSoon'])->name('coming_soon');
 Route::post('/coming-soon/subscribe', [\App\Http\Controllers\FrontendController::class, 'comingSoonSubscribe'])->name('coming_soon.subscribe');
 Route::get('/properties', [\App\Http\Controllers\PropertyFrontendController::class, 'index'])->name('properties.index');

@@ -188,6 +188,13 @@ class SiteSettingController extends Controller
         SiteSetting::updateOrCreate(['name' => 'site_font_family'], ['value' => $request->site_font_family ?? 'Hind Siliguri']);
         SiteSetting::updateOrCreate(['name' => 'top_notice'], ['value' => $request->top_notice ?? '']);
 
+        // Default Homepage / Landing Mode: main_website (default) or ecommerce_shop (/our-products)
+        $homepageMode = $request->input('default_homepage_mode', 'main_website');
+        if (!in_array($homepageMode, ['main_website', 'ecommerce_shop'], true)) {
+            $homepageMode = 'main_website';
+        }
+        SiteSetting::updateOrCreate(['name' => 'default_homepage_mode'], ['value' => $homepageMode]);
+
         // Theme Colors & Frontend Display Controls (Header, Button, Animation, Preloader, Why Choose Us)
         $headerColor = $request->header_bg_color ?: ($request->header_color ?: '#ea580c');
         SiteSetting::updateOrCreate(['name' => 'header_bg_color'], ['value' => $headerColor]);
