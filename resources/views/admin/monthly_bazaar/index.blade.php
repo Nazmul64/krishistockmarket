@@ -18,6 +18,38 @@
 
         <!-- Main content -->
         <section class="content">
+            <!-- Advance Payment Percentage & bKash Settings Card -->
+            <div class="box shadow-sm rounded-3 border mb-4">
+                <div class="box-header with-border" style="background: linear-gradient(135deg, #007e8a 0%, #004d53 100%); color: #fff; padding: 12px 18px;">
+                    <h4 class="box-title text-white fw-bold mb-0">
+                        <i class="fa fa-percent me-2 text-warning"></i> মান্থলি বাজার অ্যাডভান্স পেমেন্ট (%) ও বিকাশ সেটিংস
+                    </h4>
+                </div>
+                <div class="box-body bg-white p-3">
+                    <form method="POST" action="{{ route('admin.monthly_bazaar.settings') }}" class="row g-3 align-items-end">
+                        @csrf
+                        <div class="col-md-4 col-12">
+                            <label class="form-label fw-bold text-dark">অর্ডার করার সময় অগ্রিম পেমেন্ট (%) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="number" step="0.5" min="0" max="100" name="advance_percent" value="{{ $advancePercent ?? 10 }}" class="form-control fw-bold" required>
+                                <span class="input-group-text fw-bold">%</span>
+                            </div>
+                            <small class="text-muted">যেমন: 10 দিলে মোট মূল্যের ১০%, 20 দিলে ২০% অগ্রিম বিকাশে দিতে হবে।</small>
+                        </div>
+                        <div class="col-md-5 col-12">
+                            <label class="form-label fw-bold text-dark">বিকাশ পেমেন্ট নম্বর (bKash Number) <span class="text-danger">*</span></label>
+                            <input type="text" name="bkash_number" value="{{ $bkashNumber ?? '01805020340' }}" class="form-control fw-bold" placeholder="01XXXXXXXXX" required>
+                            <small class="text-muted">কাস্টমার অ্যাপ ও ওয়েবসাইটে এই বিকাশ নম্বরে অ্যাডভান্স পেমেন্ট করবে।</small>
+                        </div>
+                        <div class="col-md-3 col-12">
+                            <button type="submit" class="btn w-100 text-white fw-bold py-2" style="background: #007e8a;">
+                                <i class="fa fa-save me-1"></i> সেটিংস সেভ করুন
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
             <div class="row">
                 <!-- Add New Monthly Grocery Package Form -->
                 <div class="col-xl-4 col-lg-5 mb-4">

@@ -20,6 +20,39 @@
 
         <!-- Main content -->
         <section class="content">
+            <!-- Today / Monthly / Yearly Sales & Order History Summary -->
+            @if(isset($analytics))
+            <div class="row g-3 mb-3">
+                <div class="col-md-4 col-12">
+                    <div class="card border-start border-4 border-primary shadow-sm mb-0">
+                        <div class="card-body py-3">
+                            <small class="text-muted fw-bold text-uppercase d-block">আজকের মান্থলি বাজার (Today)</small>
+                            <h4 class="fw-bold text-dark mb-1">{{ $analytics['today_count'] }} টি অর্ডার — ৳{{ number_format($analytics['today_sales'], 0) }}</h4>
+                            <small class="text-success fw-bold">অ্যাডভান্স জমা: ৳{{ number_format($analytics['today_advance'], 0) }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12">
+                    <div class="card border-start border-4 border-success shadow-sm mb-0">
+                        <div class="card-body py-3">
+                            <small class="text-muted fw-bold text-uppercase d-block">চলতি মাসের হিসাব (This Month)</small>
+                            <h4 class="fw-bold text-success mb-1">{{ $analytics['month_count'] }} টি অর্ডার — ৳{{ number_format($analytics['month_sales'], 0) }}</h4>
+                            <small class="text-primary fw-bold">মোট অ্যাডভান্স: ৳{{ number_format($analytics['month_advance'], 0) }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12">
+                    <div class="card border-start border-4 border-warning shadow-sm mb-0">
+                        <div class="card-body py-3">
+                            <small class="text-muted fw-bold text-uppercase d-block">বার্ষিক হিসাব (This Year)</small>
+                            <h4 class="fw-bold text-dark mb-1">{{ $analytics['year_count'] }} টি অর্ডার — ৳{{ number_format($analytics['year_sales'], 0) }}</h4>
+                            <small class="text-info fw-bold">মোট আদায়কৃত: ৳{{ number_format($analytics['year_collected'], 0) }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
             <!-- Area & Agent Summary Metrics (Section 3 Requirement) -->
             <div class="row mb-3">
                 <div class="col-12">

@@ -651,8 +651,6 @@
                                     <img src="{{ asset($product->image ?: 'uploads/products/default.png') }}" onerror="this.onerror=null;this.src='{{ asset('uploads/products/default.png') }}';" alt="{{ $product->name }}" loading="lazy">
                                 </a>
 
-                                <div class="prod-delivery-sub">{{ $product->delivery_time ?: 'Delivery 1-2 hours' }}</div>
-
                                 <a href="{{ route('products.show', $product->slug) }}" class="prod-name" title="{{ $product->name }}">
                                     {{ $product->name }}
                                 </a>

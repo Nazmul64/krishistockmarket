@@ -123,18 +123,29 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td class="fw-bold text-success">SME Card</td>
-                                    <td>৩০০ টাকা (প্রাথমিক বিকল্প: ৫০ টাকা)</td>
-                                    <td>নাম, মোবাইল, ঠিকানা ও পরিচিতি</td>
-                                    <td>ডিজিটাল কার্ড, ওয়ালেট ব্যালেন্স ট্র্যাকিং, অর্ডার সুবিধা</td>
-                                </tr>
-                                <tr>
-                                    <td class="fw-bold text-warning">SME Gold Card</td>
-                                    <td>১,০০০ টাকা</td>
-                                    <td>নাম, NID, সাম্প্রতিক ছবি, মোবাইল, ঠিকানা</td>
-                                    <td>লাক্সারি কার্ড, ইনভেস্টমেন্ট ট্র্যাকিং, সর্বোচ্চ অগ্রাধিকার</td>
-                                </tr>
+                                @if(isset($cardBenefits) && $cardBenefits->count() > 0)
+                                    @foreach($cardBenefits as $cb)
+                                        <tr>
+                                            <td class="fw-bold text-success">{{ $cb->card_name }}</td>
+                                            <td>{{ $cb->card_fee ?: 'নির্ধারিত' }}</td>
+                                            <td>{{ $cb->validity ?: 'নাম, NID, মোবাইল ও ঠিকানা' }}</td>
+                                            <td>{{ $cb->short_description ?: ($cb->monthly_profit ?: 'ডিজিটাল মেম্বারশিপ ও অগ্রাধিকার সুবিধা') }}</td>
+                                        </tr>
+                                    @endforeach
+                                @else
+                                    <tr>
+                                        <td class="fw-bold text-success">SME Card</td>
+                                        <td>৩০০ টাকা (প্রাথমিক বিকল্প: ৫০ টাকা)</td>
+                                        <td>নাম, মোবাইল, ঠিকানা ও পরিচিতি</td>
+                                        <td>ডিজিটাল কার্ড, ওয়ালেট ব্যালেন্স ট্র্যাকিং, অর্ডার সুবিধা</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-warning">SME Gold Card</td>
+                                        <td>১,০০০ টাকা</td>
+                                        <td>নাম, NID, সাম্প্রতিক ছবি, মোবাইল, ঠিকানা</td>
+                                        <td>লাক্সারি কার্ড, ইনভেস্টমেন্ট ট্র্যাকিং, সর্বোচ্চ অগ্রাধিকার</td>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>

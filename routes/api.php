@@ -48,12 +48,34 @@ Route::get('/career/info', [\App\Http\Controllers\CareerController::class, 'apiC
 Route::post('/career/apply', [\App\Http\Controllers\CareerController::class, 'apiApply'])->name('api.mobile.career_apply');
 Route::get('/our-videos', [\App\Http\Controllers\FrontendController::class, 'apiOurVideos'])->name('api.mobile.our_videos');
 Route::get('/outlets', [\App\Http\Controllers\Api\BusinessProgramApiController::class, 'getOutlets'])->name('api.mobile.outlets');
+Route::get('/team-members', [\App\Http\Controllers\Admin\TeamMemberController::class, 'apiIndex'])->name('api.mobile.team_members');
 Route::post('/business-applications/submit', [\App\Http\Controllers\Api\BusinessProgramApiController::class, 'submitApplication'])->name('api.mobile.business_applications.submit');
 
 // Land, Plots & Properties Real Estate Showcase API
 Route::get('/properties', [\App\Http\Controllers\PropertyFrontendController::class, 'apiIndex'])->name('api.mobile.properties.index');
+Route::get('/payment-banner', [\App\Http\Controllers\FrontendController::class, 'apiPaymentBanner'])->name('api.mobile.payment_banner');
 Route::get('/properties/{id}', [\App\Http\Controllers\PropertyFrontendController::class, 'apiShow'])->name('api.mobile.properties.show');
 Route::post('/properties/inquiry', [\App\Http\Controllers\PropertyFrontendController::class, 'apiSubmitInquiry'])->name('api.mobile.properties.inquiry');
+Route::post('/land-trade-requests', [\App\Http\Controllers\Admin\LandTradeRequestController::class, 'apiSubmit'])->name('api.mobile.land_trade.submit');
+
+// Our Blog Part REST API (Categories, Tags, List, Details)
+Route::get('/blogs', [\App\Http\Controllers\Api\BlogApiController::class, 'index'])->name('api.mobile.blogs.index');
+Route::get('/blogs/categories', [\App\Http\Controllers\Api\BlogApiController::class, 'categories'])->name('api.mobile.blogs.categories');
+Route::get('/blogs/tags', [\App\Http\Controllers\Api\BlogApiController::class, 'tags'])->name('api.mobile.blogs.tags');
+Route::get('/blogs/{slug}', [\App\Http\Controllers\Api\BlogApiController::class, 'show'])->name('api.mobile.blogs.show');
+
+// Investments Showcase & Investor Relations REST API (Jamuna Stock Style)
+Route::get('/investments/9-sectors', [\App\Http\Controllers\InvestmentShowcaseController::class, 'apiNineSectors'])->name('api.mobile.investments.nine_sectors');
+Route::post('/investments/inquiry', [\App\Http\Controllers\InvestmentShowcaseController::class, 'apiSubmitInquiry'])->name('api.mobile.investments.inquiry');
+Route::get('/investments/showcase', [\App\Http\Controllers\Api\InvestmentShowcaseApiController::class, 'showcase'])->name('api.mobile.investments.showcase');
+Route::get('/investments/projects/{id}', [\App\Http\Controllers\Api\InvestmentShowcaseApiController::class, 'projectDetail'])->name('api.mobile.investments.project_detail');
+Route::post('/investments/projects/{id}/invest', [\App\Http\Controllers\Api\InvestmentShowcaseApiController::class, 'investInProject'])->name('api.mobile.investments.invest');
+Route::get('/investor-relations', [\App\Http\Controllers\Api\InvestmentShowcaseApiController::class, 'investorRelations'])->name('api.mobile.investor_relations');
+
+// Standalone Monthly Bazaar Module REST API (Completely Separate from SuperShop)
+Route::get('/monthly-bazaar', [\App\Http\Controllers\Api\MonthlyBazaarApiController::class, 'index'])->name('api.monthly_bazaar.index');
+Route::post('/monthly-bazaar/order', [\App\Http\Controllers\Api\MonthlyBazaarApiController::class, 'storeOrder'])->name('api.monthly_bazaar.order');
+Route::get('/monthly-bazaar/my-orders', [\App\Http\Controllers\Api\MonthlyBazaarApiController::class, 'myOrders'])->name('api.monthly_bazaar.my_orders');
 
 // E-Commerce Superstore Mobile App REST API Routes
 Route::prefix('')->group(function () {
@@ -81,6 +103,7 @@ Route::prefix('')->group(function () {
 
 // Customer Member Portal & Authentication REST API
 Route::prefix('auth')->group(function () {
+    Route::post('/register', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'register'])->name('api.auth.register');
     Route::post('/login', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'login'])->name('api.auth.login');
     Route::post('/logout', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'logout'])->name('api.auth.logout');
     Route::post('/forgot-password', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'forgotPassword'])->name('api.auth.forgot_password');
@@ -88,6 +111,7 @@ Route::prefix('auth')->group(function () {
 });
 
 // Top-level aliases for direct mobile & web client compatibility
+Route::post('/register', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'register'])->name('api.direct.register');
 Route::post('/login', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'login'])->name('api.direct.login');
 Route::post('/logout', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'logout'])->name('api.direct.logout');
 Route::post('/forgot-password', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'forgotPassword'])->name('api.direct.forgot_password');
@@ -101,9 +125,25 @@ Route::prefix('customer')->group(function () {
     Route::get('/wallet-ledger', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'walletLedger'])->name('api.customer.wallet_ledger');
     Route::get('/my-stocks', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'myStocks'])->name('api.customer.my_stocks');
     Route::get('/my-orders', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'myOrders'])->name('api.customer.my_orders');
+    Route::get('/shop-orders', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'myShopOrders'])->name('api.customer.shop_orders');
+    Route::get('/monthly-bazaar-history', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'monthlyBazaarHistory'])->name('api.customer.monthly_bazaar_history');
+    Route::get('/welfare-requests', [\App\Http\Controllers\MemberWelfareController::class, 'apiMyRequests'])->name('api.customer.welfare.index');
+    Route::post('/welfare-requests', [\App\Http\Controllers\MemberWelfareController::class, 'apiSubmit'])->name('api.customer.welfare.submit');
     Route::get('/card-info', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'cardInfo'])->name('api.customer.card_info');
     Route::post('/card-apply', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'submitCardApplication'])->name('api.customer.card_apply');
     Route::get('/corporate-data', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'corporateData'])->name('api.customer.corporate_data');
+
+    // Full Database-Backed Customer Services Hub Endpoints (Synced with Website)
+    Route::get('/my-investments', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'myInvestments'])->name('api.customer.my_investments');
+    Route::post('/investments/withdraw', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'requestInvestmentWithdrawal'])->name('api.customer.investments.withdraw');
+    Route::get('/shareholder-profile', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'shareholderProfile'])->name('api.customer.shareholder_profile');
+    Route::get('/partnerships', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'myPartnerships'])->name('api.customer.partnerships');
+    Route::get('/grievances', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'myGrievances'])->name('api.customer.grievances.index');
+    Route::post('/grievances', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'submitGrievance'])->name('api.customer.grievances.submit');
+    Route::get('/grievances/track', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'trackGrievance'])->name('api.customer.grievances.track');
+    Route::get('/community', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'communityPosts'])->name('api.customer.community.index');
+    Route::post('/community', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'storeCommunityPost'])->name('api.customer.community.store');
+    Route::post('/community/{id}/comment', [\App\Http\Controllers\Api\CustomerPortalApiController::class, 'storeCommunityComment'])->name('api.customer.community.comment');
 });
 
 

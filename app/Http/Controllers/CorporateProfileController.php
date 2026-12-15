@@ -138,6 +138,57 @@ class CorporateProfileController extends Controller
     }
 
     /**
+     * Jamuna Stock style Investment Showcase (/investments/showcase)
+     */
+    public function investmentShowcase(Request $request)
+    {
+        $siteTheme = $request->cookie('ekrishi_theme', 'light');
+        $siteLang = $request->cookie('ekrishi_lang', 'en');
+        $isBn = ($siteLang === 'bn');
+
+        $sectors = InvestmentSector::active()
+            ->with(['projects' => function ($q) {
+                $q->whereIn('status', ['running', 'open'])->latest();
+            }])
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $activeSectorId = $request->filled('sector') ? (int) $request->sector : null;
+        $activeSector = $activeSectorId ? $sectors->firstWhere('id', $activeSectorId) : null;
+
+        $projectsQuery = InvestmentProject::with('sector')
+            ->whereIn('status', ['running', 'open']);
+
+        if ($activeSector) {
+            $projectsQuery->where('sector_id', $activeSector->id);
+        }
+
+        if ($request->filled('q')) {
+            $search = trim($request->q);
+            $projectsQuery->where(function ($q) use ($search) {
+                $q->where('project_name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhere('project_id_code', 'like', "%{$search}%");
+            });
+        }
+
+        $projects = $projectsQuery->latest()->get();
+        $totalSectors = $sectors->count();
+        $totalActiveProjects = InvestmentProject::whereIn('status', ['running', 'open'])->count();
+
+        return view('frontend.investments_showcase', compact(
+            'sectors',
+            'projects',
+            'activeSector',
+            'activeSectorId',
+            'totalSectors',
+            'totalActiveProjects',
+            'isBn',
+            'siteTheme'
+        ));
+    }
+
+    /**
      * Project Details & Investment application form
      */
     public function projectDetails($id)
@@ -153,7 +204,9 @@ class CorporateProfileController extends Controller
      */
     public function applicationGuidelines()
     {
-        return view('frontend.application_guidelines');
+        $cardBenefits = CardBenefit::where('status', 1)->orderBy('order_num', 'asc')->get();
+        $shareSetting = ShareSetting::current();
+        return view('frontend.application_guidelines', compact('cardBenefits', 'shareSetting'));
     }
 
     /**
@@ -195,7 +248,8 @@ class CorporateProfileController extends Controller
      */
     public function investmentPolicy()
     {
-        return view('frontend.investment_policy');
+        $sectors = InvestmentSector::active()->get();
+        return view('frontend.investment_policy', compact('sectors'));
     }
 
     /**

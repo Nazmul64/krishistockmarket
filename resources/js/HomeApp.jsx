@@ -8,6 +8,7 @@ import MembershipCards from './components/MembershipCards';
 import WhyChooseUs from './components/WhyChooseUs';
 import ProductGallery from './components/ProductGallery';
 import OutletsShowcase from './components/OutletsShowcase';
+import OurTeamSection from './components/OurTeamSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import { translations, getInitialLang, saveLang } from './utils/translations';
@@ -76,17 +77,7 @@ export default function HomeApp({ data = {} }) {
                 activeTemplate={activeTemplate}
             />
         ) : null,
-        stock_market: (site && site.menu_stock_status !== false && site.menu_stock_status !== '0' && site.menu_stock_status !== 0) ? (
-            <LiveStockMarket
-                key="stock_market"
-                stocks={stocks}
-                routes={routes}
-                site={site}
-                lang={lang}
-                t={t}
-                activeTemplate={activeTemplate}
-            />
-        ) : null,
+        stock_market: null,
         our_packages: (site && site.menu_packages_status !== false && site.menu_packages_status !== '0' && site.menu_packages_status !== 0) ? (
             <PackageSection
                 key="our_packages"
@@ -136,6 +127,12 @@ export default function HomeApp({ data = {} }) {
                 activeTemplate={activeTemplate}
             />
         ) : null,
+        our_team: (
+            <OurTeamSection
+                key="our_team"
+                lang={lang}
+            />
+        ),
         contact_us: (
             <ContactSection
                 key="contact_us"
@@ -173,6 +170,10 @@ export default function HomeApp({ data = {} }) {
             if (!hasOutlets && sectionComponents.outlets) {
                 list.push(sectionComponents.outlets);
             }
+            const hasTeam = sectionsWeb.some(sec => sec.section_key === 'our_team');
+            if (!hasTeam && sectionComponents.our_team) {
+                list.push(sectionComponents.our_team);
+            }
             return list;
         }
 
@@ -185,6 +186,7 @@ export default function HomeApp({ data = {} }) {
             sectionComponents.membership_cards,
             sectionComponents.why_choose_us,
             sectionComponents.outlets,
+            sectionComponents.our_team,
             sectionComponents.gallery,
         ];
 

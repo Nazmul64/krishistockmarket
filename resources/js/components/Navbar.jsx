@@ -37,6 +37,40 @@ export default function Navbar({
     const registerDropdownRef = useRef(null);
     const [loginDropdownOpen, setLoginDropdownOpen] = useState(false);
     const [registerDropdownOpen, setRegisterDropdownOpen] = useState(false);
+    const [openNavDropdown, setOpenNavDropdown] = useState(null);
+    const [openMobileDropdown, setOpenMobileDropdown] = useState(null);
+    const navDropdownRef = useRef(null);
+
+    const investmentDropdownItems = [
+        { icon: 'fa-th-large', iconColor: '#facc15', label: lang === 'bn' ? '৯টি সেক্টর ওভারভিউ (Overview)' : 'Overview of 9 Sectors', url: '/investments/showcase' },
+        { icon: 'fa-shopping-basket', iconColor: '#4ade80', label: lang === 'bn' ? '০১. ভোগ্যপণ্য (Consumer Goods)' : '01. Consumer Goods (FMCG)', url: '/investments/sector/consumer-goods' },
+        { icon: 'fa-building', iconColor: '#60a5fa', label: lang === 'bn' ? '০২. আবাসন ও রিয়েল এস্টেট' : '02. Housing / Real Estate', url: '/investments/sector/housing-real-estate' },
+        { icon: 'fa-tint', iconColor: '#38bdf8', label: lang === 'bn' ? '০৩. মৎস্য খামার ও মাছ চাষ' : '03. Fisheries', url: '/investments/sector/fisheries' },
+        { icon: 'fa-paw', iconColor: '#facc15', label: lang === 'bn' ? '০৪. গবাদিপশু ও পশুপালন' : '04. Livestock Farming', url: '/investments/sector/livestock-farming' },
+        { icon: 'fa-home', iconColor: '#4ade80', label: lang === 'bn' ? '০৫. খামারবাড়ি প্রকল্প' : '05. Farmhouse', url: '/investments/sector/farmhouse' },
+        { icon: 'fa-map-marker', iconColor: '#fb923c', label: lang === 'bn' ? '০৬. জমি ক্রয়-বিক্রয় (Plot)' : '06. Plot Buying & Selling', url: '/investments/sector/plot-buying-selling' },
+        { icon: 'fa-tree', iconColor: '#34d399', label: lang === 'bn' ? '০৭. রিসোর্ট ও পর্যটন' : '07. Resort', url: '/investments/sector/resort' },
+        { icon: 'fa-star', iconColor: '#facc15', label: lang === 'bn' ? '০৮. অগ্রাধিকারভিত্তিক বিনিয়োগ' : '08. Priority-Based Investment', url: '/investments/sector/priority-based-investment' },
+        { icon: 'fa-ship', iconColor: '#60a5fa', label: lang === 'bn' ? '০৯. আমদানি ও রপ্তানি' : '09. Import & Export', url: '/investments/sector/import-export' },
+    ];
+
+    const welfareSupportItems = [
+        { icon: 'fa-th-large', iconColor: '#facc15', label: lang === 'bn' ? 'সকল সদস্য সহায়তা ওভারভিউ' : 'All Member Welfare Support', url: '/member-welfare-support' },
+        { icon: 'fa-hospital-o', iconColor: '#fca5a5', label: lang === 'bn' ? 'হাসপাতাল ও স্বাস্থ্যসেবা সহায়তা' : 'Hospital & Healthcare Support', url: '/member-welfare-support?apply=healthcare' },
+        { icon: 'fa-graduation-cap', iconColor: '#93c5fd', label: lang === 'bn' ? 'স্কুল, কলেজ ও মাদ্রাসা সহায়তা' : 'School, College & Madrasa', url: '/member-welfare-support?apply=education' },
+        { icon: 'fa-heart', iconColor: '#86efac', label: lang === 'bn' ? 'সামাজিক ও বিবাহ সহায়তা (CSR)' : 'Social & Marriage Support (CSR)', url: '/member-welfare-support?apply=social_marriage' },
+    ];
+
+    const investorRelationsItems = [
+        { icon: 'fa-th-large', label: lang === 'bn' ? 'ইনভেস্টমেন্ট শোকেস' : 'Investment Showcase', sub: lang === 'bn' ? 'সকল খাত ও প্রকল্পের শোকেস' : 'All sectors & live projects', url: '/investments/showcase' },
+        { icon: 'fa-line-chart', label: lang === 'bn' ? 'শীর্ষ ১০ বিনিয়োগ খাত' : 'Top 10 Investment Sectors', sub: lang === 'bn' ? 'খাতভিত্তিক বিস্তারিত তথ্য' : 'Detailed sector overview', url: '/investment-sectors' },
+        { icon: 'fa-briefcase', label: lang === 'bn' ? 'চলমান বিনিয়োগ প্রকল্প' : 'Active Investment Projects', sub: lang === 'bn' ? 'উন্মুক্ত ও চলমান প্রজেক্ট' : 'Ongoing enterprise operations', url: '/activities-and-projects' },
+        { icon: 'fa-file-text-o', label: lang === 'bn' ? 'বিনিয়োগ নীতিমালা ও শর্তাবলী' : 'Shareholder Rules & Policy', sub: lang === 'bn' ? 'আইনি চুক্তি ও কমপ্লায়েন্স' : 'Legal agreement & governance', url: '/investment-policy' },
+        { icon: 'fa-university', label: lang === 'bn' ? 'কর্পোরেট প্রোফাইল' : 'Corporate Profile', sub: lang === 'bn' ? 'প্রতিষ্ঠানের পরিচিতি ও লক্ষ্য' : 'Company mission & structure', url: '/corporate-profile' },
+        { icon: 'fa-users', label: lang === 'bn' ? 'পরিচালনা পর্ষদ' : 'Board of Directors', sub: lang === 'bn' ? 'নেতৃত্ব ও ব্যবস্থাপনা পর্ষদ' : 'Leadership & directors', url: '/board-of-directors' },
+        { icon: 'fa-user-plus', label: lang === 'bn' ? 'বিনিয়োগকারী হিসেবে আবেদন' : 'Become an Investor', sub: lang === 'bn' ? 'অনলাইন ইনভেস্টর রেজিস্ট্রেশন' : 'Apply for investment plans', url: '/investor' },
+        { icon: 'fa-handshake-o', label: lang === 'bn' ? 'প্রাতিষ্ঠানিক পার্টনারশিপ' : 'Institutional Partnerships', sub: lang === 'bn' ? 'ফ্র্যাঞ্চাইজি ও যৌথ উদ্যোগ' : 'Franchise & joint ventures', url: '/franchise' },
+    ];
 
     // Dynamic Typewriter Search Placeholder Effect (Web & Apps synchronization)
     const searchPhrases = lang === 'bn' ? [
@@ -133,6 +167,9 @@ export default function Navbar({
             if (registerDropdownRef.current && !registerDropdownRef.current.contains(event.target)) {
                 setRegisterDropdownOpen(false);
             }
+            if (navDropdownRef.current && !navDropdownRef.current.contains(event.target)) {
+                setOpenNavDropdown(null);
+            }
         };
 
         const handleKeyDown = (event) => {
@@ -140,6 +177,7 @@ export default function Navbar({
                 setSearchOpen(false);
                 setLoginDropdownOpen(false);
                 setRegisterDropdownOpen(false);
+                setOpenNavDropdown(null);
             }
         };
 
@@ -200,6 +238,7 @@ export default function Navbar({
         },
         { label: t.about || (lang === 'bn' ? 'আমাদের সম্পর্কে' : 'About Us'), url: routes.about || '/about', active: currentPath.includes('/about') },
         { label: t.contact || (lang === 'bn' ? 'যোগাযোগ' : 'Contact'), url: routes.contact || '/contact', active: currentPath.includes('/contact') },
+        { label: lang === 'bn' ? 'আওয়ার ব্লগ পার্ট' : 'Our Blog Part', url: routes.blogs || '/blogs', active: currentPath.includes('/blogs') },
     ];
 
     const navLinks = dynamicHeaderMenuItems
@@ -823,9 +862,9 @@ export default function Navbar({
                 </div>
 
                 {/* Sub-Navigation Strip (Desktop Navigation Bar below header with active highlights) */}
-                <div className="header-sub-nav-bar d-none d-lg-block">
-                    <div className="container">
-                        <nav className="d-flex align-items-center sub-nav-links-row">
+                <div className="header-sub-nav-bar d-none d-lg-block" style={{ overflow: 'visible' }}>
+                    <div className="container" ref={navDropdownRef}>
+                        <nav className="d-flex align-items-center sub-nav-links-row" style={{ overflow: 'visible', flexWrap: 'wrap' }}>
                             {navLinks.map((item, index) => (
                                 <a
                                     key={index}
@@ -836,6 +875,190 @@ export default function Navbar({
                                     {item.badge && <span className="badge bg-danger ms-1" style={{ fontSize: '10px', verticalAlign: 'middle' }}>{item.badge}</span>}
                                 </a>
                             ))}
+
+                            {/* Investments Dropdown (Jamuna Stock Style) */}
+                            <div
+                                className="eks-nav-dd-wrap"
+                                onMouseEnter={() => setOpenNavDropdown('investments')}
+                                onMouseLeave={() => setOpenNavDropdown(null)}
+                                style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
+                            >
+                                <button
+                                    type="button"
+                                    className={`sub-nav-link-item ${currentPath.includes('/investments') ? 'active' : ''}`}
+                                    onClick={() => setOpenNavDropdown(prev => prev === 'investments' ? null : 'investments')}
+                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                                >
+                                    <span>{lang === 'bn' ? 'বিনিয়োগসমূহ' : 'Investments'}</span>
+                                    <i className={`fa fa-chevron-${openNavDropdown === 'investments' ? 'up' : 'down'}`} style={{ fontSize: '10px' }}></i>
+                                </button>
+
+                                {openNavDropdown === 'investments' && (
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: '100%',
+                                        left: 0,
+                                        width: '300px',
+                                        background: 'var(--header-bg-custom, var(--golden-nav-bg, #007e8a))',
+                                        borderRadius: '0 0 12px 12px',
+                                        boxShadow: '0 18px 45px rgba(0, 0, 0, 0.28)',
+                                        borderTop: '3px solid #d4af37',
+                                        padding: '6px 0',
+                                        zIndex: 9999,
+                                    }}>
+                                        {investmentDropdownItems.map((sub, i) => (
+                                            <a
+                                                key={i}
+                                                href={sub.url}
+                                                className="eks-inv-dd-item"
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '12px',
+                                                    padding: '11px 18px',
+                                                    color: '#ffffff',
+                                                    textDecoration: 'none',
+                                                    fontSize: '13.5px',
+                                                    fontWeight: 700,
+                                                    borderBottom: i < investmentDropdownItems.length - 1 ? '1px solid rgba(255,255,255,0.14)' : 'none',
+                                                    transition: 'background 0.18s ease',
+                                                }}
+                                                onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.14)'; }}
+                                                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                                            >
+                                                <i className={`fa ${sub.icon}`} style={{ color: sub.iconColor || '#facc15', width: '18px', textAlign: 'center', fontSize: '14px' }}></i>
+                                                <span>{sub.label}</span>
+                                            </a>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Member Welfare & CSR Support Dropdown (Healthcare, Education, Marriage) */}
+                            <div
+                                className="eks-nav-dd-wrap"
+                                onMouseEnter={() => setOpenNavDropdown('welfare')}
+                                onMouseLeave={() => setOpenNavDropdown(null)}
+                                style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
+                            >
+                                <button
+                                    type="button"
+                                    className={`sub-nav-link-item ${currentPath.includes('/member-welfare-support') ? 'active' : ''}`}
+                                    onClick={() => setOpenNavDropdown(prev => prev === 'welfare' ? null : 'welfare')}
+                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                                >
+                                    <i className="fa fa-heart" style={{ color: '#dc2626', fontSize: '12px' }}></i>
+                                    <span>{lang === 'bn' ? 'সদস্য সহায়তা (CSR)' : 'Member Support'}</span>
+                                    <i className={`fa fa-chevron-${openNavDropdown === 'welfare' ? 'up' : 'down'}`} style={{ fontSize: '10px' }}></i>
+                                </button>
+
+                                {openNavDropdown === 'welfare' && (
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: '100%',
+                                        right: 0,
+                                        width: '295px',
+                                        background: 'var(--header-bg-custom, var(--golden-nav-bg, #007e8a))',
+                                        borderRadius: '0 0 12px 12px',
+                                        boxShadow: '0 18px 45px rgba(0, 0, 0, 0.28)',
+                                        borderTop: '3px solid #d4af37',
+                                        padding: '6px 0',
+                                        zIndex: 9999,
+                                    }}>
+                                        {welfareSupportItems.map((sub, i) => (
+                                            <a
+                                                key={i}
+                                                href={sub.url}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '12px',
+                                                    padding: '11px 18px',
+                                                    color: '#ffffff',
+                                                    textDecoration: 'none',
+                                                    fontSize: '13.5px',
+                                                    fontWeight: 700,
+                                                    borderBottom: i < welfareSupportItems.length - 1 ? '1px solid rgba(255,255,255,0.14)' : 'none',
+                                                    transition: 'background 0.18s ease',
+                                                }}
+                                                onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.14)'; }}
+                                                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                                            >
+                                                <i className={`fa ${sub.icon}`} style={{ color: sub.iconColor, width: '18px', textAlign: 'center', fontSize: '14px' }}></i>
+                                                <span>{sub.label}</span>
+                                            </a>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Investor Relations Dropdown (Jamuna Stock Style) */}
+                            <div
+                                className="eks-nav-dd-wrap"
+                                onMouseEnter={() => setOpenNavDropdown('investor_relations')}
+                                onMouseLeave={() => setOpenNavDropdown(null)}
+                                style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
+                            >
+                                <button
+                                    type="button"
+                                    className={`sub-nav-link-item ${currentPath.includes('/investment-') || currentPath.includes('/corporate-') || currentPath.includes('/investor') ? 'active' : ''}`}
+                                    onClick={() => setOpenNavDropdown(prev => prev === 'investor_relations' ? null : 'investor_relations')}
+                                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                                >
+                                    <span>{lang === 'bn' ? 'ইনভেস্টর রিলেশনস' : 'Investor Relations'}</span>
+                                    <i className={`fa fa-chevron-${openNavDropdown === 'investor_relations' ? 'up' : 'down'}`} style={{ fontSize: '10px' }}></i>
+                                </button>
+
+                                {openNavDropdown === 'investor_relations' && (
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: '100%',
+                                        right: 0,
+                                        width: '340px',
+                                        background: '#ffffff',
+                                        borderRadius: '14px',
+                                        boxShadow: '0 18px 45px rgba(15, 23, 42, 0.18)',
+                                        border: '1px solid #e2e8f0',
+                                        padding: '10px',
+                                        zIndex: 9999,
+                                    }}>
+                                        {investorRelationsItems.map((rel, i) => (
+                                            <a
+                                                key={i}
+                                                href={rel.url}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '10px',
+                                                    padding: '9px 10px',
+                                                    borderRadius: '10px',
+                                                    color: '#0f172a',
+                                                    textDecoration: 'none',
+                                                    marginBottom: '2px',
+                                                }}
+                                            >
+                                                <span style={{
+                                                    width: '32px',
+                                                    height: '32px',
+                                                    borderRadius: '8px',
+                                                    background: '#f0fdfa',
+                                                    color: '#007e8a',
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    flexShrink: 0,
+                                                }}>
+                                                    <i className={`fa ${rel.icon}`}></i>
+                                                </span>
+                                                <div style={{ minWidth: 0 }}>
+                                                    <div style={{ fontSize: '13px', fontWeight: 700, lineHeight: 1.25 }}>{rel.label}</div>
+                                                    <div style={{ fontSize: '11.5px', color: '#64748b' }}>{rel.sub}</div>
+                                                </div>
+                                            </a>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </nav>
                     </div>
                 </div>
@@ -1041,6 +1264,51 @@ export default function Navbar({
                                 </a>
                             </li>
                         ))}
+
+                        {/* Mobile Investments Accordion */}
+                        <li className="mobile-nav-item">
+                            <button
+                                type="button"
+                                className="mobile-nav-link w-100 border-0 bg-transparent text-start"
+                                onClick={() => setOpenMobileDropdown(prev => prev === 'investments' ? null : 'investments')}
+                            >
+                                <span><i className="fa fa-line-chart text-success me-2"></i>{lang === 'bn' ? 'বিনিয়োগসমূহ (Investments)' : 'Investments'}</span>
+                                <i className={`fa fa-chevron-${openMobileDropdown === 'investments' ? 'up' : 'down'}`}></i>
+                            </button>
+                            {openMobileDropdown === 'investments' && (
+                                <div style={{ padding: '6px 12px 10px 24px', background: '#f8fafc', borderRadius: '8px' }}>
+                                    <a href="/investments/showcase" className="d-block py-2 fw-bold text-success text-decoration-none" onClick={() => setMobileMenuOpen(false)}>
+                                        <i className="fa fa-th-large me-2"></i>{lang === 'bn' ? 'সকল ইনভেস্টমেন্ট শোকেস' : 'All Investment Showcase'}
+                                    </a>
+                                    {investmentDropdownItems.map((sub, i) => (
+                                        <a key={i} href={sub.url} className="d-block py-1 text-dark text-decoration-none small" onClick={() => setMobileMenuOpen(false)}>
+                                            <i className={`fa ${sub.icon} me-2 text-muted`}></i>{sub.label}
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
+                        </li>
+
+                        {/* Mobile Investor Relations Accordion */}
+                        <li className="mobile-nav-item">
+                            <button
+                                type="button"
+                                className="mobile-nav-link w-100 border-0 bg-transparent text-start"
+                                onClick={() => setOpenMobileDropdown(prev => prev === 'investor_relations' ? null : 'investor_relations')}
+                            >
+                                <span><i className="fa fa-briefcase text-primary me-2"></i>{lang === 'bn' ? 'ইনভেস্টর রিলেশনস' : 'Investor Relations'}</span>
+                                <i className={`fa fa-chevron-${openMobileDropdown === 'investor_relations' ? 'up' : 'down'}`}></i>
+                            </button>
+                            {openMobileDropdown === 'investor_relations' && (
+                                <div style={{ padding: '6px 12px 10px 24px', background: '#f8fafc', borderRadius: '8px' }}>
+                                    {investorRelationsItems.map((rel, i) => (
+                                        <a key={i} href={rel.url} className="d-block py-1 text-dark text-decoration-none small" onClick={() => setMobileMenuOpen(false)}>
+                                            <i className={`fa ${rel.icon} me-2 text-muted`}></i>{rel.label}
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
+                        </li>
                     </ul>
 
                     {/* Quick Contacts inside Mobile Drawer */}

@@ -9,7 +9,7 @@
     <meta name="author" content="">
     @php
         $site_setting = class_exists(\App\Models\Admin\SiteSetting::class) ? \App\Models\Admin\SiteSetting::first() : null;
-        $site_name = $site_setting->site_name ?? $site_setting->name ?? 'ekrishisheba';
+        $site_name = 'ই-কৃষি সেবা';
         $site_logo = !empty($site_setting->logo) ? asset($site_setting->logo) : asset('assets/images/logo.png');
     @endphp
 
@@ -19,7 +19,7 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $site_name }} - এডমিন প্যানেল</title>
+    <title>ই-কৃষি সেবা</title>
 
 
 
@@ -147,28 +147,9 @@
     </style>
 </head>
 
-<body class="hold-transition light-skin sidebar-mini theme-warning fixed">
+<body class="hold-transition light-skin sidebar-mini theme-primary fixed">
 
     <div class="wrapper">
-        <!-- Admin Animated Preloader with Main Logo -->
-        <div id="loader" class="ekrishi-preloader-wrap">
-            <div class="ekrishi-preloader-inner">
-                <div class="preloader-logo-ring-outer">
-                    <div class="preloader-logo-ring-pulse"></div>
-                    <div class="preloader-logo-ring-spinner"></div>
-                    <div class="preloader-logo-circle">
-                        <img src="{{ asset('upload/images/backend/logo') }}/{{ setting('logo') }}" alt="ekrishisheba" class="preloader-logo-img">
-                    </div>
-                </div>
-                <h3 class="preloader-brand-title">ekrishisheba</h3>
-                <p class="preloader-tagline">এডমিন কন্ট্রোল প্যানেল লোড হচ্ছে...</p>
-                <div class="preloader-progress-bar">
-                    <div class="preloader-progress-fill"></div>
-                </div>
-                <small class="preloader-loading-text">অনুগ্রহ করে একটু অপেক্ষা করুন...</small>
-            </div>
-        </div>
-
         <header class="main-header">
             <div class="d-flex align-items-center logo-box justify-content-start">
 
@@ -219,30 +200,9 @@
                     </ul>
                 </div>
 
-                <!-- Right Section: Flag, Dark Toggle, Apps Grid, Notifications, Messages, User Profile (Screenshot matching) -->
+                <!-- Right Section: Notifications, Messages, Cart, User Profile -->
                 <div class="navbar-custom-menu r-side">
                     <ul class="nav navbar-nav d-flex align-items-center flex-row gap-2">
-                        <!-- Flag / Language -->
-                        <li class="nav-item">
-                            <a href="javascript:void(0)" class="nav-link btn-header-icon" title="Language">
-                                <span style="font-size: 16px;">🇺🇸</span>
-                            </a>
-                        </li>
-
-                        <!-- Dark / Light Mode Toggle -->
-                        <li class="nav-item">
-                            <a href="javascript:void(0)" class="nav-link btn-header-icon" id="themeModeToggle" title="Toggle Mode">
-                                <i class="fa fa-moon-o"></i>
-                            </a>
-                        </li>
-
-                        <!-- Apps Grid / Modules -->
-                        <li class="nav-item d-none d-sm-block">
-                            <a href="javascript:void(0)" class="nav-link btn-header-icon" title="Grid Menu">
-                                <i class="fa fa-th-large"></i>
-                            </a>
-                        </li>
-
                         <!-- Notifications Bell -->
                         @php
                             $backendUserNotifications = Auth::check() 
@@ -403,6 +363,41 @@
                                 </a>
                             </li>
                             <!-- ================================= /Common sidebar menu  Item-->
+
+                            @if(Auth::user()->role == 'super_admin' || Auth::user()->role == 'admin' || Auth::user()->hasRole('super_admin') || Auth::user()->hasRole('admin') || Auth::user()->hasPermission('settings'))
+                                <li class="header text-uppercase text-primary fw-bold" style="letter-spacing: 0.5px;">
+                                    <i class="fa fa-newspaper-o text-primary me-1"></i> ব্লগ পার্ট (Our Blog Part)
+                                </li>
+                                <li class="treeview {{ Str::startsWith(optional(Request::route())->getName(), 'admin.blog') ? 'menu-open active' : '' }}">
+                                    <a href="#">
+                                        <i class="fa fa-newspaper-o text-primary"></i>
+                                        <span>ব্লগ ম্যানেজমেন্ট (Blog Part)</span>
+                                        <span class="pull-right-container">
+                                            <i class="fa fa-angle-right pull-right"></i>
+                                        </span>
+                                    </a>
+                                    <ul class="treeview-menu {{ Str::startsWith(optional(Request::route())->getName(), 'admin.blog') ? 'd-block' : '' }}">
+                                        <li class="{{ Str::startsWith(optional(Request::route())->getName(), 'admin.blog_categories') ? 'active' : '' }}">
+                                            <a href="{{ route('admin.blog_categories.index') }}">
+                                                <i class="ti-more"></i>
+                                                <span class="text-primary fw-bold"><i class="fa fa-folder-open me-1"></i> ব্লগ ক্যাটাগরি (Categories)</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ (optional(Request::route())->getName() == 'admin.blogs.index') ? 'active' : '' }}">
+                                            <a href="{{ route('admin.blogs.index') }}">
+                                                <i class="ti-more"></i>
+                                                <span><i class="fa fa-list me-1"></i> সকল ব্লগ (All Blogs)</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ (optional(Request::route())->getName() == 'admin.blogs.create') ? 'active' : '' }}">
+                                            <a href="{{ route('admin.blogs.create') }}">
+                                                <i class="ti-more"></i>
+                                                <span class="text-success fw-bold"><i class="fa fa-plus-circle me-1"></i> নতুন ব্লগ যোগ করুন</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            @endif
 
                             <!-- ========================================================================= -->
                             <!-- 1. Super Shop & Multi-Branch Retail Chain Ecosystem (Shwapno Model) -->
@@ -1218,9 +1213,16 @@
                                     <li class="{{ optional(Request::route())->getName() == 'admin.business_applications.index' && request('type', 'all') == 'all' ? 'active' : '' }}">
                                         <a href="{{ route('admin.business_applications.index') }}"><i class="fa fa-list text-primary"></i> সব আবেদন</a>
                                     </li>
-                                    <li class="{{ request('type') == 'investor' ? 'active' : '' }}">
-                                        <a href="{{ route('admin.business_applications.index', ['type' => 'investor']) }}"><i class="fa fa-line-chart text-primary"></i> ইনভেস্টর আবেদন</a>
+                                    <li class="{{ request('type') == 'investor' && !request('sector') ? 'active' : '' }}">
+                                        <a href="{{ route('admin.business_applications.index', ['type' => 'investor']) }}"><i class="fa fa-line-chart text-primary"></i> ইনভেস্টর আবেদন (৯ সেক্টর)</a>
                                     </li>
+                                    @foreach(\App\Http\Controllers\InvestmentShowcaseController::getNineSectors() as $navSec)
+                                        <li class="{{ request('sector') == $navSec['slug'] ? 'active' : '' }}">
+                                            <a href="{{ route('admin.business_applications.index', ['type' => 'investor', 'sector' => $navSec['slug']]) }}" style="padding-left: 28px; font-size: 12px;">
+                                                <i class="fa {{ $navSec['icon'] }} text-info"></i> {{ $navSec['no'] }}. {{ $navSec['name_en'] }}
+                                            </a>
+                                        </li>
+                                    @endforeach
                                     <li class="{{ request('type') == 'wholesale' ? 'active' : '' }}">
                                         <a href="{{ route('admin.business_applications.index', ['type' => 'wholesale']) }}"><i class="fa fa-shopping-cart text-warning"></i> হোলসেল আবেদন</a>
                                     </li>
@@ -1231,6 +1233,119 @@
                                         <a href="{{ route('admin.business_applications.index', ['type' => 'umrah_haj']) }}"><i class="fa fa-moon-o text-success"></i> উমরাহ/হজ নিবন্ধন</a>
                                     </li>
                                 </ul>
+                            </li>
+
+                            <!-- 9-Sector Investor Portfolio & Profit Payout Modules (Head Office Entry) -->
+                            <li class="treeview {{ Str::startsWith(optional(Request::route())->getName(), 'admin.sector_investors') ? 'active menu-open' : '' }}">
+                                <a href="#">
+                                    <i class="fa fa-cubes text-primary"></i>
+                                    <span>৯ সেক্টর ইনভেস্টর মডিউল</span>
+                                    <span class="pull-right-container">
+                                        @php
+                                            $totalSectorInvestorsCount = \Illuminate\Support\Facades\Schema::hasTable('sector_investors')
+                                                ? \App\Models\SectorInvestor::count()
+                                                : 0;
+                                        @endphp
+                                        @if($totalSectorInvestorsCount > 0)
+                                            <span class="label label-success pull-right">{{ $totalSectorInvestorsCount }}</span>
+                                        @else
+                                            <i class="fa fa-angle-right pull-right"></i>
+                                        @endif
+                                    </span>
+                                </a>
+                                <ul class="treeview-menu {{ Str::startsWith(optional(Request::route())->getName(), 'admin.sector_investors') ? 'd-block' : '' }}">
+                                    <li class="{{ optional(Request::route())->getName() == 'admin.sector_investors.index' ? 'active' : '' }}">
+                                        <a href="{{ route('admin.sector_investors.index') }}"><i class="fa fa-th-large text-warning"></i> সকল ৯ সেক্টর ওভারভিউ</a>
+                                    </li>
+                                    @foreach(\App\Http\Controllers\InvestmentShowcaseController::getNineSectors() as $invModSec)
+                                        <li class="{{ request()->route('sectorSlug') == $invModSec['slug'] ? 'active' : '' }}">
+                                            <a href="{{ route('admin.sector_investors.sector', $invModSec['slug']) }}">
+                                                <i class="fa {{ $invModSec['icon'] }} text-success"></i> {{ $invModSec['no'] }}. {{ $invModSec['name_en'] }}
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </li>
+
+                            <!-- Land Buy & Sell Requests (Buyers & Sellers from Website & App) -->
+                            <li class="treeview {{ Str::startsWith(optional(Request::route())->getName(), 'admin.land_trade') ? 'active menu-open' : '' }}">
+                                <a href="#">
+                                    <i class="fa fa-map-signs text-warning"></i>
+                                    <span>জমি ক্রয়-বিক্রয় (ক্রেতা/বিক্রেতা)</span>
+                                    <span class="pull-right-container">
+                                        @php
+                                            $pendingLandTrade = \Illuminate\Support\Facades\Schema::hasTable('land_trade_requests')
+                                                ? \App\Models\LandTradeRequest::where('status', 'pending')->count()
+                                                : 0;
+                                        @endphp
+                                        @if($pendingLandTrade > 0)
+                                            <span class="label label-warning pull-right">{{ $pendingLandTrade }}</span>
+                                        @else
+                                            <i class="fa fa-angle-right pull-right"></i>
+                                        @endif
+                                    </span>
+                                </a>
+                                <ul class="treeview-menu {{ Str::startsWith(optional(Request::route())->getName(), 'admin.land_trade') ? 'd-block' : '' }}">
+                                    <li class="{{ optional(Request::route())->getName() == 'admin.land_trade.index' && request('role', 'all') == 'all' ? 'active' : '' }}">
+                                        <a href="{{ route('admin.land_trade.index') }}"><i class="fa fa-list text-primary"></i> সব ক্রয়-বিক্রয় আবেদন</a>
+                                    </li>
+                                    <li class="{{ request('role') == 'buyer' ? 'active' : '' }}">
+                                        <a href="{{ route('admin.land_trade.index', ['role' => 'buyer']) }}"><i class="fa fa-shopping-bag text-primary"></i> ক্রেতা আবেদন (জমি ক্রয়)</a>
+                                    </li>
+                                    <li class="{{ request('role') == 'seller' ? 'active' : '' }}">
+                                        <a href="{{ route('admin.land_trade.index', ['role' => 'seller']) }}"><i class="fa fa-handshake-o text-success"></i> বিক্রেতা আবেদন (জমি বিক্রয়)</a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <!-- Unified Agent Point Master Analytics Report -->
+                            <li class="{{ optional(Request::route())->getName() == 'admin.agent_master_report.index' ? 'active' : '' }}">
+                                <a href="{{ route('admin.agent_master_report.index') }}" title="এজেন্ট পয়েন্ট মাস্টার রিপোর্ট">
+                                    <i class="fa fa-bar-chart text-info"></i>
+                                    <span>এজেন্ট পয়েন্ট মাস্টার রিপোর্ট</span>
+                                </a>
+                            </li>
+
+                            <!-- Member Card-Holder Welfare & CSR Support Applications -->
+                            <li class="treeview {{ Str::startsWith(optional(Request::route())->getName(), 'admin.welfare') ? 'active menu-open' : '' }}">
+                                <a href="#">
+                                    <i class="fa fa-heart text-danger"></i>
+                                    <span>সদস্য কল্যাণ সহায়তা (CSR)</span>
+                                    <span class="pull-right-container">
+                                        @php
+                                            $pendingWelfare = \Illuminate\Support\Facades\Schema::hasTable('member_welfare_requests')
+                                                ? \App\Models\MemberWelfareRequest::where('status', 'pending')->count()
+                                                : 0;
+                                        @endphp
+                                        @if($pendingWelfare > 0)
+                                            <span class="label label-danger pull-right">{{ $pendingWelfare }}</span>
+                                        @else
+                                            <i class="fa fa-angle-right pull-right"></i>
+                                        @endif
+                                    </span>
+                                </a>
+                                <ul class="treeview-menu {{ Str::startsWith(optional(Request::route())->getName(), 'admin.welfare') ? 'd-block' : '' }}">
+                                    <li class="{{ optional(Request::route())->getName() == 'admin.welfare.index' && request('category', 'all') == 'all' ? 'active' : '' }}">
+                                        <a href="{{ route('admin.welfare.index') }}"><i class="fa fa-list text-primary"></i> সব সহায়তা আবেদন</a>
+                                    </li>
+                                    <li class="{{ request('category') == 'healthcare' ? 'active' : '' }}">
+                                        <a href="{{ route('admin.welfare.index', ['category' => 'healthcare']) }}"><i class="fa fa-hospital-o text-danger"></i> হাসপাতাল ও স্বাস্থ্যসেবা</a>
+                                    </li>
+                                    <li class="{{ request('category') == 'education' ? 'active' : '' }}">
+                                        <a href="{{ route('admin.welfare.index', ['category' => 'education']) }}"><i class="fa fa-graduation-cap text-primary"></i> স্কুল, কলেজ ও মাদ্রাসা</a>
+                                    </li>
+                                    <li class="{{ request('category') == 'social_marriage' ? 'active' : '' }}">
+                                        <a href="{{ route('admin.welfare.index', ['category' => 'social_marriage']) }}"><i class="fa fa-heart text-success"></i> সামাজিক ও বিবাহ সহায়তা</a>
+                                    </li>
+                                </ul>
+                            </li>
+
+                            <!-- Our Team Members (CEO, Manager, Salesman) -->
+                            <li class="{{ (optional(Request::route())->getName() == 'admin.team_members.index') ? 'active menu-open' : '' }}">
+                                <a href="{{ route('admin.team_members.index') }}" title="আওয়ার টিম মেম্বার (Our Team)">
+                                    <i class="fa fa-users text-info"></i>
+                                    <span>আওয়ার টিম মেম্বার (Our Team)</span>
+                                </a>
                             </li>
 
                             <!-- Outlets & Branches Manager -->
@@ -1615,13 +1730,6 @@
 
                         <!-- ================================= User sidebar menu-->
                         @elseif (Auth::user()->role == "user")
-                            <li class="{{ (optional(Request::route())->getName() == 'portal.dashboard' || optional(Request::route())->getName() == 'home' || optional(Request::route())->getName() == 'user.dashboard') ? 'active' : '' }}">
-                                <a href="{{ route('portal.dashboard') }}">
-                                    <i class="ti-dashboard text-success"></i>
-                                    <span>ড্যাশবোর্ড (Dashboard)</span>
-                                </a>
-                            </li>
-
                             <li class="header text-uppercase text-success fw-bold" style="letter-spacing: 0.5px;">
                                 <i class="fa fa-user-circle text-success me-1"></i> কাস্টমার সার্ভিস পোর্টাল
                             </li>
@@ -1710,7 +1818,29 @@
                                             <span>আমার প্যাকেজ অর্ডারসমূহ</span>
                                         </a>
                                     </li>
+                                    <li class="{{ (optional(Request::route())->getName() == 'user.monthly_bazaar.history') ? 'active' : '' }}">
+                                        <a href="{{ route('user.monthly_bazaar.history') }}">
+                                            <i class="ti-more"></i>
+                                            <span>মাসিক বাজার হিস্ট্রি (মাস অনুযায়ী)</span>
+                                        </a>
+                                    </li>
                                 </ul>
+                            </li>
+
+                            <!-- Private SuperShop (E-Commerce) Order History -->
+                            <li class="{{ (optional(Request::route())->getName() == 'user.shop_orders.index') ? 'active' : '' }}">
+                                <a href="{{ route('user.shop_orders.index') }}">
+                                    <i class="fa fa-shopping-bag text-primary me-2"></i>
+                                    <span>সুপার শপ অর্ডার হিস্ট্রি</span>
+                                </a>
+                            </li>
+
+                            <!-- Member Card-Holder Welfare Support (Healthcare, Education, Marriage) -->
+                            <li class="{{ (optional(Request::route())->getName() == 'user.welfare.index') ? 'active' : '' }}">
+                                <a href="{{ route('user.welfare.index') }}">
+                                    <i class="fa fa-heart text-danger me-2"></i>
+                                    <span>সদস্য সহায়তা (স্বাস্থ্য/শিক্ষা/বিবাহ)</span>
+                                </a>
                             </li>
 
                             <!-- Properties & Real Estate -->

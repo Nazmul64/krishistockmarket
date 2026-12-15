@@ -23,9 +23,9 @@ class RbacUserSeeder extends Seeder
             [
                 'name'         => 'সুপার এডমিন (Super Admin)',
                 'username'     => 'admin',
-                'email'        => 'admin@gmail.com',
+                'email'        => 'ekrishisheba@gmail.com',
                 'phone'        => '01711000001',
-                'password'     => 'admin@gmail.com',
+                'password'     => 'ekrishisheba@gmail.com',
                 'role'         => 'super_admin',
                 'role_code'    => 'super_admin',
                 'user_type_id' => $internalType ? $internalType->id : null,
@@ -175,6 +175,7 @@ class RbacUserSeeder extends Seeder
             if ($existing) {
                 $existing->update([
                     'name'         => $u['name'],
+                    'email'        => $u['email'],
                     'role'         => $u['role'],
                     'role_id'      => $u['role_id'],
                     'user_type'    => $u['user_type'],

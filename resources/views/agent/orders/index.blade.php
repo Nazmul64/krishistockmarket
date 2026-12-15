@@ -24,6 +24,35 @@
         </div>
 
         <section class="content">
+            @if(isset($hubStats))
+            <div class="row g-3 mb-3">
+                <div class="col-md-4 col-12">
+                    <div class="card border-start border-4 border-primary shadow-sm mb-0">
+                        <div class="card-body py-2 px-3">
+                            <small class="text-muted fw-bold d-block">আজকের অর্ডার ও বিক্রি (Today)</small>
+                            <h5 class="fw-bold text-dark mb-0">{{ $hubStats['today_count'] }} টি অর্ডার — ৳{{ number_format($hubStats['today_sales'], 0) }}</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12">
+                    <div class="card border-start border-4 border-success shadow-sm mb-0">
+                        <div class="card-body py-2 px-3">
+                            <small class="text-muted fw-bold d-block">চলতি মাসের হিসাব (Monthly)</small>
+                            <h5 class="fw-bold text-success mb-0">{{ $hubStats['month_count'] }} টি অর্ডার — ৳{{ number_format($hubStats['month_sales'], 0) }}</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12">
+                    <div class="card border-start border-4 border-warning shadow-sm mb-0">
+                        <div class="card-body py-2 px-3">
+                            <small class="text-muted fw-bold d-block">বার্ষিক হিসাব (Yearly)</small>
+                            <h5 class="fw-bold text-dark mb-0">{{ $hubStats['year_count'] }} টি অর্ডার — ৳{{ number_format($hubStats['year_sales'], 0) }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
                     <i class="fa fa-check-circle me-2"></i> {{ session('success') }}

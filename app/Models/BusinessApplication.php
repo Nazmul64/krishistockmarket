@@ -13,6 +13,8 @@ class BusinessApplication extends Model
 
     protected $fillable = [
         'type',
+        'sector_slug',
+        'sector_name',
         'name',
         'phone',
         'whatsapp_number',
@@ -23,6 +25,8 @@ class BusinessApplication extends Model
         'upazila',
         'profession',
         'amount',
+        'duration_years',
+        'preferred_plan',
         'quantity',
         'showroom_size',
         'showroom_location',
@@ -34,6 +38,7 @@ class BusinessApplication extends Model
         'selection_reason',
         'is_financially_capable',
         'source_info',
+        'source_platform',
         'remarks',
         'status',
         'admin_notes',

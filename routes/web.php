@@ -70,10 +70,17 @@ Route::post('/coming-soon/subscribe', [\App\Http\Controllers\FrontendController:
 Route::get('/properties', [\App\Http\Controllers\PropertyFrontendController::class, 'index'])->name('properties.index');
 Route::get('/properties/{id}', [\App\Http\Controllers\PropertyFrontendController::class, 'show'])->name('properties.show');
 Route::post('/properties/inquiry', [\App\Http\Controllers\PropertyFrontendController::class, 'submitInquiry'])->name('properties.inquiry');
+Route::post('/properties/land-trade-request', [\App\Http\Controllers\Admin\LandTradeRequestController::class, 'webSubmit'])->name('frontend.land_trade.submit');
 Route::get('/api/home-data', [\App\Http\Controllers\FrontendController::class, 'apiHomepageData'])->name('api.home_data');
 Route::get('/api/live-search', [\App\Http\Controllers\FrontendController::class, 'apiLiveSearch'])->name('api.live_search');
 Route::get('/about', function () {return view('frontend.about-us');})->name('about');
 Route::get('/gallery', [\App\Http\Controllers\FrontendController::class, 'gallery'])->name('gallery');
+
+// Public Blog System (List, Category Filter, Tag Filter, Details Page)
+Route::get('/blogs', [\App\Http\Controllers\BlogFrontendController::class, 'index'])->name('blogs.index');
+Route::get('/blogs/category/{slug}', [\App\Http\Controllers\BlogFrontendController::class, 'category'])->name('blogs.category');
+Route::get('/blogs/tag/{slug}', [\App\Http\Controllers\BlogFrontendController::class, 'tag'])->name('blogs.tag');
+Route::get('/blogs/{slug}', [\App\Http\Controllers\BlogFrontendController::class, 'show'])->name('blogs.show');
 Route::get('/contact', function () {return view('frontend.contact');})->name('contact');
 Route::post('/contact/send', [ContactController::class, 'store'])->name('contact.send');
 Route::get('/career', [\App\Http\Controllers\CareerController::class, 'index'])->name('career');
@@ -123,6 +130,9 @@ Route::get('/leadership-messages', [\App\Http\Controllers\CorporateProfileContro
 Route::get('/activities-and-projects', [\App\Http\Controllers\CorporateProfileController::class, 'activitiesAndProjects'])->name('corporate.activities');
 Route::get('/investment-sectors', [\App\Http\Controllers\CorporateProfileController::class, 'investmentSectors'])->name('corporate.sectors');
 Route::get('/investment/sectors', [\App\Http\Controllers\CorporateProfileController::class, 'investmentSectors'])->name('investment.sectors');
+Route::get('/investments/showcase', [\App\Http\Controllers\InvestmentShowcaseController::class, 'showcase'])->name('investments.showcase');
+Route::get('/investments/sector/{slug}', [\App\Http\Controllers\InvestmentShowcaseController::class, 'sectorDetail'])->name('investments.sector.detail');
+Route::post('/investments/inquiry', [\App\Http\Controllers\InvestmentShowcaseController::class, 'submitInquiry'])->name('investments.inquiry.submit');
 Route::get('/project-details/{id}', [\App\Http\Controllers\CorporateProfileController::class, 'projectDetails'])->name('corporate.project.details');
 Route::get('/investment/project/{id}', [\App\Http\Controllers\CorporateProfileController::class, 'projectDetails'])->name('investment.project.show');
 Route::post('/project-details/{id}/invest', [\App\Http\Controllers\CorporateProfileController::class, 'investInProject'])->name('corporate.project.invest');
@@ -140,6 +150,11 @@ Route::get('/grievance', [\App\Http\Controllers\CorporateProfileController::clas
 Route::get('/corporate-grievance', [\App\Http\Controllers\CorporateProfileController::class, 'grievanceForm'])->name('corporate.grievance');
 Route::post('/grievance/submit', [\App\Http\Controllers\CorporateProfileController::class, 'submitGrievance'])->name('grievance.submit');
 Route::get('/grievance/track', [\App\Http\Controllers\CorporateProfileController::class, 'trackGrievance'])->name('grievance.track');
+
+// Member Card-Holder Welfare Support (Healthcare, Education, Social/Marriage CSR)
+Route::get('/member-welfare-support', [\App\Http\Controllers\MemberWelfareController::class, 'publicIndex'])->name('welfare.index');
+Route::post('/member-welfare-support/submit', [\App\Http\Controllers\MemberWelfareController::class, 'webSubmit'])->middleware('auth')->name('welfare.submit');
+Route::get('/our-team', [\App\Http\Controllers\Admin\TeamMemberController::class, 'publicIndex'])->name('our.team');
 
 
 
@@ -369,11 +384,57 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminCheck'], function () {
     Route::post('/gallery-manager/status/{id}', [\App\Http\Controllers\Admin\GalleryController::class, 'status'])->name('admin.gallery.status');
     Route::get('/gallery-manager/destroy/{id}', [\App\Http\Controllers\Admin\GalleryController::class, 'destroy'])->name('admin.gallery.destroy');
 
+    // Blog Category Management Routes
+    Route::get('/blog-categories', [\App\Http\Controllers\Admin\AdminBlogCategoryController::class, 'index'])->name('admin.blog_categories.index');
+    Route::post('/blog-categories/store', [\App\Http\Controllers\Admin\AdminBlogCategoryController::class, 'store'])->name('admin.blog_categories.store');
+    Route::post('/blog-categories/update/{id}', [\App\Http\Controllers\Admin\AdminBlogCategoryController::class, 'update'])->name('admin.blog_categories.update');
+    Route::post('/blog-categories/toggle-status/{id}', [\App\Http\Controllers\Admin\AdminBlogCategoryController::class, 'toggleStatus'])->name('admin.blog_categories.toggle_status');
+    Route::get('/blog-categories/destroy/{id}', [\App\Http\Controllers\Admin\AdminBlogCategoryController::class, 'destroy'])->name('admin.blog_categories.destroy');
+
+    // Blog Management Routes
+    Route::get('/blogs', [\App\Http\Controllers\Admin\AdminBlogController::class, 'index'])->name('admin.blogs.index');
+    Route::get('/blogs/create', [\App\Http\Controllers\Admin\AdminBlogController::class, 'create'])->name('admin.blogs.create');
+    Route::post('/blogs/store', [\App\Http\Controllers\Admin\AdminBlogController::class, 'store'])->name('admin.blogs.store');
+    Route::get('/blogs/edit/{id}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'edit'])->name('admin.blogs.edit');
+    Route::post('/blogs/update/{id}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'update'])->name('admin.blogs.update');
+    Route::post('/blogs/toggle-status/{id}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'toggleStatus'])->name('admin.blogs.toggle_status');
+    Route::get('/blogs/destroy/{id}', [\App\Http\Controllers\Admin\AdminBlogController::class, 'destroy'])->name('admin.blogs.destroy');
+
     // Business Applications Management (Investor, Wholesale, Franchise, Umrah Haj)
     Route::get('/business-applications', [\App\Http\Controllers\Admin\BusinessApplicationController::class, 'index'])->name('admin.business_applications.index');
     Route::get('/business-applications/{id}', [\App\Http\Controllers\Admin\BusinessApplicationController::class, 'show'])->name('admin.business_applications.show');
     Route::post('/business-applications/status/{id}', [\App\Http\Controllers\Admin\BusinessApplicationController::class, 'updateStatus'])->name('admin.business_applications.update_status');
     Route::delete('/business-applications/{id}', [\App\Http\Controllers\Admin\BusinessApplicationController::class, 'destroy'])->name('admin.business_applications.destroy');
+
+    // 9-Sector Investor Portfolio & Profit Payout Management (Head Office Entry Modules)
+    Route::get('/sector-investors', [\App\Http\Controllers\Admin\SectorInvestorController::class, 'index'])->name('admin.sector_investors.index');
+    Route::post('/sector-investors/store', [\App\Http\Controllers\Admin\SectorInvestorController::class, 'store'])->name('admin.sector_investors.store');
+    Route::put('/sector-investors/update/{id}', [\App\Http\Controllers\Admin\SectorInvestorController::class, 'update'])->name('admin.sector_investors.update');
+    Route::delete('/sector-investors/destroy/{id}', [\App\Http\Controllers\Admin\SectorInvestorController::class, 'destroy'])->name('admin.sector_investors.destroy');
+    Route::get('/sector-investors/{id}/payouts', [\App\Http\Controllers\Admin\SectorInvestorController::class, 'payoutsJson'])->name('admin.sector_investors.payouts');
+    Route::post('/sector-investors/{id}/payouts/store', [\App\Http\Controllers\Admin\SectorInvestorController::class, 'storePayout'])->name('admin.sector_investors.payouts.store');
+    Route::delete('/sector-investors/payouts/destroy/{payoutId}', [\App\Http\Controllers\Admin\SectorInvestorController::class, 'destroyPayout'])->name('admin.sector_investors.payouts.destroy');
+    Route::get('/sector-investors/{sectorSlug}', [\App\Http\Controllers\Admin\SectorInvestorController::class, 'index'])->name('admin.sector_investors.sector');
+
+    // Land Buy & Sell Requests Management (Buyers & Sellers from Website & App)
+    Route::get('/land-trade-requests', [\App\Http\Controllers\Admin\LandTradeRequestController::class, 'index'])->name('admin.land_trade.index');
+    Route::post('/land-trade-requests/status/{id}', [\App\Http\Controllers\Admin\LandTradeRequestController::class, 'updateStatus'])->name('admin.land_trade.update_status');
+    Route::delete('/land-trade-requests/destroy/{id}', [\App\Http\Controllers\Admin\LandTradeRequestController::class, 'destroy'])->name('admin.land_trade.destroy');
+
+    // Unified Agent Point Master Analytics Report (Bazaar, Cash, Supplies, Land, Investments)
+    Route::get('/agent-points/master-report', [\App\Http\Controllers\Admin\AdminAgentMasterReportController::class, 'index'])->name('admin.agent_master_report.index');
+
+    // Member Card-Holder Welfare & CSR Support Applications Management
+    Route::get('/member-welfare-requests', [\App\Http\Controllers\MemberWelfareController::class, 'adminIndex'])->name('admin.welfare.index');
+    Route::post('/member-welfare-requests/status/{id}', [\App\Http\Controllers\MemberWelfareController::class, 'adminUpdateStatus'])->name('admin.welfare.update_status');
+    Route::delete('/member-welfare-requests/destroy/{id}', [\App\Http\Controllers\MemberWelfareController::class, 'adminDestroy'])->name('admin.welfare.destroy');
+
+    // Our Team Members Management (CEO, Manager, Salesman, Officer, Staff)
+    Route::get('/team-members', [\App\Http\Controllers\Admin\TeamMemberController::class, 'index'])->name('admin.team_members.index');
+    Route::post('/team-members/store', [\App\Http\Controllers\Admin\TeamMemberController::class, 'store'])->name('admin.team_members.store');
+    Route::put('/team-members/update/{id}', [\App\Http\Controllers\Admin\TeamMemberController::class, 'update'])->name('admin.team_members.update');
+    Route::post('/team-members/toggle/{id}', [\App\Http\Controllers\Admin\TeamMemberController::class, 'toggleStatus'])->name('admin.team_members.toggle');
+    Route::delete('/team-members/destroy/{id}', [\App\Http\Controllers\Admin\TeamMemberController::class, 'destroy'])->name('admin.team_members.destroy');
 
     // Outlets & Showrooms Management (Our Outlets Across Bangladesh)
     Route::get('/outlets-manager', [\App\Http\Controllers\Admin\OutletManagementController::class, 'index'])->name('admin.outlets.index');
@@ -490,6 +551,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'AdminCheck'], function () {
 
     // Monthly Bazaar Admin Routes
     Route::get('/monthly-bazaar', [AdminMonthlyBazaarController::class, 'index'])->name('admin.monthly_bazaar.index');
+    Route::post('/monthly-bazaar/settings', [AdminMonthlyBazaarController::class, 'saveSettings'])->name('admin.monthly_bazaar.settings');
     Route::post('/monthly-bazaar/store', [AdminMonthlyBazaarController::class, 'store'])->name('admin.monthly_bazaar.store');
     Route::get('/monthly-bazaar/edit/{id}', [AdminMonthlyBazaarController::class, 'edit'])->name('admin.monthly_bazaar.edit');
     Route::post('/monthly-bazaar/update/{id}', [AdminMonthlyBazaarController::class, 'update'])->name('admin.monthly_bazaar.update');
@@ -760,6 +822,9 @@ Route::group(['prefix' => 'user', 'middleware' => 'UserChacker'], function () {
     Route::get('/monthly-bazaar', [UserMonthlyBazaarController::class, 'index'])->name('user.monthly_bazaar.index');
     Route::post('/monthly-bazaar/order', [UserMonthlyBazaarController::class, 'storeOrder'])->name('user.monthly_bazaar.order.post');
     Route::get('/monthly-bazaar/my-orders', [UserMonthlyBazaarController::class, 'myOrders'])->name('user.monthly_bazaar.my_orders');
+    Route::get('/monthly-bazaar-history', [\App\Http\Controllers\Users\UserOrderHistoryController::class, 'monthlyBazaarHistory'])->name('user.monthly_bazaar.history');
+    Route::get('/shop-orders', [\App\Http\Controllers\Users\UserOrderHistoryController::class, 'shopOrders'])->name('user.shop_orders.index');
+    Route::get('/welfare-support', [\App\Http\Controllers\MemberWelfareController::class, 'userIndex'])->name('user.welfare.index');
 
     // Card Holder Monthly Market Request Routes (SRD Module 02)
     Route::prefix('monthly-market')->name('user.monthly_market.')->group(function () {

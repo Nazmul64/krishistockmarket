@@ -55,36 +55,23 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td>কৃষি ও ফসল উৎপাদন</td>
-                                        <td>২–১০ লাখ টাকা</td>
-                                        <td>কর্তৃপক্ষ নির্ধারিত (মৌসুমভিত্তিক)</td>
-                                        <td>ফসল কর্তন ও বিক্রয় শেষে</td>
-                                    </tr>
-                                    <tr>
-                                        <td>মাছ চাষ প্রকল্প</td>
-                                        <td>২–১০ লাখ টাকা</td>
-                                        <td>নির্ধারিত</td>
-                                        <td>মাছ আহরণ ও বাজারজাতকরণে</td>
-                                    </tr>
-                                    <tr>
-                                        <td>পশুপালন ও খামার প্রকল্প</td>
-                                        <td>২–১০ লাখ টাকা</td>
-                                        <td>১০০ দিন / নির্ধারিত</td>
-                                        <td>সাইকেল শেষে বা বাৎসরিক</td>
-                                    </tr>
-                                    <tr>
-                                        <td>গ্রিনহাউস সবজি ও ফলমূল</td>
-                                        <td>৫–৫০ লাখ টাকা</td>
-                                        <td>নির্ধারিত (১-৩ বছর)</td>
-                                        <td>ত্রৈমাসিক নিরীক্ষা সাপেক্ষে</td>
-                                    </tr>
-                                    <tr>
-                                        <td>প্রপার্টি, খামারবাড়ি ও রিসোর্ট</td>
-                                        <td>৫ লাখ–১ কোটি টাকা</td>
-                                        <td>২-৫ বছর</td>
-                                        <td>বাৎসরিক অডিটেড রিটার্ন</td>
-                                    </tr>
+                                    @if(isset($sectors) && $sectors->count() > 0)
+                                        @foreach($sectors as $sec)
+                                            <tr>
+                                                <td class="fw-semibold">{{ $sec->name_bn ?: $sec->name_en }}</td>
+                                                <td>{{ $sec->investment_range ?: ('৳' . number_format((float)$sec->min_amount) . ' – ৳' . number_format((float)$sec->max_amount)) }}</td>
+                                                <td>{{ $sec->duration ?: 'কর্তৃপক্ষ নির্ধারিত' }}</td>
+                                                <td>{{ $sec->profit_loss_policy ?: 'প্রকল্প বিক্রয় ও নিরীক্ষা শেষে' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td>কৃষি ও ফসল উৎপাদন</td>
+                                            <td>২–১০ লাখ টাকা</td>
+                                            <td>কর্তৃপক্ষ নির্ধারিত (মৌসুমভিত্তিক)</td>
+                                            <td>ফসল কর্তন ও বিক্রয় শেষে</td>
+                                        </tr>
+                                    @endif
                                 </tbody>
                             </table>
                         </div>

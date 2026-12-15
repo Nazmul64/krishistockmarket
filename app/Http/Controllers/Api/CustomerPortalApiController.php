@@ -149,6 +149,110 @@ class CustomerPortalApiController extends Controller
     }
 
     /**
+     * 1b. Customer Registration (API Register - exact parity with Website RegisterController)
+     */
+    public function register(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'card_number'  => 'required|string|digits:12',
+            'name'         => 'required|string|max:255',
+            'phone_number' => 'required|string|max:30|unique:users,phone|unique:users,username',
+            'password'     => 'required|string|min:8|confirmed',
+        ], [
+            'card_number.required'  => '১২ ডিজিটের মেম্বারশিপ কার্ড নম্বর প্রদান করুন।',
+            'card_number.digits'    => 'কার্ড নম্বর অবশ্যই ১২ ডিজিটের হতে হবে।',
+            'name.required'         => 'আপনার পূর্ণ নাম প্রদান করুন।',
+            'phone_number.required' => 'মোবাইল নম্বর প্রদান করুন।',
+            'phone_number.unique'   => 'এই মোবাইল নম্বরটি ইতিমধ্যে নিবন্ধিত আছে।',
+            'password.required'     => 'পাসওয়ার্ড প্রদান করুন।',
+            'password.min'          => 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।',
+            'password.confirmed'    => 'পাসওয়ার্ড নিশ্চিতকরণ মেলেনি।',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $cardNumber = CardNumber::where('number', trim($request->card_number))
+                ->where('is_used', false)
+                ->first();
+
+            if (!$cardNumber) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'প্রদত্ত ১২ ডিজিটের কার্ড নম্বরটি সঠিক নয় অথবা ইতিমধ্যে ব্যবহৃত হয়েছে।',
+                ], 422);
+            }
+
+            $phone = trim($request->phone_number);
+            $name = trim($request->name);
+            $initialBonus = (float) ($cardNumber->amount ?? 300.00);
+            $cardType = $cardNumber->card_type ?? ($initialBonus >= 1000 ? 'golden' : 'standard');
+
+            $user = DB::transaction(function () use ($name, $phone, $request, $initialBonus, $cardType, $cardNumber) {
+                $created = User::create([
+                    'username'             => $phone,
+                    'name'                 => $name,
+                    'email'                => $phone . '@ikrishiporibar.com',
+                    'phone'                => $phone,
+                    'role'                 => 'user',
+                    'balance'              => 0.00,
+                    'locked_balance'       => $initialBonus,
+                    'membership_card_type' => $cardType,
+                    'password'             => Hash::make($request->password),
+                    'email_verified_at'    => Carbon::now(),
+                ]);
+
+                $cardNumber->update([
+                    'is_used' => true,
+                    'used_by' => $created->id,
+                    'used_at' => Carbon::now(),
+                ]);
+
+                if (function_exists('RecordWalletLedger')) {
+                    RecordWalletLedger($created->id, 'Registration Balance', $initialBonus, 0, 'Registration Bonus (Frozen Membership Fee)', $cardNumber->number);
+                }
+
+                return $created;
+            });
+
+            $token = $user->createToken('ekrishi_mobile_app')->plainTextToken;
+            $cardName = ($cardType === 'golden') ? 'Golden Card (৳1,000)' : 'Standard Card (৳300)';
+
+            return response()->json([
+                'success' => true,
+                'message' => "রেজিস্ট্রেশন সফল হয়েছে! {$cardName} ব্যালেন্স ৳{$initialBonus} আপনার একাউন্টে যুক্ত হয়েছে।",
+                'token'   => $token,
+                'user'    => [
+                    'id'                   => $user->id,
+                    'name'                 => $user->name,
+                    'username'             => $user->username,
+                    'email'                => $user->email,
+                    'phone'                => $user->phone ?? '',
+                    'customer_id'          => $user->customer_id ?? 'CUS-' . $user->id,
+                    'role'                 => $user->role ?? 'user',
+                    'balance'              => (float) ($user->balance ?? 0),
+                    'locked_balance'       => (float) ($user->locked_balance ?? 0),
+                    'membership_card_type' => $user->membership_card_type ?: 'standard',
+                    'card_number'          => $cardNumber->number,
+                    'avatar'               => null,
+                    'created_at'           => $user->created_at ? $user->created_at->format('d M, Y') : null,
+                ],
+            ], 201);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'রেজিস্ট্রেশনে সমস্যা হয়েছে: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
      * 2. Customer API Logout
      */
     public function logout(Request $request)
@@ -833,12 +937,34 @@ class CustomerPortalApiController extends Controller
 
     /**
      * 9. My Monthly Bazaar Orders
+    /**
+     * Strictly authenticate user via Sanctum Bearer token or active web session.
+     * Prevents any user from reading another user's private order/bazaar history.
+     */
+    protected function resolveStrictlyAuthenticatedUser(Request $request)
+    {
+        try {
+            $user = auth('sanctum')->user();
+            if ($user) {
+                return $user;
+            }
+            if (Auth::check()) {
+                return Auth::user();
+            }
+        } catch (\Throwable $e) {
+            \Log::error('StrictAuth error: ' . $e->getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * 9. User's Monthly Bazaar Orders (Strictly Private per Logged-in User)
      */
     public function myOrders(Request $request)
     {
-        $user = $this->resolveUser($request);
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
         if (!$user) {
-            return response()->json(['success' => false, 'message' => 'লগইন করুন।'], 401);
+            return response()->json(['success' => false, 'message' => 'অনুগ্রহ করে লগইন করুন।'], 401);
         }
 
         try {
@@ -995,59 +1121,931 @@ class CustomerPortalApiController extends Controller
     }
 
     /**
-     * 12. Corporate & Services Hub Dynamic Information
+     * 12. Corporate & Services Hub Dynamic Information (100% Database-Driven)
      */
     public function corporateData(Request $request)
     {
+        $boardMembers = collect();
+        $leadershipMessages = collect();
+        $employees = collect();
+        $corporateProfile = collect();
+        $activities = collect();
+        $onlineServices = collect();
+        $notices = collect();
+        $sectors = collect();
+        $shareSetting = null;
+
+        // 1. Board of Directors & Leadership Messages
         try {
-            // 1. Board of Directors
-            $boardMembers = BoardMember::orderBy('order_num', 'asc')->get()->map(function ($bm) {
-                return [
-                    'id'          => $bm->id,
-                    'name'        => $bm->name,
-                    'designation' => $bm->designation,
-                    'image'       => $bm->image ? url($bm->image) : null,
-                    'bio'         => $bm->bio,
-                ];
-            });
+            $rawBoard = BoardMember::where('is_active', true)
+                ->orderBy('order_num', 'asc')
+                ->get();
 
-            // 2. Investment Sectors (10 Investment Sectors)
-            $sectors = InvestmentSector::where('status', 'active')->get()->map(function ($sec) {
+            $boardMembers = $rawBoard->map(function ($bm) {
                 return [
-                    'id'              => $sec->id,
-                    'name'            => $sec->sector_name ?? $sec->title,
-                    'title'           => $sec->title ?? $sec->sector_name,
-                    'icon'            => $sec->icon ?? 'fa-leaf',
-                    'image'           => $sec->image ? url($sec->image) : null,
-                    'description'     => $sec->description,
-                    'min_investment'  => (float) ($sec->min_investment ?? 1000),
-                    'expected_return' => $sec->expected_return ?? '১২-১৮% বাৎসরিক মুনাফা',
+                    'id'                  => $bm->id,
+                    'name'                => $bm->name_bn ?: $bm->name,
+                    'name_en'             => $bm->name,
+                    'designation'         => $bm->designation_bn ?: $bm->designation,
+                    'designation_en'      => $bm->designation,
+                    'role_type'           => $bm->role_type,
+                    'image'               => $bm->photo ? url($bm->photo) : null,
+                    'bio'                 => $bm->bio,
+                    'administrative_role' => $bm->administrative_role,
+                    'phone'               => $bm->phone,
+                    'email'               => $bm->email,
+                    'speech_title'        => $bm->speech_title,
+                    'speech_message'      => $bm->speech_message,
                 ];
-            });
+            })->values();
 
-            // 3. Notices & Circulars
-            $notices = Notice::where('status', 'published')->orWhere('status', 'active')->latest()->take(10)->get()->map(function ($n) {
+            $leadershipMessages = $rawBoard->filter(function ($bm) {
+                return !empty(trim((string) $bm->speech_message));
+            })->map(function ($bm) {
                 return [
-                    'id'          => $n->id,
-                    'title'       => $n->title,
-                    'description' => $n->description,
-                    'date'        => $n->created_at ? $n->created_at->format('d M, Y') : '-',
+                    'id'             => $bm->id,
+                    'name'           => $bm->name_bn ?: $bm->name,
+                    'designation'    => $bm->designation_bn ?: $bm->designation,
+                    'role_type'      => $bm->role_type,
+                    'image'          => $bm->photo ? url($bm->photo) : null,
+                    'speech_title'   => $bm->speech_title ?: 'নেতৃত্বের বাণী',
+                    'speech_message' => $bm->speech_message,
                 ];
-            });
+            })->values();
+        } catch (\Throwable $e) {}
+
+        // 2. Employee Directory (HRM)
+        try {
+            $employees = \App\Models\HRM\HrmEmployeeProfile::with(['user', 'department', 'designation', 'branch'])
+                ->where('status', 'active')
+                ->latest()
+                ->take(100)
+                ->get()
+                ->map(function ($emp) {
+                    return [
+                        'id'            => $emp->id,
+                        'employee_code' => $emp->employee_code,
+                        'name'          => $emp->user->name ?? 'কর্মকর্তা',
+                        'phone'         => $emp->user->phone ?? null,
+                        'email'         => $emp->user->email ?? null,
+                        'avatar'        => !empty($emp->user->avatar) ? url($emp->user->avatar) : null,
+                        'department'    => $emp->department->name ?? 'প্রধান কার্যালয়',
+                        'designation'   => $emp->designation->name ?? 'কর্মকর্তা',
+                        'branch'        => $emp->branch->name ?? 'হেড অফিস',
+                        'joining_date'  => $emp->joining_date ? \Carbon\Carbon::parse($emp->joining_date)->format('d M, Y') : null,
+                    ];
+                })->values();
+        } catch (\Throwable $e) {}
+
+        // 3. Corporate Profile (History, Vision, Mission, Goals, Achievements)
+        try {
+            $corporateProfile = CorporateProfile::where('is_active', true)
+                ->orderBy('id', 'asc')
+                ->get()
+                ->map(function ($cp) {
+                    return [
+                        'id'             => $cp->id,
+                        'section_key'    => $cp->section_key,
+                        'title_bn'       => $cp->title_bn ?: $cp->title_en,
+                        'title_en'       => $cp->title_en ?: $cp->title_bn,
+                        'content_bn'     => $cp->content_bn ?: $cp->content_en,
+                        'content_en'     => $cp->content_en ?: $cp->content_bn,
+                        'featured_image' => $cp->featured_image ? url($cp->featured_image) : null,
+                        'extra_points'   => is_array($cp->extra_points) ? $cp->extra_points : (json_decode((string) $cp->extra_points, true) ?: []),
+                    ];
+                })->values();
+        } catch (\Throwable $e) {}
+
+        // 4. Corporate Activities & Field Projects
+        try {
+            $activities = CorporateActivity::where('status', '!=', 'cancelled')
+                ->orderBy('is_featured', 'desc')
+                ->orderBy('created_at', 'desc')
+                ->take(50)
+                ->get()
+                ->map(function ($act) {
+                    return [
+                        'id'                  => $act->id,
+                        'title'               => $act->title,
+                        'project_code'        => $act->project_code,
+                        'category'            => $act->category,
+                        'sector_type'         => $act->sector_type,
+                        'location'            => $act->location,
+                        'progress_percentage' => (int) ($act->progress_percentage ?? 0),
+                        'budget'              => (float) ($act->budget ?? 0),
+                        'description'         => $act->description,
+                        'field_report'        => $act->field_report,
+                        'featured_image'      => $act->featured_image ? url($act->featured_image) : null,
+                        'video_url'           => $act->video_url,
+                        'start_date'          => $act->start_date ? \Carbon\Carbon::parse($act->start_date)->format('d M, Y') : null,
+                        'completion_date'     => $act->completion_date ? \Carbon\Carbon::parse($act->completion_date)->format('d M, Y') : null,
+                        'status'              => $act->status,
+                        'is_featured'         => (bool) $act->is_featured,
+                    ];
+                })->values();
+        } catch (\Throwable $e) {}
+
+        // 5. Investment Sectors (10 Sectors)
+        try {
+            $sectors = InvestmentSector::where('is_active', true)
+                ->orderBy('order_num', 'asc')
+                ->get()
+                ->map(function ($sec) {
+                    return [
+                        'id'                 => $sec->id,
+                        'sector_no'          => $sec->sector_no,
+                        'name'               => $sec->name_bn ?: $sec->name_en,
+                        'name_en'            => $sec->name_en ?: $sec->name_bn,
+                        'title'              => $sec->name_bn ?: $sec->name_en,
+                        'investment_range'   => $sec->investment_range,
+                        'min_investment'     => (float) ($sec->min_amount ?? 0),
+                        'max_investment'     => (float) ($sec->max_amount ?? 0),
+                        'duration'           => $sec->duration,
+                        'icon'               => $sec->icon ?? 'fa-leaf',
+                        'image'              => $sec->image ? url($sec->image) : null,
+                        'description'        => $sec->description,
+                        'profit_loss_policy' => $sec->profit_loss_policy,
+                        'expected_return'    => $sec->investment_range ?: 'শরীয়াহসম্মত মুনাফা বণ্টন',
+                    ];
+                })->values();
+        } catch (\Throwable $e) {}
+
+        // 6. Notices & Circulars
+        try {
+            $notices = Notice::where('is_active', true)
+                ->orderBy('is_pinned', 'desc')
+                ->orderBy('publish_date', 'desc')
+                ->orderBy('created_at', 'desc')
+                ->take(30)
+                ->get()
+                ->map(function ($n) {
+                    return [
+                        'id'              => $n->id,
+                        'title'           => $n->title,
+                        'notice_type'     => $n->notice_type ?: 'general',
+                        'content'         => $n->content,
+                        'description'     => $n->content,
+                        'attachment_file' => $n->attachment_file ? url($n->attachment_file) : null,
+                        'is_pinned'       => (bool) $n->is_pinned,
+                        'date'            => $n->publish_date
+                            ? \Carbon\Carbon::parse($n->publish_date)->format('d M, Y')
+                            : ($n->created_at ? $n->created_at->format('d M, Y') : '-'),
+                        'expiry_date'     => $n->expiry_date ? \Carbon\Carbon::parse($n->expiry_date)->format('d M, Y') : null,
+                    ];
+                })->values();
+        } catch (\Throwable $e) {}
+
+        // 7. Online Services (Card Benefits & Membership Tiers from DB)
+        try {
+            $onlineServices = \App\Models\CardBenefit::where('status', 1)
+                ->orderBy('order_num', 'asc')
+                ->get()
+                ->map(function ($cb) {
+                    $facilities = is_array($cb->facilities)
+                        ? $cb->facilities
+                        : (json_decode((string) $cb->facilities, true) ?: []);
+                    return [
+                        'id'                => $cb->id,
+                        'card_name'         => $cb->card_name,
+                        'card_type'         => $cb->card_type,
+                        'badge_text'        => $cb->badge_text,
+                        'validity'          => $cb->validity,
+                        'card_fee'          => $cb->card_fee,
+                        'investment_limit'  => $cb->investment_limit,
+                        'monthly_profit'    => $cb->monthly_profit,
+                        'withdrawal_notice' => $cb->withdrawal_notice,
+                        'short_description' => $cb->short_description,
+                        'facilities'        => $facilities,
+                        'image'             => $cb->image ? url($cb->image) : null,
+                    ];
+                })->values();
+        } catch (\Throwable $e) {}
+
+        // 8. Share Settings (for Guidelines & Shareholder Info)
+        try {
+            $ss = \App\Models\ShareSetting::first();
+            if ($ss) {
+                $shareSetting = [
+                    'total_shares'             => (int) $ss->total_shares,
+                    'price_per_share'          => (float) $ss->price_per_share,
+                    'total_share_capital'      => (float) $ss->total_share_capital,
+                    'office_expense_per_share' => (float) $ss->office_expense_per_share,
+                    'allocated_shares'         => (int) $ss->allocated_shares,
+                    'available_shares'         => max(0, (int) $ss->total_shares - (int) $ss->allocated_shares),
+                    'registration_fee'         => (float) $ss->registration_fee,
+                ];
+            }
+        } catch (\Throwable $e) {}
+
+        return response()->json([
+            'success'             => true,
+            'board_members'       => $boardMembers,
+            'leadership_messages' => $leadershipMessages,
+            'employees'           => $employees,
+            'corporate_profile'   => $corporateProfile,
+            'activities'          => $activities,
+            'sectors'             => $sectors,
+            'notices'             => $notices,
+            'online_services'     => $onlineServices,
+            'share_setting'       => $shareSetting,
+        ]);
+    }
+
+    /**
+     * 12. Strictly Private SuperShop (E-Commerce) Order History for Logged-in User
+     */
+    public function myShopOrders(Request $request)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'আপনার সুপার শপ অর্ডার হিস্ট্রি দেখতে লগইন করুন।',
+            ], 401);
+        }
+
+        try {
+            $orders = \App\Models\Shop\ShopOrder::with('items')
+                ->where(function ($q) use ($user) {
+                    $q->where('user_id', $user->id);
+                    if (!empty($user->phone)) {
+                        $q->orWhere(function ($sub) use ($user) {
+                            $sub->whereNull('user_id')
+                                ->where('phone', $user->phone);
+                        });
+                    }
+                })
+                ->latest()
+                ->get()
+                ->map(function ($order) {
+                    return [
+                        'id'             => $order->id,
+                        'order_number'   => $order->order_number,
+                        'subtotal'       => (float) $order->subtotal,
+                        'shipping_charge'=> (float) $order->shipping_charge,
+                        'discount_amount'=> (float) $order->discount_amount,
+                        'total_amount'   => (float) $order->total_amount,
+                        'payment_method' => $order->payment_method,
+                        'payment_status' => $order->payment_status,
+                        'order_status'   => $order->order_status,
+                        'shipping_address'=> $order->address,
+                        'created_at'     => $order->created_at ? $order->created_at->format('d M, Y h:i A') : '-',
+                        'month_key'      => $order->created_at ? $order->created_at->format('Y-m') : '',
+                        'items'          => $order->items->map(function ($it) {
+                            return [
+                                'product_name' => $it->product_name ?? 'Product',
+                                'quantity'     => (int) ($it->quantity ?? 1),
+                                'unit_price'   => (float) ($it->unit_price ?? $it->price ?? 0),
+                                'total_price'  => (float) ($it->total_price ?? $it->subtotal ?? 0),
+                            ];
+                        })->values(),
+                    ];
+                })->values();
 
             return response()->json([
-                'success'       => true,
-                'board_members' => $boardMembers,
-                'sectors'       => $sectors,
-                'notices'       => $notices,
+                'success'     => true,
+                'total_count' => $orders->count(),
+                'total_spent' => (float) $orders->sum('total_amount'),
+                'orders'      => $orders,
             ]);
         } catch (\Throwable $e) {
             return response()->json([
-                'success'       => true,
-                'board_members' => [],
-                'sectors'       => [],
-                'notices'       => [],
-            ]);
+                'success' => false,
+                'message' => 'সুপার শপ অর্ডার হিস্ট্রি লোড করা যায়নি: ' . $e->getMessage(),
+            ], 500);
         }
+    }
+
+    /**
+     * 13. Strictly Private Month-by-Month Monthly Bazaar History for Logged-in User
+     */
+    public function monthlyBazaarHistory(Request $request)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'আপনার মাসিক বাজার হিস্ট্রি দেখতে লগইন করুন।',
+            ], 401);
+        }
+
+        try {
+            $orders = MonthlyBazaarOrder::where('user_id', $user->id)
+                ->latest()
+                ->get();
+
+            $months = $orders->groupBy(function ($o) {
+                return $o->created_at ? $o->created_at->format('Y-m') : 'unknown';
+            })->map(function ($group, $monthKey) {
+                $first = $group->first();
+                $monthLabel = ($first && $first->created_at)
+                    ? $first->created_at->format('F Y')
+                    : 'অন্যান্য';
+
+                return [
+                    'month_key'       => $monthKey,
+                    'month_label'     => $monthLabel,
+                    'order_count'     => $group->count(),
+                    'total_amount'    => (float) $group->sum('total_price'),
+                    'advance_paid'    => (float) $group->sum('advance_amount'),
+                    'cash_paid'       => (float) $group->sum('collected_cash_by_agent'),
+                    'due_amount'      => (float) $group->sum('due_amount'),
+                    'orders'          => $group->map(function ($o) {
+                        return [
+                            'id'                  => $o->id,
+                            'package_title'       => $o->package_title,
+                            'quantity'            => (int) $o->quantity,
+                            'total_price'         => (float) $o->total_price,
+                            'advance_amount'      => (float) ($o->advance_amount ?? 0),
+                            'collected_cash'      => (float) ($o->collected_cash_by_agent ?? 0),
+                            'due_amount'          => (float) ($o->due_amount ?? 0),
+                            'agent_point'         => $o->agent_point ?? 'N/A',
+                            'payment_method'      => $o->payment_method,
+                            'trx_number'          => $o->trx_number,
+                            'status'              => $o->status,
+                            'agent_status'        => $o->agent_status ?? 'pending',
+                            'distribution_status' => $o->distribution_status ?? 'pending',
+                            'created_at'          => $o->created_at ? $o->created_at->format('d M, Y') : '-',
+                        ];
+                    })->values(),
+                ];
+            })->values();
+
+            return response()->json([
+                'success'       => true,
+                'total_orders'  => $orders->count(),
+                'total_spent'   => (float) $orders->sum('total_price'),
+                'total_advance' => (float) $orders->sum('advance_amount'),
+                'total_cash'    => (float) $orders->sum('collected_cash_by_agent'),
+                'months'        => $months,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'মাসিক বাজার হিস্ট্রি লোড করা যায়নি: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * 14. Strictly Private User Investments, Dividends, Sector Investors & Withdrawals
+     */
+    public function myInvestments(Request $request)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'আপনার বিনিয়োগ ও লভ্যাংশ দেখতে লগইন করুন।',
+            ], 401);
+        }
+
+        try {
+            $investments = UserInvestment::where('user_id', $user->id)
+                ->with(['project', 'sector', 'dividends'])
+                ->latest()
+                ->get();
+
+            $withdrawals = \App\Models\InvestmentWithdrawal::where('user_id', $user->id)
+                ->latest()
+                ->get();
+
+            // Also include 9-Sector Head Office Investor Ledger records matched by phone/email
+            $sectorInvestors = collect();
+            if (\Illuminate\Support\Facades\Schema::hasTable('sector_investors')) {
+                $sectorInvestors = \App\Models\SectorInvestor::with('payouts')
+                    ->where(function ($q) use ($user) {
+                        if (!empty($user->phone)) {
+                            $q->where('phone', $user->phone);
+                        }
+                        if (!empty($user->email)) {
+                            $q->orWhere('email', $user->email);
+                        }
+                    })
+                    ->latest()
+                    ->get();
+            }
+
+            $totalInvested = (float) $investments->where('status', 'active')->sum('amount')
+                + (float) $sectorInvestors->where('status', 'active')->sum('investment_amount');
+            $totalReturns = (float) $investments->sum('return_earned')
+                + (float) $sectorInvestors->sum('expected_total_profit');
+            $paidDividends = (float) $investments->sum('paid_dividend')
+                + (float) $sectorInvestors->sum('total_profit_paid');
+            $pendingDividends = (float) $investments->sum('pending_dividend')
+                + max(0, (float) $sectorInvestors->sum('expected_total_profit') - (float) $sectorInvestors->sum('total_profit_paid'));
+
+            return response()->json([
+                'success' => true,
+                'summary' => [
+                    'total_invested'    => $totalInvested,
+                    'total_returns'     => $totalReturns,
+                    'paid_dividends'    => $paidDividends,
+                    'pending_dividends' => $pendingDividends,
+                ],
+                'investments' => $investments->map(function ($inv) {
+                    return [
+                        'id'               => $inv->id,
+                        'investment_code'  => $inv->investment_code,
+                        'project_name'     => $inv->project->project_name ?? ($inv->sector->name_bn ?? 'বিনিয়োগ প্রকল্প'),
+                        'sector_name'      => $inv->sector->name_bn ?? $inv->sector->name_en ?? '-',
+                        'amount'           => (float) $inv->amount,
+                        'return_earned'    => (float) $inv->return_earned,
+                        'paid_dividend'    => (float) $inv->paid_dividend,
+                        'pending_dividend' => (float) $inv->pending_dividend,
+                        'investment_date'  => $inv->investment_date ? \Carbon\Carbon::parse($inv->investment_date)->format('d M, Y') : '-',
+                        'maturity_date'    => $inv->maturity_date ? \Carbon\Carbon::parse($inv->maturity_date)->format('d M, Y') : '-',
+                        'payment_method'   => $inv->payment_method,
+                        'transaction_id'   => $inv->transaction_id,
+                        'status'           => $inv->status,
+                        'admin_notes'      => $inv->admin_notes,
+                    ];
+                })->values(),
+                'sector_investments' => $sectorInvestors->map(function ($si) {
+                    return [
+                        'id'                       => $si->id,
+                        'investor_code'            => $si->investor_code,
+                        'sector_name'              => $si->sector_name,
+                        'investment_amount'        => (float) $si->investment_amount,
+                        'profit_rate'              => (float) $si->profit_rate,
+                        'payout_cycle'             => $si->payout_cycle,
+                        'duration_years'           => (int) $si->duration_years,
+                        'expected_periodic_profit' => (float) $si->expected_periodic_profit,
+                        'expected_total_profit'    => (float) $si->expected_total_profit,
+                        'total_return_with_profit' => (float) $si->total_return_with_profit,
+                        'total_profit_paid'        => (float) $si->total_profit_paid,
+                        'start_date'               => $si->start_date ? \Carbon\Carbon::parse($si->start_date)->format('d M, Y') : '-',
+                        'maturity_date'            => $si->maturity_date ? \Carbon\Carbon::parse($si->maturity_date)->format('d M, Y') : '-',
+                        'status'                   => $si->status,
+                        'payouts'                  => $si->payouts->map(function ($p) {
+                            return [
+                                'amount'         => (float) $p->amount,
+                                'payout_date'    => $p->payout_date ? \Carbon\Carbon::parse($p->payout_date)->format('d M, Y') : '-',
+                                'payout_period'  => $p->payout_period,
+                                'payment_method' => $p->payment_method,
+                                'reference_no'   => $p->reference_no,
+                            ];
+                        })->values(),
+                    ];
+                })->values(),
+                'withdrawals' => $withdrawals->map(function ($w) {
+                    return [
+                        'id'              => $w->id,
+                        'withdrawal_code' => $w->withdrawal_code,
+                        'amount'          => (float) $w->amount,
+                        'withdrawal_type' => $w->withdrawal_type,
+                        'payment_method'  => $w->payment_method,
+                        'account_number'  => $w->account_number,
+                        'reason'          => $w->reason,
+                        'status'          => $w->status,
+                        'created_at'      => $w->created_at ? $w->created_at->format('d M, Y') : '-',
+                    ];
+                })->values(),
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'বিনিয়োগ তথ্য লোড করা যায়নি: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * 15. Submit Investment Fund Withdrawal Request
+     */
+    public function requestInvestmentWithdrawal(Request $request)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'অনুগ্রহ করে লগইন করুন।'], 401);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'amount'         => 'required|numeric|min:500',
+            'payment_method' => 'required|string|max:100',
+            'account_number' => 'required|string|max:100',
+            'reason'         => 'required|string|max:500',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $code = 'WTH-' . date('Y') . '-' . rand(10000, 99999);
+
+        \App\Models\InvestmentWithdrawal::create([
+            'withdrawal_code' => $code,
+            'user_id'         => $user->id,
+            'amount'          => $request->amount,
+            'withdrawal_type' => $request->input('withdrawal_type', 'profit'),
+            'payment_method'  => $request->payment_method,
+            'account_number'  => $request->account_number,
+            'reason'          => $request->reason,
+            'status'          => 'pending',
+        ]);
+
+        return response()->json([
+            'success'         => true,
+            'withdrawal_code' => $code,
+            'message'         => 'আপনার ফান্ড উত্তোলনের আবেদন সফলভাবে গৃহীত হয়েছে। কোড: ' . $code,
+        ]);
+    }
+
+    /**
+     * 16. Strictly Private Shareholder Profile & Transactions
+     */
+    public function shareholderProfile(Request $request)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'শেয়ারহোল্ডার প্রোফাইল দেখতে লগইন করুন।',
+            ], 401);
+        }
+
+        try {
+            $sh = ShareholderProfile::where('user_id', $user->id)->first();
+            $ss = \App\Models\ShareSetting::first();
+
+            $shareSetting = $ss ? [
+                'total_shares'             => (int) $ss->total_shares,
+                'price_per_share'          => (float) $ss->price_per_share,
+                'total_share_capital'      => (float) $ss->total_share_capital,
+                'office_expense_per_share' => (float) $ss->office_expense_per_share,
+                'allocated_shares'         => (int) $ss->allocated_shares,
+                'available_shares'         => max(0, (int) $ss->total_shares - (int) $ss->allocated_shares),
+                'registration_fee'         => (float) $ss->registration_fee,
+            ] : null;
+
+            if (!$sh) {
+                return response()->json([
+                    'success'       => true,
+                    'is_shareholder' => false,
+                    'profile'       => null,
+                    'transactions'  => [],
+                    'share_setting' => $shareSetting,
+                    'message'       => 'আপনি এখনো শেয়ারহোল্ডার হিসেবে নিবন্ধিত নন। মেম্বারশিপ কার্ড বা শেয়ারহোল্ডার হিসেবে আবেদন করতে পারেন।',
+                ]);
+            }
+
+            $transactions = \App\Models\ShareTransaction::where('shareholder_id', $sh->id)
+                ->latest()
+                ->get()
+                ->map(function ($t) {
+                    return [
+                        'id'                    => $t->id,
+                        'transaction_type'      => $t->transaction_type,
+                        'shares_count'          => (int) $t->shares_count,
+                        'amount'                => (float) $t->amount,
+                        'office_expense'        => (float) $t->office_expense,
+                        'payment_method'        => $t->payment_method,
+                        'transaction_reference' => $t->transaction_reference,
+                        'status'                => $t->status,
+                        'description'           => $t->description,
+                        'created_at'            => $t->created_at ? $t->created_at->format('d M, Y') : '-',
+                    ];
+                })->values();
+
+            return response()->json([
+                'success'        => true,
+                'is_shareholder' => true,
+                'profile'        => [
+                    'id'                         => $sh->id,
+                    'shareholder_code'           => $sh->shareholder_code,
+                    'shares_count'               => (int) $sh->shares_count,
+                    'total_investment'           => (float) $sh->total_investment,
+                    'office_expense_paid'        => (float) $sh->office_expense_paid,
+                    'registration_fee_paid'      => (float) $sh->registration_fee_paid,
+                    'total_dividend_earned'      => (float) $sh->total_dividend_earned,
+                    'total_dividend_withdrawn'   => (float) $sh->total_dividend_withdrawn,
+                    'available_dividend_balance' => (float) $sh->available_dividend_balance,
+                    'nominee_name'               => $sh->nominee_name,
+                    'nominee_phone'              => $sh->nominee_phone,
+                    'nominee_relation'           => $sh->nominee_relation,
+                    'nid_number'                 => $sh->nid_number,
+                    'status'                     => $sh->status,
+                    'joined_at'                  => $sh->created_at ? $sh->created_at->format('d M, Y') : '-',
+                ],
+                'transactions'  => $transactions,
+                'share_setting' => $shareSetting,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'শেয়ারহোল্ডার তথ্য লোড করা যায়নি: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * 17. Strictly Private Partnership Profile
+     */
+    public function myPartnerships(Request $request)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'পার্টনারশিপ প্রোফাইল দেখতে লগইন করুন।',
+            ], 401);
+        }
+
+        try {
+            $partnerships = Partnership::where('user_id', $user->id)
+                ->latest()
+                ->get()
+                ->map(function ($p) {
+                    return [
+                        'id'                      => $p->id,
+                        'partner_code'            => $p->partner_code,
+                        'partner_name'            => $p->partner_name,
+                        'business_name'           => $p->business_name,
+                        'partnership_type'        => $p->partnership_type,
+                        'contract_number'         => $p->contract_number,
+                        'agreement_file'          => $p->agreement_file ? url($p->agreement_file) : null,
+                        'capital_contribution'    => (float) $p->capital_contribution,
+                        'profit_share_percentage' => (float) $p->profit_share_percentage,
+                        'total_profit_shared'     => (float) $p->total_profit_shared,
+                        'start_date'              => $p->start_date ? \Carbon\Carbon::parse($p->start_date)->format('d M, Y') : '-',
+                        'end_date'                => $p->end_date ? \Carbon\Carbon::parse($p->end_date)->format('d M, Y') : '-',
+                        'status'                  => $p->status,
+                        'terms_and_conditions'    => $p->terms_and_conditions,
+                    ];
+                })->values();
+
+            return response()->json([
+                'success'      => true,
+                'partnerships' => $partnerships,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'পার্টনারশিপ তথ্য লোড করা যায়নি: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * 18. Grievances: List My Grievances, Submit New Grievance, Track by Token
+     */
+    public function myGrievances(Request $request)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'লগইন করুন।'], 401);
+        }
+
+        $grievances = Grievance::where(function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+                if (!empty($user->phone)) {
+                    $q->orWhere('phone', $user->phone);
+                }
+            })
+            ->latest()
+            ->get()
+            ->map(function ($g) {
+                return [
+                    'id'             => $g->id,
+                    'tracking_code'  => $g->tracking_code,
+                    'name'           => $g->name,
+                    'phone'          => $g->phone,
+                    'type'           => $g->type,
+                    'category'       => $g->category,
+                    'subject'        => $g->subject,
+                    'description'    => $g->description,
+                    'status'         => $g->status,
+                    'admin_response' => $g->admin_response,
+                    'resolved_at'    => $g->resolved_at ? \Carbon\Carbon::parse($g->resolved_at)->format('d M, Y') : null,
+                    'created_at'     => $g->created_at ? $g->created_at->format('d M, Y h:i A') : '-',
+                ];
+            })->values();
+
+        return response()->json([
+            'success'    => true,
+            'grievances' => $grievances,
+        ]);
+    }
+
+    public function submitGrievance(Request $request)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+
+        $validator = Validator::make($request->all(), [
+            'name'        => 'required|string|max:255',
+            'phone'       => 'required|string|max:25',
+            'type'        => 'required|string|max:50',
+            'category'    => 'required|string|max:100',
+            'subject'     => 'required|string|max:255',
+            'description' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $trackingCode = 'GRV-' . strtoupper(Str::random(6)) . '-' . rand(100, 999);
+
+        $grievance = Grievance::create([
+            'tracking_code' => $trackingCode,
+            'user_id'       => $user?->id,
+            'name'          => $request->name,
+            'phone'         => $request->phone,
+            'email'         => $request->email ?? $user?->email,
+            'type'          => $request->type,
+            'category'      => $request->category,
+            'subject'       => $request->subject,
+            'description'   => $request->description,
+            'status'        => 'pending',
+        ]);
+
+        return response()->json([
+            'success'       => true,
+            'tracking_code' => $trackingCode,
+            'message'       => 'আপনার অভিযোগ/মতামত সফলভাবে নথিভুক্ত হয়েছে! ট্র্যাকিং কোড: ' . $trackingCode,
+            'grievance'     => [
+                'id'            => $grievance->id,
+                'tracking_code' => $grievance->tracking_code,
+                'subject'       => $grievance->subject,
+                'status'        => $grievance->status,
+                'created_at'    => $grievance->created_at->format('d M, Y h:i A'),
+            ],
+        ]);
+    }
+
+    public function trackGrievance(Request $request)
+    {
+        $code = trim((string) $request->query('code', ''));
+        if ($code === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'অনুগ্রহ করে ট্র্যাকিং কোড দিন (যেমন: GRV-XXXXXX-123)।',
+            ], 422);
+        }
+
+        $g = Grievance::where('tracking_code', $code)->first();
+        if (!$g) {
+            return response()->json([
+                'success' => false,
+                'message' => 'এই ট্র্যাকিং কোডে কোনো অভিযোগ পাওয়া যায়নি। কোডটি পুনরায় যাচাই করুন।',
+            ], 404);
+        }
+
+        return response()->json([
+            'success'   => true,
+            'grievance' => [
+                'id'             => $g->id,
+                'tracking_code'  => $g->tracking_code,
+                'name'           => $g->name,
+                'phone'          => $g->phone,
+                'type'           => $g->type,
+                'category'       => $g->category,
+                'subject'        => $g->subject,
+                'description'    => $g->description,
+                'status'         => $g->status,
+                'admin_response' => $g->admin_response,
+                'resolved_at'    => $g->resolved_at ? \Carbon\Carbon::parse($g->resolved_at)->format('d M, Y h:i A') : null,
+                'created_at'     => $g->created_at ? $g->created_at->format('d M, Y h:i A') : '-',
+            ],
+        ]);
+    }
+
+    /**
+     * 19. Member Community Forum (List Posts, Create Post, Add Comment)
+     */
+    public function communityPosts(Request $request)
+    {
+        try {
+            $category = $request->query('category', 'all');
+            $query = CommunityPost::with(['user', 'comments.user'])
+                ->where('status', 'approved')
+                ->orderBy('is_pinned', 'desc')
+                ->latest();
+
+            if ($category && $category !== 'all') {
+                $query->where('category', $category);
+            }
+
+            $posts = $query->take(50)->get()->map(function ($post) {
+                return [
+                    'id'             => $post->id,
+                    'title'          => $post->title,
+                    'category'       => $post->category,
+                    'content'        => $post->content,
+                    'image'          => $post->image ? url($post->image) : null,
+                    'likes_count'    => (int) ($post->likes_count ?? 0),
+                    'comments_count' => (int) ($post->comments_count ?? $post->comments->count()),
+                    'is_pinned'      => (bool) $post->is_pinned,
+                    'author_name'    => $post->user->name ?? 'সদস্য',
+                    'author_avatar'  => !empty($post->user->avatar) ? url($post->user->avatar) : null,
+                    'created_at'     => $post->created_at ? $post->created_at->format('d M, Y h:i A') : '-',
+                    'comments'       => $post->comments->where('is_approved', true)->map(function ($c) {
+                        return [
+                            'id'          => $c->id,
+                            'author_name' => $c->user->name ?? 'সদস্য',
+                            'comment'     => $c->comment,
+                            'created_at'  => $c->created_at ? $c->created_at->format('d M, Y h:i A') : '-',
+                        ];
+                    })->values(),
+                ];
+            })->values();
+
+            return response()->json([
+                'success' => true,
+                'posts'   => $posts,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'কমিউনিটি ফোরাম লোড করা যায়নি: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function storeCommunityPost(Request $request)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'ফোরামে পোস্ট করতে অনুগ্রহ করে লগইন করুন।',
+            ], 401);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'title'    => 'required|string|max:255',
+            'content'  => 'required|string',
+            'category' => 'required|string|max:100',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $post = CommunityPost::create([
+            'user_id'  => $user->id,
+            'title'    => $request->title,
+            'category' => $request->category,
+            'content'  => $request->content,
+            'status'   => 'approved',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'আপনার পোস্টটি সফলভাবে ফোরামে প্রকাশিত হয়েছে।',
+            'post_id' => $post->id,
+        ]);
+    }
+
+    public function storeCommunityComment(Request $request, $postId)
+    {
+        $user = $this->resolveStrictlyAuthenticatedUser($request);
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'মন্তব্য করতে অনুগ্রহ করে লগইন করুন।',
+            ], 401);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'comment' => 'required|string|max:1000',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $post = CommunityPost::find($postId);
+        if (!$post) {
+            return response()->json(['success' => false, 'message' => 'পোস্ট পাওয়া যায়নি।'], 404);
+        }
+
+        \App\Models\CommunityComment::create([
+            'post_id'     => $post->id,
+            'user_id'     => $user->id,
+            'comment'     => $request->comment,
+            'is_approved' => true,
+        ]);
+
+        $post->increment('comments_count');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'আপনার মন্তব্য যুক্ত হয়েছে।',
+        ]);
     }
 }

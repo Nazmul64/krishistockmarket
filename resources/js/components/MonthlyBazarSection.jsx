@@ -36,7 +36,7 @@ export default function MonthlyBazarSection({ products = [], routes = {}, site =
         <section className="monthly-bazar-home-showcase py-4" style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0' }}>
             <div className="container">
                 {/* Product Grid */}
-                <div className="row g-3">
+                <div className="row g-2 g-md-3">
                     {products.slice(0, 10).map((prod) => {
                         const displayName = (isBn && prod.name_bn) ? prod.name_bn : prod.name;
                         const displayPrice = isBn ? toBengaliNumber(prod.formatted_price) : prod.formatted_price;
@@ -60,20 +60,28 @@ export default function MonthlyBazarSection({ products = [], routes = {}, site =
                                     {/* Body */}
                                     <div className="card-body p-2 d-flex flex-column justify-content-between">
                                         <div>
-                                            <div className="text-muted" style={{ fontSize: '12px' }}>
-                                                <i className="fa fa-truck text-teal me-1"></i>
-                                                {displayDelivery}
-                                            </div>
-                                            <a href={prod.url} className="product-title text-dark fw-bold d-block text-truncate mt-1 text-decoration-none" title={displayName} style={{ fontSize: 'var(--product-title-size, 15px)', lineHeight: '1.3' }}>
+                                            <a
+                                                href={prod.url}
+                                                className="product-title text-dark fw-bold d-block mt-1 text-decoration-none"
+                                                title={displayName}
+                                                style={{
+                                                    fontSize: 'var(--product-title-size, 15px)',
+                                                    lineHeight: '1.3',
+                                                    display: '-webkit-box',
+                                                    WebkitLineClamp: 2,
+                                                    WebkitBoxOrient: 'vertical',
+                                                    overflow: 'hidden',
+                                                }}
+                                            >
                                                 {displayName}
                                             </a>
                                         </div>
 
                                         <div className="mt-2 pt-2 border-top">
-                                            <div className="d-flex align-items-baseline justify-content-between mb-2">
+                                            <div className="d-flex align-items-baseline justify-content-between gap-1 mb-2">
                                                 <span className="product-price fw-bold text-success" style={{ fontSize: 'var(--product-price-size, 18px)' }}>{displayPrice}</span>
                                                 {displayUnit && (
-                                                    <small className="text-muted fw-bold" style={{ fontSize: '12px' }}>/{displayUnit}</small>
+                                                    <small className="text-muted fw-bold product-price-unit" style={{ fontSize: '12px' }}>/{displayUnit}</small>
                                                 )}
                                             </div>
 
@@ -82,7 +90,8 @@ export default function MonthlyBazarSection({ products = [], routes = {}, site =
                                                 className={`btn w-100 text-white rounded-pill py-2 fw-bold shadow-sm product-order-btn ${isBtnAnimated ? 'btn-animated-pulse' : ''}`}
                                                 style={{ background: activeBtnColor, borderColor: activeBtnColor, fontSize: 'var(--product-btn-size, 14px)' }}
                                             >
-                                                <i className="fa fa-shopping-bag me-1"></i> {dynamicOrderBtnText}
+                                                <i className="fa fa-shopping-bag me-1"></i>
+                                                <span>{dynamicOrderBtnText}</span>
                                             </a>
                                         </div>
                                     </div>

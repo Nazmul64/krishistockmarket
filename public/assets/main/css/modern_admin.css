@@ -7,27 +7,27 @@
 
 :root {
     --admin-font: 'Plus Jakarta Sans', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --bg-main: #f8fafc;
+    --bg-main: #f1f5f9;
     --bg-card: #ffffff;
-    --sidebar-width: 275px;
+    --sidebar-width: 270px;
 
-    /* Signature Golden-Orange Theme */
-    --accent-color: #f59e0b;
-    --accent-dark: #d97706;
-    --accent-deep: #ea580c;
-    --accent-light: #fef3c7;
-    --accent-glow: rgba(234, 88, 12, 0.35);
-    --banner-gradient: linear-gradient(135deg, #ea580c 0%, #d97706 50%, #f59e0b 100%);
+    /* Modern Executive Teal & Emerald Enterprise Theme */
+    --accent-color: #007e8a;
+    --accent-dark: #00656f;
+    --accent-deep: #0b4a50;
+    --accent-light: #e6f7f8;
+    --accent-glow: rgba(0, 126, 138, 0.28);
+    --banner-gradient: linear-gradient(135deg, #0b4a50 0%, #007e8a 55%, #059669 100%);
     --sidebar-bg: #ffffff;
-    --sidebar-active-bg: #10b981;
+    --sidebar-active-bg: linear-gradient(135deg, #007e8a 0%, #059669 100%);
     --sidebar-active-text: #ffffff;
 
     --text-primary: #0f172a;
     --text-secondary: #475569;
-    --text-muted: #94a3b8;
+    --text-muted: #64748b;
     --border-color: #e2e8f0;
     --border-color-light: #f1f5f9;
-    --header-height: 60px;
+    --header-height: 62px;
 }
 
 body,
@@ -2496,4 +2496,445 @@ nav[role="navigation"] span.z-10 {
 .sidebar-menu ul.treeview-menu[style*="display: none"],
 .sidebar-menu ul.treeview-menu[style*="display:none"] {
     display: none !important;
+}
+
+/* ==========================================================================
+   2026 Executive Clean White Sidebar + Teal Modern Dashboard + Full Mobile Responsive
+   Applies cleanly to BOTH Admin Dashboard and Customer Dashboard
+   ========================================================================== */
+body,
+.wrapper,
+.content-wrapper {
+    background-color: #f1f5f9 !important;
+}
+
+/* Preloader Disabled Across Admin & Customer Panels */
+#loader,
+#site-preloader,
+.ekrishi-preloader-wrap {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Crisp Modern White Top Header */
+.main-header {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+}
+.main-header .logo-box {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-right: 1px solid #e2e8f0 !important;
+}
+.main-header .navbar {
+    background: #ffffff !important;
+}
+.main-header .navbar .nav > li > a,
+.main-header .push-btn,
+.main-header .sidebar-toggle {
+    color: #1e293b !important;
+}
+.main-header .navbar .nav > li > a:hover {
+    color: #007e8a !important;
+    background: #f0fdfa !important;
+    border-radius: 10px !important;
+}
+.header-search-bar input {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+.header-search-bar input:focus {
+    background: #ffffff !important;
+    border-color: #007e8a !important;
+    box-shadow: 0 0 0 3px rgba(0, 126, 138, 0.14) !important;
+}
+
+/* Clean Crisp WHITE Sidebar with High-Contrast Dark Text & Brand Teal Active Pill */
+.main-sidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
+    box-shadow: 2px 0 18px rgba(15, 23, 42, 0.06) !important;
+}
+.main-sidebar .sidebar-menu > li.header {
+    color: #007e8a !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.07em !important;
+    text-transform: uppercase !important;
+    padding: 14px 18px 6px !important;
+}
+.main-sidebar .sidebar-menu > li > a {
+    color: #1e293b !important;
+    background: transparent !important;
+    border-radius: 10px !important;
+    margin: 2px 10px !important;
+    padding: 10px 14px !important;
+    font-weight: 600 !important;
+    font-size: 13.5px !important;
+    transition: all 0.2s ease !important;
+}
+.main-sidebar .sidebar-menu > li > a span,
+.main-sidebar .sidebar-menu > li > a .pull-right-container i {
+    color: #1e293b !important;
+}
+.main-sidebar .sidebar-menu > li > a > i {
+    color: #007e8a !important;
+}
+.main-sidebar .sidebar-menu > li > a:hover {
+    background: #f0fdfa !important;
+    color: #007e8a !important;
+}
+.main-sidebar .sidebar-menu > li > a:hover span,
+.main-sidebar .sidebar-menu > li > a:hover i {
+    color: #007e8a !important;
+}
+.main-sidebar .sidebar-menu > li.active > a,
+.main-sidebar .sidebar-menu > li.menu-open > a {
+    background: linear-gradient(135deg, #007e8a 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 5px 14px rgba(0, 126, 138, 0.28) !important;
+}
+.main-sidebar .sidebar-menu > li.active > a span,
+.main-sidebar .sidebar-menu > li.menu-open > a span,
+.main-sidebar .sidebar-menu > li.active > a i,
+.main-sidebar .sidebar-menu > li.menu-open > a i {
+    color: #ffffff !important;
+}
+.main-sidebar .treeview-menu {
+    background: #f8fafc !important;
+    border: 1px solid #f1f5f9 !important;
+    margin: 4px 10px 6px !important;
+    border-radius: 10px !important;
+    padding: 4px 0 !important;
+}
+.main-sidebar .treeview-menu > li > a {
+    color: #334155 !important;
+    font-size: 12.8px !important;
+    font-weight: 600 !important;
+    padding: 8px 14px 8px 18px !important;
+    border-radius: 8px !important;
+    margin: 1px 6px !important;
+}
+.main-sidebar .treeview-menu > li > a span {
+    color: #334155 !important;
+}
+.main-sidebar .treeview-menu > li > a:hover,
+.main-sidebar .treeview-menu > li.active > a {
+    color: #007e8a !important;
+    background: #e6f7f8 !important;
+}
+.main-sidebar .treeview-menu > li > a:hover span,
+.main-sidebar .treeview-menu > li.active > a span {
+    color: #007e8a !important;
+}
+
+/* Modern Elevated Cards, Boxes & Tables */
+.box,
+.card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04) !important;
+    transition: box-shadow 0.2s ease, transform 0.2s ease !important;
+}
+.box:hover {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07) !important;
+}
+.box-header.with-border {
+    border-bottom: 1px solid #f1f5f9 !important;
+    border-radius: 16px 16px 0 0 !important;
+}
+.table thead th {
+    background: #f8fafc !important;
+    color: #334155 !important;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    letter-spacing: 0.02em !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    white-space: nowrap !important;
+}
+.table-hover tbody tr:hover {
+    background-color: #f0fdfa !important;
+}
+
+/* Unified Professional Brand Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, #007e8a 0%, #0f766e 100%) !important;
+    border-color: #007e8a !important;
+    color: #ffffff !important;
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, #00656f 0%, #0b5d56 100%) !important;
+    border-color: #00656f !important;
+}
+.btn-success {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+    border-color: #059669 !important;
+}
+.nav-pills .nav-link.active {
+    background: linear-gradient(135deg, #007e8a 0%, #059669 100%) !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Full Mobile & Tablet Touch-Friendly Responsiveness (Admin & Customer)
+   ========================================================================== */
+.table-responsive {
+    -webkit-overflow-scrolling: touch !important;
+    overflow-x: auto !important;
+    max-width: 100% !important;
+}
+
+@media (max-width: 991.98px) {
+    html, body, .wrapper, .content-wrapper {
+        overflow-x: hidden !important;
+        max-width: 100vw !important;
+    }
+    /* Rock-Solid Single-Row Mobile Header (Zero Overlap!) */
+    .main-header {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        height: 58px !important;
+        padding: 0 8px !important;
+        gap: 6px !important;
+        background: #ffffff !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 1040 !important;
+    }
+    .main-header .logo-box {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 58px !important;
+        flex: 0 0 auto !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 6px !important;
+        position: relative !important;
+        z-index: 10 !important;
+    }
+    .main-header .mobile-hamburger-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 10px !important;
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        flex-shrink: 0 !important;
+    }
+    .main-header .logo {
+        display: inline-flex !important;
+        align-items: center !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: 105px !important;
+        height: 40px !important;
+        line-height: 40px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .main-header .logo img {
+        height: 28px !important;
+        max-height: 30px !important;
+        max-width: 98px !important;
+        width: auto !important;
+        object-fit: contain !important;
+    }
+    .main-header .navbar {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        height: 58px !important;
+        min-height: 58px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        position: static !important;
+        background: transparent !important;
+    }
+    .main-header .navbar .app-menu {
+        display: none !important;
+    }
+    .main-header .navbar-custom-menu {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: static !important;
+    }
+    .main-header .navbar-custom-menu > ul.navbar-nav {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .main-header .navbar-custom-menu .nav-item {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .main-header .navbar-custom-menu .nav-link,
+    .main-header .btn-header-icon {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 9px !important;
+    }
+    .main-header .navbar-custom-menu .user-menu img,
+    .main-header .navbar-custom-menu img.avatar {
+        width: 32px !important;
+        height: 32px !important;
+    }
+
+    .content-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding-top: 64px !important;
+    }
+    .content-header {
+        padding: 10px 12px 6px !important;
+    }
+    .content-header .page-title {
+        font-size: 17px !important;
+        line-height: 1.35 !important;
+    }
+    .content {
+        padding: 8px 10px 32px !important;
+    }
+    .box-header {
+        padding: 12px 14px !important;
+    }
+    .box-body {
+        padding: 12px !important;
+    }
+    .header-search-bar {
+        display: none !important;
+    }
+    /* Crisp White Slide-In Mobile Drawer */
+    .main-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: 280px !important;
+        max-width: 84vw !important;
+        background: #ffffff !important;
+        transform: translateX(-105%) !important;
+        transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        z-index: 1060 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    body.sidebar-open .main-sidebar {
+        transform: translateX(0) !important;
+        box-shadow: 12px 0 40px rgba(15, 23, 42, 0.28) !important;
+    }
+    /* Stack Welcome Banner & 3D Card cleanly on mobile */
+    .welcome-hero-banner,
+    .customer-welcome-banner,
+    .hero-card-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+    }
+    .row {
+        margin-left: -6px !important;
+        margin-right: -6px !important;
+    }
+    .row > [class*="col-"] {
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    /* Hide floating theme gear on small phones so it doesn't cover cards */
+    #openThemeDrawer,
+    .theme-settings-fab {
+        display: none !important;
+    }
+    .content-header .d-flex {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+    .box-header .nav-pills,
+    .nav-tabs {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding-bottom: 4px !important;
+        max-width: 100% !important;
+    }
+    .box-header .nav-pills .nav-link,
+    .nav-tabs .nav-link {
+        white-space: nowrap !important;
+        font-size: 12px !important;
+        padding: 7px 12px !important;
+    }
+    /* Compact 2-column Service Cards on Mobile so they don't stretch skinny */
+    .content .card.p-4,
+    .content .card.p-3,
+    .content .service-card,
+    .content .quick-service-card {
+        padding: 14px 10px !important;
+        border-radius: 14px !important;
+    }
+    .content .card h5,
+    .content .card h6 {
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+        margin-bottom: 4px !important;
+        word-break: break-word !important;
+    }
+    .content .card p,
+    .content .card small {
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+    }
+    .content .card .badge.position-absolute {
+        top: 6px !important;
+        right: 6px !important;
+        font-size: 9.5px !important;
+        padding: 3px 7px !important;
+    }
+    .box-body h3,
+    .card h3 {
+        font-size: 19px !important;
+    }
+    .btn {
+        font-size: 12.5px !important;
+    }
+    .modal-dialog {
+        margin: 8px !important;
+        max-width: calc(100vw - 16px) !important;
+    }
 }

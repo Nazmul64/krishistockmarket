@@ -112,6 +112,40 @@
                 </div>
             </div>
 
+            <!-- 9 Investment Sectors Modality Filter Panel (Website & Mobile App) -->
+            @if(in_array($type, ['all', 'investor']) || !empty($sector))
+                <div class="box rounded-4 shadow-sm border-0 mb-4">
+                    <div class="box-header with-border py-3 px-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <h5 class="mb-0 fw-bold text-dark">
+                            <i class="fa fa-th-large text-success me-2"></i>
+                            ৯টি ইনভেস্টমেন্ট সেক্টর ভিত্তিক আবেদন (Website & Mobile App)
+                        </h5>
+                        @if(!empty($sector))
+                            <a href="{{ route('admin.business_applications.index', ['type' => 'investor']) }}" class="btn btn-xs btn-outline-secondary rounded-pill px-3">
+                                <i class="fa fa-times me-1"></i> সেক্টর ফিল্টার রিসেট
+                            </a>
+                        @endif
+                    </div>
+                    <div class="box-body p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ route('admin.business_applications.index', ['type' => 'investor']) }}"
+                               class="btn btn-sm rounded-pill px-3 {{ empty($sector) && $type === 'investor' ? 'btn-success text-white fw-bold' : 'btn-outline-secondary' }}">
+                                <i class="fa fa-th-large me-1"></i> সব ৯ সেক্টর ({{ $counts['nine_sectors'] ?? 0 }})
+                            </a>
+                            @foreach($sectors ?? [] as $sec)
+                                @php $secCount = $sectorCounts[$sec['slug']] ?? 0; @endphp
+                                <a href="{{ route('admin.business_applications.index', ['type' => 'investor', 'sector' => $sec['slug']]) }}"
+                                   class="btn btn-sm rounded-pill px-3 {{ ($sector ?? '') === $sec['slug'] ? 'btn-primary text-white fw-bold' : 'btn-outline-primary' }}">
+                                    <i class="fa {{ $sec['icon'] }} me-1"></i>
+                                    {{ $sec['no'] }}. {{ $sec['name_en'] }}
+                                    <span class="badge {{ ($sector ?? '') === $sec['slug'] ? 'bg-white text-primary' : 'bg-primary text-white' }} ms-1">{{ $secCount }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             <!-- Table Card with Filter & Search -->
             <div class="box rounded-4 shadow-sm border-0">
                 <div class="box-header with-border py-3 px-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
@@ -145,8 +179,16 @@
                     </ul>
 
                     <!-- Search & Status Filter Form -->
-                    <form action="{{ route('admin.business_applications.index') }}" method="GET" class="d-flex align-items-center gap-2">
+                    <form action="{{ route('admin.business_applications.index') }}" method="GET" class="d-flex align-items-center flex-wrap gap-2">
                         <input type="hidden" name="type" value="{{ $type }}">
+                        @if(!empty($sector))
+                            <input type="hidden" name="sector" value="{{ $sector }}">
+                        @endif
+                        <select name="source_platform" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 135px;">
+                            <option value="">সকল সোর্স</option>
+                            <option value="website" {{ ($sourcePlatform ?? '') === 'website' ? 'selected' : '' }}>Website</option>
+                            <option value="app" {{ ($sourcePlatform ?? '') === 'app' ? 'selected' : '' }}>Mobile App</option>
+                        </select>
                         <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 140px;">
                             <option value="">সকল স্ট্যাটাস</option>
                             <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>অপেক্ষমান (Pending)</option>
@@ -189,6 +231,18 @@
                                             @elseif($app->type === 'umrah_haj')
                                                 <span class="badge bg-success px-2 py-1"><i class="fa fa-moon-o me-1"></i> উমরাহ/হজ</span>
                                             @endif
+                                            @if($app->sector_name)
+                                                <div class="mt-1">
+                                                    <span class="badge bg-info-light text-info border border-info font-size-11" style="white-space: normal; text-align: left;">
+                                                        <i class="fa fa-tag me-1"></i>{{ \Illuminate\Support\Str::limit($app->sector_name, 38) }}
+                                                    </span>
+                                                </div>
+                                            @endif
+                                            @if($app->source_platform === 'app')
+                                                <div class="mt-1"><span class="badge bg-dark text-white font-size-10"><i class="fa fa-mobile me-1"></i> Mobile App</span></div>
+                                            @elseif($app->source_platform === 'website')
+                                                <div class="mt-1"><span class="badge bg-light text-dark border font-size-10"><i class="fa fa-globe me-1"></i> Website</span></div>
+                                            @endif
                                         </td>
                                         <td class="fw-bold text-dark">
                                             {{ $app->name }}
@@ -211,7 +265,14 @@
                                         </td>
                                         <td>
                                             @if($app->type === 'investor')
-                                                <span class="fw-bold text-success">বিনিয়োগ: {{ $app->amount }}</span>
+                                                <span class="fw-bold text-success d-block">বিনিয়োগ: {{ $app->amount ?: 'N/A' }}</span>
+                                                @if($app->duration_years || $app->preferred_plan)
+                                                    <small class="text-muted d-block">
+                                                        {{ $app->duration_years ? 'মেয়াদ: ' . $app->duration_years : '' }}
+                                                        {{ $app->duration_years && $app->preferred_plan ? ' • ' : '' }}
+                                                        {{ $app->preferred_plan ?? '' }}
+                                                    </small>
+                                                @endif
                                             @elseif($app->type === 'wholesale')
                                                 <span class="text-muted">পরিমাণ: {{ $app->quantity ?: 'N/A' }}</span>
                                             @elseif($app->type === 'franchise')
@@ -226,7 +287,13 @@
                                         <td class="small text-muted">
                                             {{ $app->created_at->format('d M, Y h:i A') }}
                                         </td>
-                                        <td class="text-end pe-4">
+                                        <td class="text-end pe-4" style="white-space: nowrap;">
+                                            @if($app->type === 'investor')
+                                                <a href="{{ $app->sector_slug ? route('admin.sector_investors.sector', ['sectorSlug' => $app->sector_slug, 'from_application' => $app->id]) : route('admin.sector_investors.index', ['from_application' => $app->id]) }}"
+                                                   class="btn btn-xs btn-success me-1" title="অফিসে আসার পর চূড়ান্ত ইনভেস্টর হিসেবে এন্ট্রি করুন">
+                                                    <i class="fa fa-user-plus"></i> ইনভেস্টর এন্ট্রি
+                                                </a>
+                                            @endif
                                             <button type="button" class="btn btn-xs btn-outline-info me-1 view-details-btn" 
                                                 data-bs-toggle="modal" data-bs-target="#viewAppModal"
                                                 data-app="{{ json_encode($app) }}">
@@ -364,10 +431,36 @@ document.addEventListener('DOMContentLoaded', function () {
                             <strong>${app.profession}</strong>
                         </div>
                     ` : ''}
+                    ${app.sector_name ? `
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">বিনিয়োগ সেক্টর:</small>
+                            <span class="badge bg-info text-white font-size-12 px-2 py-1">${app.sector_name}</span>
+                        </div>
+                    ` : ''}
+                    ${app.source_platform ? `
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">আবেদনের মাধ্যম (Platform):</small>
+                            <span class="badge ${app.source_platform === 'app' ? 'bg-dark' : 'bg-secondary'} text-white font-size-12 px-2 py-1">
+                                ${app.source_platform === 'app' ? 'Mobile App' : 'Website'}
+                            </span>
+                        </div>
+                    ` : ''}
                     ${app.amount ? `
                         <div class="col-md-6">
                             <small class="text-muted d-block">বিনিয়োগের পরিমাণ:</small>
                             <span class="badge bg-success font-size-13 px-2 py-1">${app.amount}</span>
+                        </div>
+                    ` : ''}
+                    ${app.duration_years ? `
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">বিনিয়োগ মেয়াদ:</small>
+                            <strong>${app.duration_years}</strong>
+                        </div>
+                    ` : ''}
+                    ${app.preferred_plan ? `
+                        <div class="col-md-12">
+                            <small class="text-muted d-block">পছন্দনীয় প্ল্যান:</small>
+                            <strong>${app.preferred_plan}</strong>
                         </div>
                     ` : ''}
                     ${app.quantity ? `

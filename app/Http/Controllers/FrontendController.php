@@ -203,10 +203,10 @@ class FrontendController extends Controller
             'footer_developed_by_url' => setting('footer_developed_by_url') ?: '#',
             'header_color' => (\class_exists(\App\Models\Ui\UiConfiguration::class) && \App\Models\Ui\UiConfiguration::getActivePublished() && !empty(\App\Models\Ui\UiConfiguration::getActivePublished()->global_colors['header_bg']))
                 ? \App\Models\Ui\UiConfiguration::getActivePublished()->global_colors['header_bg']
-                : (setting('header_bg_color') ?: (setting('header_color') ?: '#ea580c')),
+                : (setting('header_bg_color') ?: (setting('header_color') ?: '#007e8a')),
             'header_bg_color' => (\class_exists(\App\Models\Ui\UiConfiguration::class) && \App\Models\Ui\UiConfiguration::getActivePublished() && !empty(\App\Models\Ui\UiConfiguration::getActivePublished()->global_colors['header_bg']))
                 ? \App\Models\Ui\UiConfiguration::getActivePublished()->global_colors['header_bg']
-                : (setting('header_bg_color') ?: (setting('header_color') ?: '#ea580c')),
+                : (setting('header_bg_color') ?: (setting('header_color') ?: '#007e8a')),
             'button_color' => (\class_exists(\App\Models\Ui\UiConfiguration::class) && \App\Models\Ui\UiConfiguration::getActivePublished() && !empty(\App\Models\Ui\UiConfiguration::getActivePublished()->global_colors['button']))
                 ? \App\Models\Ui\UiConfiguration::getActivePublished()->global_colors['button']
                 : (setting('button_color') ?: '#007e8a'),
@@ -229,13 +229,7 @@ class FrontendController extends Controller
 
             'monthly_bazar_status' => setting('monthly_bazar_status', '1') !== '0',
 
-            'ssl_payment_logo' => setting('ssl_payment_logo') ? (
-                file_exists(public_path('upload/images/backend/logo/' . setting('ssl_payment_logo')))
-                    ? asset('upload/images/backend/logo/' . setting('ssl_payment_logo'))
-                    : (file_exists(public_path('upload/payments/' . setting('ssl_payment_logo')))
-                        ? asset('upload/payments/' . setting('ssl_payment_logo'))
-                        : asset(ltrim(setting('ssl_payment_logo'), '/')))
-            ) : null,
+            'ssl_payment_logo' => url('/api/payment-banner?v=' . md5((string) setting('ssl_payment_logo', 'default'))),
             'corporate_support_pdf' => setting('corporate_support_pdf') ? asset('upload/documents/' . setting('corporate_support_pdf')) : route('corporate.support.pdf'),
         ];
 
@@ -731,5 +725,61 @@ class FrontendController extends Controller
         }
 
         return redirect()->route('about')->with('info', 'Corporate support PDF will be available soon.');
+    }
+
+    /**
+     * CORS-safe dynamic Payment Methods / SSL Banner endpoint for Flutter Web, Android & iOS
+     */
+    public function apiPaymentBanner()
+    {
+        $raw = setting('ssl_payment_logo');
+        $localPath = null;
+
+        if ($raw) {
+            $candidates = [
+                public_path('upload/images/backend/logo/' . $raw),
+                public_path('upload/payments/' . $raw),
+                public_path(ltrim($raw, '/')),
+            ];
+            foreach ($candidates as $path) {
+                if (file_exists($path) && is_file($path)) {
+                    $localPath = $path;
+                    break;
+                }
+            }
+        }
+
+        if ($localPath) {
+            $mime = mime_content_type($localPath) ?: 'image/png';
+            return response(file_get_contents($localPath), 200, [
+                'Content-Type' => $mime,
+                'Access-Control-Allow-Origin' => '*',
+                'Cache-Control' => 'public, max-age=3600',
+            ]);
+        }
+
+        // Default SSLCommerz banner cached locally so Flutter Web (CanvasKit) never hits CORS
+        $cachePath = storage_path('app/default_ssl_payment_banner.png');
+        if (!file_exists($cachePath)) {
+            try {
+                $resp = \Illuminate\Support\Facades\Http::timeout(10)
+                    ->get('https://securepay.sslcommerz.com/public/image/SSLCommerz-Pay-With-logo-All-Size-01.png');
+                if ($resp->successful() && strlen($resp->body()) > 500) {
+                    file_put_contents($cachePath, $resp->body());
+                }
+            } catch (\Throwable $e) {
+                // ignore network error
+            }
+        }
+
+        if (file_exists($cachePath)) {
+            return response(file_get_contents($cachePath), 200, [
+                'Content-Type' => 'image/png',
+                'Access-Control-Allow-Origin' => '*',
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        return redirect('https://securepay.sslcommerz.com/public/image/SSLCommerz-Pay-With-logo-All-Size-01.png');
     }
 }

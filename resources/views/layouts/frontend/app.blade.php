@@ -15,7 +15,7 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <title>{{ setting('title') }}</title>
+    <title>ই-কৃষি সেবা</title>
 
     <!-- Standard Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('upload/images/backend/logo') }}/{{ setting('favicon') }}" />
@@ -136,19 +136,81 @@
         }
 
         @media (max-width: 767.98px) {
+            html, body {
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+            }
+            .monthly-bazar-home-showcase {
+                padding-top: 14px !important;
+                padding-bottom: 18px !important;
+            }
+            .monthly-bazar-home-showcase .container {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }
+            .monthly-bazar-home-showcase .row {
+                --bs-gutter-x: 10px !important;
+                --bs-gutter-y: 10px !important;
+            }
+            .monthly-bazar-home-showcase .card {
+                border-radius: 12px !important;
+            }
+            .monthly-bazar-home-showcase .product-img-wrap,
+            .monthly-bazar-home-showcase .card a.bg-light {
+                height: 118px !important;
+                padding: 8px !important;
+            }
+            .monthly-bazar-home-showcase .card .card-body {
+                padding: 9px !important;
+            }
+            .monthly-bazar-home-showcase .card .product-delivery-meta {
+                font-size: 10.5px !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                line-height: 1.3 !important;
+            }
+            .monthly-bazar-home-showcase .card .product-title {
+                font-size: 13px !important;
+                line-height: 1.32 !important;
+                white-space: normal !important;
+                display: -webkit-box !important;
+                -webkit-line-clamp: 2 !important;
+                -webkit-box-orient: vertical !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                min-height: 34px !important;
+            }
+            .monthly-bazar-home-showcase .card .product-price,
+            .monthly-bazar-home-showcase .card .text-success {
+                font-size: 15px !important;
+                line-height: 1.2 !important;
+            }
+            .monthly-bazar-home-showcase .card .product-price-unit {
+                font-size: 11px !important;
+                white-space: nowrap !important;
+            }
             .product-order-btn,
             .monthly-bazar-home-showcase .card a.product-order-btn,
             .monthly-bazar-home-showcase .card a.btn {
-                font-size: var(--product-btn-size) !important;
-                padding-top: calc(var(--product-btn-size) * 0.45) !important;
-                padding-bottom: calc(var(--product-btn-size) * 0.45) !important;
-                padding-left: calc(var(--product-btn-size) * 0.65) !important;
-                padding-right: calc(var(--product-btn-size) * 0.65) !important;
-                min-height: calc(var(--product-btn-size) * 2.4) !important;
+                font-size: 12px !important;
+                padding: 7px 8px !important;
+                min-height: 34px !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-                line-height: 1.2 !important;
+                gap: 5px !important;
+                line-height: 1.15 !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+            .product-order-btn i,
+            .monthly-bazar-home-showcase .card a.product-order-btn i,
+            .monthly-bazar-home-showcase .card a.btn i {
+                font-size: 11.5px !important;
+                margin-right: 0 !important;
+                flex-shrink: 0 !important;
             }
         }
 
@@ -1170,12 +1232,163 @@
                     <a href="{{ route('gallery') }}" class="sub-nav-link-item {{ Route::is('gallery') ? 'active' : '' }}">{{ $isBn ? 'গ্যালারি' : 'Gallery' }}</a>
                     <a href="{{ route('career') }}" class="sub-nav-link-item {{ Route::is('career') ? 'active' : '' }}">{{ $isBn ? 'ক্যারিয়ার' : 'Career' }}</a>
                     <a href="{{ route('contact') }}" class="sub-nav-link-item {{ Route::is('contact') ? 'active' : '' }}">{{ $isBn ? 'যোগাযোগ' : 'Contact' }}</a>
+                    <a href="{{ route('blogs.index') }}" class="sub-nav-link-item {{ Route::is('blogs.*') ? 'active' : '' }}">{{ $isBn ? 'আওয়ার ব্লগ পার্ট' : 'Our Blog Part' }}</a>
+
+                    <!-- Investments Dropdown (Exact 9 Sectors Dark Emerald Style) -->
+                    <div class="blade-nav-dd">
+                        <a href="{{ route('investments.showcase') }}" class="sub-nav-link-item {{ Route::is('investments.*') ? 'active' : '' }}">
+                            <span>{{ $isBn ? 'বিনিয়োগসমূহ' : 'Investments' }}</span>
+                            <i class="fa fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i>
+                        </a>
+                        <div class="blade-nav-dd-menu blade-dd-dark9">
+                            <a href="{{ route('investments.showcase') }}"><i class="fa fa-th-large" style="color:#facc15;"></i> {{ $isBn ? '৯টি সেক্টর ওভারভিউ' : 'Overview of 9 Sectors' }}</a>
+                            <a href="{{ route('investments.sector.detail', 'consumer-goods') }}"><i class="fa fa-shopping-basket" style="color:#4ade80;"></i> {{ $isBn ? '০১. ভোগ্যপণ্য (FMCG)' : '01. Consumer Goods (FMCG)' }}</a>
+                            <a href="{{ route('investments.sector.detail', 'housing-real-estate') }}"><i class="fa fa-building" style="color:#60a5fa;"></i> {{ $isBn ? '০২. আবাসন ও রিয়েল এস্টেট' : '02. Housing / Real Estate' }}</a>
+                            <a href="{{ route('investments.sector.detail', 'fisheries') }}"><i class="fa fa-tint" style="color:#38bdf8;"></i> {{ $isBn ? '০৩. মৎস্য খামার ও মাছ চাষ' : '03. Fisheries' }}</a>
+                            <a href="{{ route('investments.sector.detail', 'livestock-farming') }}"><i class="fa fa-paw" style="color:#facc15;"></i> {{ $isBn ? '০৪. গবাদিপশু ও পশুপালন' : '04. Livestock Farming' }}</a>
+                            <a href="{{ route('investments.sector.detail', 'farmhouse') }}"><i class="fa fa-home" style="color:#4ade80;"></i> {{ $isBn ? '০৫. খামারবাড়ি প্রকল্প' : '05. Farmhouse' }}</a>
+                            <a href="{{ route('investments.sector.detail', 'plot-buying-selling') }}"><i class="fa fa-map-marker" style="color:#fb923c;"></i> {{ $isBn ? '০৬. জমি ক্রয়-বিক্রয়' : '06. Plot Buying & Selling' }}</a>
+                            <a href="{{ route('investments.sector.detail', 'resort') }}"><i class="fa fa-tree" style="color:#34d399;"></i> {{ $isBn ? '০৭. রিসোর্ট ও পর্যটন' : '07. Resort' }}</a>
+                            <a href="{{ route('investments.sector.detail', 'priority-based-investment') }}"><i class="fa fa-star" style="color:#facc15;"></i> {{ $isBn ? '০৮. অগ্রাধিকারভিত্তিক বিনিয়োগ' : '08. Priority-Based Investment' }}</a>
+                            <a href="{{ route('investments.sector.detail', 'import-export') }}"><i class="fa fa-ship" style="color:#60a5fa;"></i> {{ $isBn ? '০৯. আমদানি ও রপ্তানি' : '09. Import & Export' }}</a>
+                        </div>
+                    </div>
+
+                    <!-- Member Welfare & CSR Support Dropdown (Healthcare, Education, Social/Marriage) -->
+                    <div class="blade-nav-dd">
+                        <a href="{{ route('welfare.index') }}" class="sub-nav-link-item {{ Route::is('welfare.*') ? 'active' : '' }}">
+                            <i class="fa fa-heart" style="color:#dc2626; margin-right: 4px;"></i>
+                            <span>{{ $isBn ? 'সদস্য সহায়তা (CSR)' : 'Member Support' }}</span>
+                            <i class="fa fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i>
+                        </a>
+                        <div class="blade-nav-dd-menu blade-dd-dark9">
+                            <a href="{{ route('welfare.index') }}"><i class="fa fa-th-large" style="color:#facc15;"></i> {{ $isBn ? 'সকল সদস্য সহায়তা ওভারভিউ' : 'All Member Welfare Support' }}</a>
+                            <a href="{{ route('welfare.index', ['apply' => 'healthcare']) }}"><i class="fa fa-hospital-o" style="color:#fca5a5;"></i> {{ $isBn ? 'হাসপাতাল ও স্বাস্থ্যসেবা সহায়তা' : 'Hospital & Healthcare Support' }}</a>
+                            <a href="{{ route('welfare.index', ['apply' => 'education']) }}"><i class="fa fa-graduation-cap" style="color:#93c5fd;"></i> {{ $isBn ? 'স্কুল, কলেজ ও মাদ্রাসা সহায়তা' : 'School, College & Madrasa' }}</a>
+                            <a href="{{ route('welfare.index', ['apply' => 'social_marriage']) }}"><i class="fa fa-heart" style="color:#86efac;"></i> {{ $isBn ? 'সামাজিক ও বিবাহ সহায়তা (CSR)' : 'Social & Marriage Support (CSR)' }}</a>
+                        </div>
+                    </div>
+
+                    <!-- Investor Relations Dropdown (Jamuna Stock Style) -->
+                    <div class="blade-nav-dd blade-dd-right">
+                        <a href="{{ route('corporate.sectors') }}" class="sub-nav-link-item {{ Route::is('corporate.*') || Route::is('business.investor') ? 'active' : '' }}">
+                            <span>{{ $isBn ? 'ইনভেস্টর রিলেশনস' : 'Investor Relations' }}</span>
+                            <i class="fa fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i>
+                        </a>
+                        <div class="blade-nav-dd-menu blade-dd-list">
+                            <a href="{{ route('investments.showcase') }}" class="blade-rel-link">
+                                <span class="blade-rel-ic"><i class="fa fa-th-large"></i></span>
+                                <span><strong>{{ $isBn ? 'ইনভেস্টমেন্ট শোকেস' : 'Investment Showcase' }}</strong><small>{{ $isBn ? 'সকল খাত ও প্রকল্পের শোকেস' : 'All sectors & live projects' }}</small></span>
+                            </a>
+                            <a href="{{ route('corporate.sectors') }}" class="blade-rel-link">
+                                <span class="blade-rel-ic"><i class="fa fa-line-chart"></i></span>
+                                <span><strong>{{ $isBn ? 'শীর্ষ ১০ বিনিয়োগ খাত' : 'Top 10 Investment Sectors' }}</strong><small>{{ $isBn ? 'খাতভিত্তিক বিস্তারিত তথ্য' : 'Detailed sector overview' }}</small></span>
+                            </a>
+                            <a href="{{ route('corporate.activities') }}" class="blade-rel-link">
+                                <span class="blade-rel-ic"><i class="fa fa-briefcase"></i></span>
+                                <span><strong>{{ $isBn ? 'চলমান বিনিয়োগ প্রকল্প' : 'Active Investment Projects' }}</strong><small>{{ $isBn ? 'উন্মুক্ত ও চলমান প্রজেক্ট' : 'Ongoing enterprise operations' }}</small></span>
+                            </a>
+                            <a href="{{ route('corporate.investment_policy') }}" class="blade-rel-link">
+                                <span class="blade-rel-ic"><i class="fa fa-file-text-o"></i></span>
+                                <span><strong>{{ $isBn ? 'বিনিয়োগ নীতিমালা ও শর্তাবলী' : 'Shareholder Rules & Policy' }}</strong><small>{{ $isBn ? 'আইনি চুক্তি ও কমপ্লায়েন্স' : 'Legal agreement & governance' }}</small></span>
+                            </a>
+                            <a href="{{ route('corporate.profile') }}" class="blade-rel-link">
+                                <span class="blade-rel-ic"><i class="fa fa-university"></i></span>
+                                <span><strong>{{ $isBn ? 'কর্পোরেট প্রোফাইল' : 'Corporate Profile' }}</strong><small>{{ $isBn ? 'প্রতিষ্ঠানের পরিচিতি ও লক্ষ্য' : 'Company mission & structure' }}</small></span>
+                            </a>
+                            <a href="{{ route('corporate.board') }}" class="blade-rel-link">
+                                <span class="blade-rel-ic"><i class="fa fa-users"></i></span>
+                                <span><strong>{{ $isBn ? 'পরিচালনা পর্ষদ' : 'Board of Directors' }}</strong><small>{{ $isBn ? 'নেতৃত্ব ও ব্যবস্থাপনা পর্ষদ' : 'Leadership & directors' }}</small></span>
+                            </a>
+                            <a href="{{ route('business.investor') }}" class="blade-rel-link">
+                                <span class="blade-rel-ic"><i class="fa fa-user-plus"></i></span>
+                                <span><strong>{{ $isBn ? 'বিনিয়োগকারী হিসেবে আবেদন' : 'Become an Investor' }}</strong><small>{{ $isBn ? 'অনলাইন ইনভেস্টর রেজিস্ট্রেশন' : 'Apply for investment plans' }}</small></span>
+                            </a>
+                            <a href="{{ route('business.franchise') }}" class="blade-rel-link">
+                                <span class="blade-rel-ic"><i class="fa fa-handshake-o"></i></span>
+                                <span><strong>{{ $isBn ? 'প্রাতিষ্ঠানিক পার্টনারশিপ' : 'Institutional Partnerships' }}</strong><small>{{ $isBn ? 'ফ্র্যাঞ্চাইজি ও যৌথ উদ্যোগ' : 'Franchise & joint ventures' }}</small></span>
+                            </a>
+                        </div>
+                    </div>
+
                     <a href="{{ route('our_videos') }}" class="sub-nav-link-item {{ Route::is('our_videos') ? 'active' : '' }}">
                         <i class="fa fa-play-circle text-danger me-1"></i>{{ $isBn ? 'আমাদের ভিডিও' : 'Our Videos' }}
                     </a>
                 </nav>
             </div>
         </div>
+        <style>
+            .header-sub-nav-bar, .sub-nav-links-row { overflow: visible !important; }
+            .blade-nav-dd { position: relative; display: inline-flex; align-items: center; }
+            .blade-nav-dd-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                background: #ffffff;
+                border-radius: 14px;
+                box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+                border: 1px solid #e2e8f0;
+                padding: 12px;
+                z-index: 9999;
+            }
+            .blade-nav-dd.blade-dd-right .blade-nav-dd-menu { left: auto; right: 0; }
+            .blade-nav-dd:hover .blade-nav-dd-menu { display: block; }
+            .blade-dd-wide { width: 520px; }
+            .blade-dd-dark9 {
+                width: 295px;
+                background: var(--header-bg-custom, var(--golden-nav-bg, #007e8a)) !important;
+                border: none !important;
+                border-top: 3px solid #d4af37 !important;
+                border-radius: 0 0 12px 12px !important;
+                padding: 6px 0 !important;
+            }
+            .blade-dd-dark9 a {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                padding: 10px 16px;
+                color: #ffffff !important;
+                font-size: 13px;
+                font-weight: 700;
+                text-decoration: none !important;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+                transition: background 0.18s ease;
+            }
+            .blade-dd-dark9 a:last-child { border-bottom: none; }
+            .blade-dd-dark9 a:hover { background: rgba(255, 255, 255, 0.14); color: #fde68a !important; }
+            .blade-dd-dark9 a i { width: 18px; text-align: center; font-size: 14px; }
+            .blade-dd-list { width: 330px; }
+            .blade-dd-banner {
+                display: flex; align-items: center; justify-content: space-between;
+                padding: 10px 14px; border-radius: 10px;
+                background: linear-gradient(135deg, #007e8a 0%, #065f46 100%);
+                color: #ffffff !important; text-decoration: none !important;
+                font-weight: 700; font-size: 13.5px; margin-bottom: 10px;
+            }
+            .blade-dd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+            .blade-dd-grid a {
+                display: flex; align-items: center; gap: 8px;
+                padding: 8px 10px; border-radius: 8px;
+                background: #f8fafc; color: #1e293b !important;
+                font-size: 12.5px; font-weight: 600; text-decoration: none !important;
+            }
+            .blade-dd-grid a:hover { background: #f0fdfa; color: #007e8a !important; }
+            .blade-dd-grid a i { color: #007e8a; width: 16px; text-align: center; }
+            .blade-rel-link {
+                display: flex; align-items: center; gap: 10px;
+                padding: 8px 10px; border-radius: 10px;
+                color: #0f172a !important; text-decoration: none !important;
+            }
+            .blade-rel-link:hover { background: #f0fdfa; }
+            .blade-rel-ic {
+                width: 32px; height: 32px; border-radius: 8px;
+                background: #f0fdfa; color: #007e8a;
+                display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+            }
+            .blade-rel-link strong { display: block; font-size: 13px; line-height: 1.25; }
+            .blade-rel-link small { display: block; font-size: 11.5px; color: #64748b; }
+        </style>
     </header>
 
     <!-- Mobile Slide-out Drawer for Blade Pages -->
@@ -1389,6 +1602,21 @@
                 <li class="mobile-nav-item">
                     <a href="{{ route('contact') }}" class="mobile-nav-link {{ Route::is('contact') ? 'active' : '' }}">
                         <span>{{ $isBn ? 'যোগাযোগ' : 'Contact' }}</span><i class="fa fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="mobile-nav-item">
+                    <a href="{{ route('blogs.index') }}" class="mobile-nav-link {{ Route::is('blogs.*') ? 'active' : '' }}">
+                        <span>{{ $isBn ? 'আওয়ার ব্লগ পার্ট' : 'Our Blog Part' }}</span><i class="fa fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="mobile-nav-item">
+                    <a href="{{ route('investments.showcase') }}" class="mobile-nav-link {{ Route::is('investments.*') ? 'active' : '' }}">
+                        <span><i class="fa fa-line-chart text-success me-2"></i>{{ $isBn ? 'বিনিয়োগসমূহ (Investments)' : 'Investments Showcase' }}</span><i class="fa fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="mobile-nav-item">
+                    <a href="{{ route('corporate.sectors') }}" class="mobile-nav-link {{ Route::is('corporate.*') ? 'active' : '' }}">
+                        <span><i class="fa fa-briefcase text-primary me-2"></i>{{ $isBn ? 'ইনভেস্টর রিলেশনস' : 'Investor Relations' }}</span><i class="fa fa-angle-right"></i>
                     </a>
                 </li>
                 <li class="mobile-nav-item">

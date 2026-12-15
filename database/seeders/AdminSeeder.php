@@ -18,6 +18,7 @@ class AdminSeeder extends Seeder
     {
         $existing = User::where('username', 'admin')
             ->orWhere('username', 'superadmin')
+            ->orWhere('email', 'ekrishisheba@gmail.com')
             ->orWhere('email', 'admin@gmail.com')
             ->orWhere('email', 'ekrishisheba123@gmail.com')
             ->first();
@@ -28,16 +29,16 @@ class AdminSeeder extends Seeder
                 'username'          => 'admin',
                 'role'              => 'super_admin',
                 'referral_id'       => '0',
-                'email'             => 'admin@gmail.com',
+                'email'             => 'ekrishisheba@gmail.com',
                 'avatar'            => "default-user.png",
                 'phone'             => '01711000001',
-                'password'          => Hash::make('admin@gmail.com'),
+                'password'          => Hash::make('ekrishisheba@gmail.com'),
                 'email_verified_at' => now(),
             ]);
         } else {
             $existing->update([
-                'email'             => 'admin@gmail.com',
-                'password'          => Hash::make('admin@gmail.com'),
+                'email'             => 'ekrishisheba@gmail.com',
+                'password'          => Hash::make('ekrishisheba@gmail.com'),
                 'role'              => 'super_admin',
                 'is_active'         => 1,
                 'status'            => 'active',

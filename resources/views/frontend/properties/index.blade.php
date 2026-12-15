@@ -53,6 +53,22 @@
                         <span style="color: #ffffff !important; font-size: 14px; font-weight: 700;">{{ $isBn ? 'দ্রুত সাফ-কবলা রেজিস্ট্রি' : 'Fast Registry & Mutation' }}</span>
                     </div>
                 </div>
+
+                <!-- Buyer & Seller Direct Application Buttons -->
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <button type="button" class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow" onclick="openLandTradeModal('buyer')">
+                        <i class="fa fa-shopping-bag me-2"></i>{{ $isBn ? 'জমি ক্রয়ের আবেদন (ক্রেতা)' : 'Apply to Buy Land (Buyer)' }}
+                    </button>
+                    <button type="button" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow border border-white" onclick="openLandTradeModal('seller')">
+                        <i class="fa fa-handshake-o me-2"></i>{{ $isBn ? 'জমি বিক্রয়ের আবেদন (বিক্রেতা)' : 'Sell Your Land to Company (Seller)' }}
+                    </button>
+                </div>
+
+                @if(session('success'))
+                    <div class="alert alert-success mt-3 mb-0 rounded-3 fw-bold">
+                        <i class="fa fa-check-circle me-1"></i> {{ session('success') }}
+                    </div>
+                @endif
             </div>
             <div class="col-lg-4 d-none d-lg-block text-end">
                 <div class="property-stat-box bg-white p-4 rounded-4 shadow-lg text-dark text-start" style="border: 2px solid #f59e0b;">
@@ -958,4 +974,137 @@ html[data-theme="dark"] #propertiesLoadingOverlay .text-dark {
     color: #f8fafc !important;
 }
 </style>
+<!-- Modal: Land Buyer & Seller Application (ক্রেতা ও বিক্রেতা আবেদন) -->
+<div class="modal fade" id="landTradeApplyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+            <div class="modal-header text-white py-3 px-4" id="landTradeModalHeader" style="background: #0f766e;">
+                <h5 class="modal-title fw-bold mb-0" id="landTradeModalTitle">
+                    <i class="fa fa-map-signs me-2"></i> জমি ক্রয় / বিক্রয়ের আবেদন
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ route('frontend.land_trade.submit') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <input type="hidden" name="role_type" id="lt_role_type" value="buyer">
+                <div class="modal-body p-4">
+                    <div class="d-flex gap-2 mb-3">
+                        <button type="button" id="ltTabBuyer" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" onclick="setLandTradeRole('buyer')">
+                            <i class="fa fa-shopping-bag me-1"></i> ক্রেতা (আমি জমি কিনতে চাই)
+                        </button>
+                        <button type="button" id="ltTabSeller" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold" onclick="setLandTradeRole('seller')">
+                            <i class="fa fa-handshake-o me-1"></i> বিক্রেতা (কোম্পানির কাছে জমি বিক্রি করব)
+                        </button>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">আপনার পূর্ণ নাম <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{ auth()->user()->name ?? '' }}" required placeholder="উদাঃ মোঃ করিম উদ্দিন">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">মোবাইল নম্বর <span class="text-danger">*</span></label>
+                            <input type="text" name="phone" class="form-control" value="{{ auth()->user()->phone ?? '' }}" required placeholder="017XXXXXXXX">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">ইমেইল (ঐচ্ছিক)</label>
+                            <input type="email" name="email" class="form-control" value="{{ auth()->user()->email ?? '' }}" placeholder="name@email.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">বর্তমান ঠিকানা</label>
+                            <input type="text" name="address" class="form-control" placeholder="থানা, জেলা">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">জমির ধরন</label>
+                            <select name="land_type" class="form-select">
+                                <option value="আবাসিক প্লট">আবাসিক প্লট (Residential Plot)</option>
+                                <option value="কৃষি / খামার জমি">কৃষি / খামার জমি (Agro Land)</option>
+                                <option value="বাণিজ্যিক জমি">বাণিজ্যিক জমি (Commercial)</option>
+                                <option value="ফ্ল্যাট / বাড়ি">ফ্ল্যাট / বাড়ি (Flat / House)</option>
+                                <option value="বাগান / রিসোর্ট জমি">বাগান / রিসোর্ট জমি</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">জমির পরিমাণ (কাঠা / শতাংশ / বিঘা)</label>
+                            <input type="text" name="land_area" class="form-control" placeholder="উদাঃ ৫ কাঠা বা ২০ শতাংশ">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">জেলা</label>
+                            <input type="text" name="district" class="form-control" placeholder="উদাঃ ঢাকা / গাজীপুর">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">উপজেলা / থানা</label>
+                            <input type="text" name="upazila" class="form-control" placeholder="উদাঃ সাভার">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small" id="ltPriceLabel">প্রস্তাবিত বাজেট (৳)</label>
+                            <input type="text" name="expected_price" class="form-control" placeholder="উদাঃ ২৫ লাখ টাকা">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">জমির লোকেশন / এলাকা</label>
+                            <input type="text" name="land_location" class="form-control" placeholder="এলাকা / রোড / মৌজার নাম">
+                        </div>
+                        <div class="col-md-6 lt-seller-only" style="display:none;">
+                            <label class="form-label fw-bold small">দাগ নম্বর (বিক্রেতার জন্য)</label>
+                            <input type="text" name="dag_number" class="form-control" placeholder="সিএস / এসএ / আরএস দাগ">
+                        </div>
+                        <div class="col-md-6 lt-seller-only" style="display:none;">
+                            <label class="form-label fw-bold small">খতিয়ান নম্বর (বিক্রেতার জন্য)</label>
+                            <input type="text" name="khatian_number" class="form-control" placeholder="খতিয়ান নং">
+                        </div>
+                        <div class="col-12 lt-seller-only" style="display:none;">
+                            <label class="form-label fw-bold small">জমির ছবি / কাগজের ছবি (ঐচ্ছিক)</label>
+                            <input type="file" name="land_image" class="form-control" accept="image/*">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">বিস্তারিত বিবরণ / মন্তব্য</label>
+                            <textarea name="description" rows="2" class="form-control" placeholder="আপনার চাহিদা বা জমির বিবরণ লিখুন..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light px-4 py-3">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">বন্ধ করুন</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold" id="ltSubmitBtn">
+                        <i class="fa fa-check-circle me-1"></i> আবেদন জমা দিন
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function setLandTradeRole(role) {
+    document.getElementById('lt_role_type').value = role;
+    const isSeller = role === 'seller';
+    document.getElementById('ltTabBuyer').className = isSeller
+        ? 'btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold'
+        : 'btn btn-sm btn-primary rounded-pill px-3 fw-bold';
+    document.getElementById('ltTabSeller').className = isSeller
+        ? 'btn btn-sm btn-success rounded-pill px-3 fw-bold'
+        : 'btn btn-sm btn-outline-success rounded-pill px-3 fw-bold';
+    document.getElementById('landTradeModalHeader').style.background = isSeller ? '#059669' : '#1d4ed8';
+    document.getElementById('landTradeModalTitle').innerHTML = isSeller
+        ? '<i class="fa fa-handshake-o me-2"></i> জমি বিক্রয়ের আবেদন (বিক্রেতা)'
+        : '<i class="fa fa-shopping-bag me-2"></i> জমি ক্রয়ের আবেদন (ক্রেতা)';
+    document.getElementById('ltPriceLabel').textContent = isSeller ? 'প্রত্যাশিত বিক্রয় মূল্য (৳)' : 'প্রস্তাবিত বাজেট (৳)';
+    document.querySelectorAll('.lt-seller-only').forEach(el => {
+        el.style.display = isSeller ? 'block' : 'none';
+    });
+}
+function openLandTradeModal(role) {
+    setLandTradeRole(role);
+    const el = document.getElementById('landTradeApplyModal');
+    if (!el) return;
+    if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        new bootstrap.Modal(el).show();
+    } else if (typeof window.jQuery !== 'undefined' && window.jQuery(el).modal) {
+        window.jQuery(el).modal('show');
+    } else {
+        el.style.display = 'block';
+        el.classList.add('show');
+        el.style.background = 'rgba(15,23,42,0.65)';
+    }
+}
+</script>
 @endsection

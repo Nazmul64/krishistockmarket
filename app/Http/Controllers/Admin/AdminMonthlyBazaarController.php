@@ -15,7 +15,25 @@ class AdminMonthlyBazaarController extends Controller
     public function index()
     {
         $items = MonthlyBazaarItem::latest()->get();
-        return view('admin.monthly_bazaar.index', compact('items'));
+        $advancePercent = (float) \App\Models\Ui\UiComponentSetting::get('monthly_bazaar_advance_percent', 10);
+        $bkashNumber = (string) \App\Models\Ui\UiComponentSetting::get('monthly_bazaar_bkash_number', setting('phone1') ?: '01805020340');
+        return view('admin.monthly_bazaar.index', compact('items', 'advancePercent', 'bkashNumber'));
+    }
+
+    public function saveSettings(Request $request)
+    {
+        $request->validate([
+            'advance_percent' => 'required|numeric|min:0|max:100',
+            'bkash_number' => 'required|string|max:30',
+        ]);
+
+        \App\Models\Ui\UiComponentSetting::set('monthly_bazaar_advance_percent', (string) $request->advance_percent, 'monthly_bazaar', 'number');
+        \App\Models\Ui\UiComponentSetting::set('monthly_bazaar_bkash_number', trim($request->bkash_number), 'monthly_bazaar', 'text');
+
+        return redirect()->back()->with([
+            'message' => "মান্থলি বাজারের অ্যাডভান্স পেমেন্ট ({$request->advance_percent}%) ও বিকাশ নম্বর সেভ করা হয়েছে!",
+            'alert-type' => 'success',
+        ]);
     }
 
     public function store(Request $request)
@@ -171,7 +189,25 @@ class AdminMonthlyBazaarController extends Controller
         $areas = MonthlyBazaarOrder::whereNotNull('request_area')->distinct()->pluck('request_area');
         $agentPoints = MonthlyBazaarOrder::whereNotNull('agent_point')->distinct()->pluck('agent_point');
 
-        return view('admin.monthly_bazaar.orders', compact('orders', 'areaSummaries', 'agentSummaries', 'areas', 'agentPoints'));
+        // Daily, Monthly & Yearly Analytics Summary
+        $now = Carbon::now();
+        $todayOrders = MonthlyBazaarOrder::whereDate('created_at', $now->toDateString())->get();
+        $monthOrders = MonthlyBazaarOrder::whereYear('created_at', $now->year)->whereMonth('created_at', $now->month)->get();
+        $yearOrders = MonthlyBazaarOrder::whereYear('created_at', $now->year)->get();
+
+        $analytics = [
+            'today_count' => $todayOrders->count(),
+            'today_sales' => (float) $todayOrders->sum('total_price'),
+            'today_advance' => (float) $todayOrders->sum('advance_amount'),
+            'month_count' => $monthOrders->count(),
+            'month_sales' => (float) $monthOrders->sum('total_price'),
+            'month_advance' => (float) $monthOrders->sum('advance_amount'),
+            'year_count' => $yearOrders->count(),
+            'year_sales' => (float) $yearOrders->sum('total_price'),
+            'year_collected' => (float) $yearOrders->sum('advance_amount') + (float) $yearOrders->sum('collected_cash_by_agent'),
+        ];
+
+        return view('admin.monthly_bazaar.orders', compact('orders', 'areaSummaries', 'agentSummaries', 'areas', 'agentPoints', 'analytics'));
     }
 
     public function approveOrder($id)

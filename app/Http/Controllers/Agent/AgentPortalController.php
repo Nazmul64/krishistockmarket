@@ -265,34 +265,42 @@ class AgentPortalController extends Controller
                 'receive_attachment' => $attachmentPath ?? $dispatch->receive_attachment,
             ]);
 
-            // Sync with SupplierSupply if this dispatch originated from a Supplier
-            $supply = null;
-            if ($dispatch->supplier_supply_id) {
-                $supply = \App\Models\SupplierSupply::find($dispatch->supplier_supply_id);
-            } elseif ($dispatch->supplier_id) {
-                $supply = \App\Models\SupplierSupply::where('dispatch_id', $dispatch->id)->first();
+            // Sync with all SupplierSupply rows linked to this dispatch (single or multi-item)
+            $linkedSupplies = \App\Models\SupplierSupply::where('dispatch_id', $dispatch->id)->get();
+            if ($linkedSupplies->isEmpty() && $dispatch->supplier_supply_id) {
+                $single = \App\Models\SupplierSupply::find($dispatch->supplier_supply_id);
+                if ($single) {
+                    $linkedSupplies = collect([$single]);
+                }
             }
 
-            if ($supply) {
-                $totalRecQty = $dispatch->items()->sum('received_quantity');
+            if ($linkedSupplies->isNotEmpty()) {
                 $agentNote = !empty($request->notes) ? trim($request->notes) : 'হ্যাঁ মাল পাইছি। সবকিছু বুঝিয়ে পাইছি।';
+                $dispatchItemsByName = $dispatch->items()->get()->keyBy('product_name');
 
-                $supply->update([
-                    'status'             => 'received_by_agent',
-                    'received_quantity'  => $totalRecQty ?: $supply->quantity,
-                    'agent_receive_note' => $agentNote,
-                    'agent_received_at'  => now(),
-                    'agent_user_id'      => Auth::id(),
-                    'agent_point_id'     => $point->id,
-                ]);
+                foreach ($linkedSupplies as $sup) {
+                    $matchedItem = $dispatchItemsByName->get($sup->product_name);
+                    $recQty = $matchedItem ? $matchedItem->received_quantity : $sup->quantity;
 
+                    $sup->update([
+                        'status'             => 'received_by_agent',
+                        'received_quantity'  => $recQty ?: $sup->quantity,
+                        'agent_receive_note' => $agentNote,
+                        'agent_received_at'  => now(),
+                        'agent_user_id'      => Auth::id(),
+                        'agent_point_id'     => $point->id,
+                    ]);
+                }
+
+                $supply = $linkedSupplies->first();
+                $productSummary = $linkedSupplies->pluck('product_name')->implode(', ');
                 $supplier = \App\Models\User::find($supply->supplier_id);
                 $supplierName = $supplier ? $supplier->name : 'সাপ্লায়ার';
 
                 // 1. Send Notification to Supplier
                 \App\Models\AppNotification::createNotification(
                     "এজেন্ট পয়েন্ট মাল বুঝে পেয়েছে",
-                    "আপনার চালান নং [{$supply->invoice_no}] ({$supply->product_name}) '{$point->name}' কর্তৃক সফলভাবে গৃহীত হয়েছে। এজেন্টের মন্তব্য: \"{$agentNote}\"",
+                    "আপনার চালান নং [{$supply->invoice_no}] ({$productSummary}) '{$point->name}' কর্তৃক সফলভাবে গৃহীত হয়েছে। এজেন্টের মন্তব্য: \"{$agentNote}\"",
                     'supplier',
                     $supply->supplier_id,
                     route('supplier.supplies.index'),
@@ -303,7 +311,7 @@ class AgentPortalController extends Controller
                 // 2. Send Notification to Admin
                 \App\Models\AppNotification::createNotification(
                     "এজেন্ট পয়েন্ট পণ্য গ্রহণ নিশ্চিত করেছে",
-                    "চালান নং [{$supply->invoice_no}] ({$supply->product_name}, সরবরাহকারী: {$supplierName}) '{$point->name}' কর্তৃক গৃহীত হয়েছে। এজেন্টের মন্তব্য: \"{$agentNote}\"",
+                    "চালান নং [{$supply->invoice_no}] ({$productSummary}, সরবরাহকারী: {$supplierName}) '{$point->name}' কর্তৃক গৃহীত হয়েছে। এজেন্টের মন্তব্য: \"{$agentNote}\"",
                     'admin',
                     null,
                     route('admin.suppliers.pending_supplies'),
@@ -470,7 +478,26 @@ class AgentPortalController extends Controller
             ->pluck('available_stock', 'product_name')
             ->toArray();
 
-        return view('agent.orders.index', compact('point', 'orders', 'packageOrders', 'stockMap', 'searchedOtherPointWarning', 'searchedCustomer'));
+        // Today / Monthly / Yearly Monthly Bazaar summary for this Agent Hub
+        $now = Carbon::now();
+        $hubBase = MonthlyBazaarOrder::where(function ($q) use ($point) {
+            $q->where('agent_point_id', $point->id)
+              ->orWhere('agent_point', $point->name);
+        });
+        $todayPkg = (clone $hubBase)->whereDate('created_at', $now->toDateString())->get();
+        $monthPkg = (clone $hubBase)->whereYear('created_at', $now->year)->whereMonth('created_at', $now->month)->get();
+        $yearPkg = (clone $hubBase)->whereYear('created_at', $now->year)->get();
+
+        $hubStats = [
+            'today_count' => $todayPkg->count(),
+            'today_sales' => (float) $todayPkg->sum('total_price'),
+            'month_count' => $monthPkg->count(),
+            'month_sales' => (float) $monthPkg->sum('total_price'),
+            'year_count' => $yearPkg->count(),
+            'year_sales' => (float) $yearPkg->sum('total_price'),
+        ];
+
+        return view('agent.orders.index', compact('point', 'orders', 'packageOrders', 'stockMap', 'searchedOtherPointWarning', 'searchedCustomer', 'hubStats'));
     }
 
     /**
@@ -551,6 +578,9 @@ class AgentPortalController extends Controller
                 $balanceAfter = $inventory->available_stock;
             }
 
+            $advancePercent = (float) \App\Models\Ui\UiComponentSetting::get('monthly_bazaar_advance_percent', 10);
+            $duePercent = max(0, 100 - $advancePercent);
+
             // Log into Stock Ledger
             AgentPointStockLedger::create([
                 'agent_point_id'   => $point->id,
@@ -562,7 +592,7 @@ class AgentPortalController extends Controller
                 'quantity_out'     => $order->quantity,
                 'balance_after'    => $balanceAfter,
                 'reference_no'     => 'PKG-ORD-#' . $order->id,
-                'notes'            => "মাসিক বাজার প্যাকেজ ডেলিভারি: কার্ড নং {$userCard}। অগ্রিম ১০%: ৳{$order->advance_amount}, পয়েন্ট ক্যাশ: ৳{$collectedCash}।",
+                'notes'            => "মাসিক বাজার প্যাকেজ ডেলিভারি: কার্ড নং {$userCard}। অগ্রিম {$advancePercent}%: ৳{$order->advance_amount}, পয়েন্ট ক্যাশ: ৳{$collectedCash}।",
                 'recorded_by'      => Auth::id(),
             ]);
 
@@ -596,14 +626,14 @@ class AgentPortalController extends Controller
                 'collector_phone'      => $order->user->phone ?? 'N/A',
                 'verification_method'  => 'physical_card',
                 'status'               => 'completed',
-                'delivery_note'        => "অগ্রিম ১০%: ৳{$order->advance_amount} (Trx: {$order->trx_number}), পয়েন্ট ক্যাশ: ৳{$collectedCash}",
+                'delivery_note'        => "অগ্রিম {$advancePercent}%: ৳{$order->advance_amount} (Trx: {$order->trx_number}), পয়েন্ট ক্যাশ: ৳{$collectedCash}",
                 'remarks'              => $request->remarks,
             ]);
 
             // Notify Admin
             AppNotification::createNotification(
                 "মাসিক বাজার ডেলিভারি ও ক্যাশ সংগ্রহ সম্পন্ন",
-                "এজেন্ট '{$point->name}' কার্ডহোল্ডার {$userCard} ({$order->user->name}) থেকে বাকি ৯০% (৳" . number_format($collectedCash, 2) . ") ক্যাশ বুঝে নিয়ে প্যাকেজ '{$order->package_title}' এর ডেলিভারি সম্পন্ন করেছেন।",
+                "এজেন্ট '{$point->name}' কার্ডহোল্ডার {$userCard} ({$order->user->name}) থেকে বাকি {$duePercent}% (৳" . number_format($collectedCash, 2) . ") ক্যাশ বুঝে নিয়ে প্যাকেজ '{$order->package_title}' এর ডেলিভারি সম্পন্ন করেছেন।",
                 'admin',
                 null,
                 route('admin.monthly_bazaar.orders'),

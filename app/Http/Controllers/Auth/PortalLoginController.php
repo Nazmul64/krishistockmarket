@@ -84,8 +84,8 @@ class PortalLoginController extends Controller
             ->orWhere('email', $input)
             ->orWhere('phone', $input);
 
-        if (in_array(strtolower($input), ['admin', 'superadmin', 'admin@gmail.com', 'ekrishisheba123@gmail.com'])) {
-            $user = $user->orWhere('email', 'admin@gmail.com')
+        if (in_array(strtolower($input), ['admin', 'superadmin', 'ekrishisheba@gmail.com', 'admin@gmail.com', 'ekrishisheba123@gmail.com'])) {
+            $user = $user->orWhere('email', 'ekrishisheba@gmail.com')
                          ->orWhere('username', 'admin')
                          ->orWhere('username', 'superadmin');
         }

@@ -54,13 +54,27 @@
                                     <input type="file" name="invoice_file" class="form-control" accept="image/*,application/pdf">
                                     <small class="text-muted">JPG, PNG, PDF ফাইল (সর্বোচ্চ 10MB)</small>
                                 </div>
-                                <div class="col-md-6 col-12 mb-3">
-                                    <label class="form-label">ডেলিভারি নোট / বাহক ও গাড়ির তথ্য (ঐচ্ছিক)</label>
-                                    <input type="text" name="delivery_note" class="form-control" placeholder="যেমন: ট্রাক নম্বর, ড্রাইভারের নাম ও ফোন নম্বর">
+                                <div class="col-md-4 col-12 mb-3">
+                                    <label class="form-label fw-bold text-success">
+                                        <i class="fa fa-map-marker me-1"></i> এজেন্ট পয়েন্ট নির্বাচন (সরাসরি পাঠাতে চাইলে)
+                                    </label>
+                                    <select name="agent_point_id" class="form-select border-success">
+                                        <option value="">-- কেন্দ্রীয় ওয়্যারহাউস / অ্যাডমিন বরাদ্দ --</option>
+                                        @foreach($agentPoints ?? [] as $ap)
+                                            <option value="{{ $ap->id }}" {{ old('agent_point_id') == $ap->id ? 'selected' : '' }}>
+                                                {{ $ap->name }} ({{ $ap->area ?? $ap->district ?? $ap->code }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <small class="text-muted">এজেন্ট পয়েন্ট সিলেক্ট করলে সরাসরি ওই পয়েন্টে নোটিফিকেশন ও চালান চলে যাবে</small>
                                 </div>
-                                <div class="col-md-6 col-12 mb-3">
+                                <div class="col-md-4 col-12 mb-3">
+                                    <label class="form-label">ডেলিভারি নোট / বাহক ও গাড়ির তথ্য (ঐচ্ছিক)</label>
+                                    <input type="text" name="delivery_note" class="form-control" placeholder="যেমন: ট্রাক নম্বর, ড্রাইভারের নাম ও ফোন নম্বর" value="{{ old('delivery_note') }}">
+                                </div>
+                                <div class="col-md-4 col-12 mb-3">
                                     <label class="form-label">মন্তব্য / বিশেষ নোট</label>
-                                    <input type="text" name="note" class="form-control" placeholder="পণ্য সম্পর্কে বিশেষ কোনো নির্দেশনা থাকলে লিখুন">
+                                    <input type="text" name="note" class="form-control" placeholder="পণ্য সম্পর্কে বিশেষ কোনো নির্দেশনা থাকলে লিখুন" value="{{ old('note') }}">
                                 </div>
                             </div>
                         </div>
