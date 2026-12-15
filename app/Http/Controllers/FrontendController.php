@@ -448,11 +448,7 @@ class FrontendController extends Controller
     public function index(Request $request)
     {
         if (setting('coming_soon_status') === '1') {
-            $user = Auth::user();
-            $isAdmin = $user && in_array($user->role, ['admin', 'super_admin']);
-            if (!$isAdmin) {
-                return view('frontend.coming_soon');
-            }
+            return view('frontend.coming_soon');
         }
 
         // Dynamic Admin Homepage Switch: E-Commerce SuperShop vs Main Website (Default)
@@ -466,6 +462,9 @@ class FrontendController extends Controller
 
     public function mainHome()
     {
+        if (setting('coming_soon_status') === '1') {
+            return view('frontend.coming_soon');
+        }
         $data = $this->getHomepageData();
         return view('frontend.index', compact('data'));
     }

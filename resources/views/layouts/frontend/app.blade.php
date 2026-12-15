@@ -969,7 +969,7 @@
     </div>
     @endif
 
-    @if(!Route::is('/'))
+    @if(!Route::is('/', 'main.website'))
     @php
         $siteLang = request()->cookie('ekrishi_lang', 'en');
         $isBn = ($siteLang === 'bn');
@@ -1638,7 +1638,7 @@
 
     @yield("content")
 
-    @if(!Route::is('/'))
+    @if(!Route::is('/', 'main.website'))
     <!-- Unified Modern Colorful Footer Matching Homepage -->
     <footer class="react-main-footer-modern">
         <div class="footer-top-accent-line"></div>

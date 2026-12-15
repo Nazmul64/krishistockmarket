@@ -392,7 +392,64 @@
                                                         </div>
                                                     </div>
 
-                                                    <input type="hidden" name="coming_soon_status" value="0">
+                                                    <!-- 5. Coming Soon Mode (শীঘ্রই উদ্বোধন / কামিং সুন মোড) -->
+                                                    <div class="col-12">
+                                                        @php
+                                                            $currentComingSoon = setting('coming_soon_status') === '1';
+                                                        @endphp
+                                                        <div class="p-3 p-md-4 rounded-3" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 2px solid #007e8a; color: #ffffff; box-shadow: 0 4px 18px rgba(0, 126, 138, 0.2);">
+                                                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 border-bottom border-secondary pb-2">
+                                                                <div>
+                                                                    <label class="fw-bold text-white mb-0" style="font-size: 15.5px;">
+                                                                        <i class="fa fa-clock-o text-warning me-1"></i> ৫. কামিং সুন / শীঘ্রই উদ্বোধন মোড (Coming Soon Mode)
+                                                                    </label>
+                                                                    <p class="text-white-50 small mb-0">
+                                                                        অন (ON) করে সেভ করলে ওয়েবসাইটের ফ্রন্টএন্ডে সরাসরি কামিং সুন ও কাউন্টডাউন পেজ শো করবে। অ্যাডমিন প্যানেল স্বাভাবিকভাবেই চালু থাকবে।
+                                                                    </p>
+                                                                </div>
+                                                                <div class="d-flex align-items-center gap-2">
+                                                                    <a href="{{ route('coming_soon') }}" target="_blank" class="btn btn-sm btn-outline-light px-3 py-1 rounded-pill">
+                                                                        <i class="fa fa-external-link me-1"></i> প্রিভিউ দেখুন
+                                                                    </a>
+                                                                    <span class="badge rounded-pill px-3 py-2 {{ $currentComingSoon ? 'bg-danger' : 'bg-success' }}">
+                                                                        {{ $currentComingSoon ? 'কামিং সুন চালু (ON)' : 'ওয়েবসাইট লাইভ (LIVE)' }}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="row g-3">
+                                                                <div class="col-lg-3 col-md-6 col-12">
+                                                                    <label class="small text-white-50 fw-bold mb-1 d-block">মোড অন / অফ (Status):</label>
+                                                                    <div class="btn-group w-100" role="group">
+                                                                        <input type="radio" class="btn-check" name="coming_soon_status" id="coming_soon_on" value="1" {{ $currentComingSoon ? 'checked' : '' }}>
+                                                                        <label class="btn btn-sm btn-outline-danger fw-bold" for="coming_soon_on">
+                                                                            <i class="fa fa-clock-o me-1"></i> অন (ON)
+                                                                        </label>
+
+                                                                        <input type="radio" class="btn-check" name="coming_soon_status" id="coming_soon_off" value="0" {{ !$currentComingSoon ? 'checked' : '' }}>
+                                                                        <label class="btn btn-sm btn-outline-success fw-bold" for="coming_soon_off">
+                                                                            <i class="fa fa-check me-1"></i> অফ (OFF)
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="col-lg-3 col-md-6 col-12">
+                                                                    <label class="small text-white-50 fw-bold mb-1 d-block">উদ্বোধন তারিখ ও সময়:</label>
+                                                                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" name="coming_soon_date" value="{{ setting('coming_soon_date') ?: '2026-12-31 00:00:00' }}" placeholder="YYYY-MM-DD HH:MM:SS">
+                                                                </div>
+
+                                                                <div class="col-lg-3 col-md-6 col-12">
+                                                                    <label class="small text-white-50 fw-bold mb-1 d-block">টাইটেল (Main Title):</label>
+                                                                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" name="coming_soon_title" value="{{ setting('coming_soon_title') ?: 'COMING SOON' }}" placeholder="COMING SOON">
+                                                                </div>
+
+                                                                <div class="col-lg-3 col-md-6 col-12">
+                                                                    <label class="small text-white-50 fw-bold mb-1 d-block">সাবটাইটেল (Subtitle):</label>
+                                                                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" name="coming_soon_subtitle" value="{{ setting('coming_soon_subtitle') ?: 'আমাদের ওয়েবসাইট ও ডিজিটাল কৃষিপণ্য সেবা খুব শীঘ্রই উদ্বোধন হতে যাচ্ছে!' }}" placeholder="সাবটাইটেল লিখুন...">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
