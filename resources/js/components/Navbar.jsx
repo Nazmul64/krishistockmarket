@@ -864,12 +864,19 @@ export default function Navbar({
                 {/* Sub-Navigation Strip (Desktop Navigation Bar below header with active highlights) */}
                 <div className="header-sub-nav-bar d-none d-lg-block" style={{ overflow: 'visible' }}>
                     <div className="container" ref={navDropdownRef}>
-                        <nav className="d-flex align-items-center sub-nav-links-row" style={{ overflow: 'visible', flexWrap: 'wrap' }}>
-                            {navLinks.map((item, index) => (
+                        <nav className="d-flex align-items-center sub-nav-links-row" style={{ overflow: 'visible', flexWrap: 'nowrap', gap: '12px', whiteSpace: 'nowrap' }}>
+                            {navLinks
+                                .filter((item) => {
+                                    const u = (item.url || '').toLowerCase();
+                                    const l = (item.label || '').toLowerCase();
+                                    return !u.endsWith('/about') && !u.includes('/about?') && l !== 'about us' && l !== 'আমাদের সম্পর্কে';
+                                })
+                                .map((item, index) => (
                                 <a
                                     key={index}
                                     href={item.url}
                                     className={`sub-nav-link-item ${item.active ? 'active' : ''} ${item.highlight ? 'sub-nav-highlight-btn' : ''}`}
+                                    style={{ whiteSpace: 'nowrap', fontSize: '13px', paddingLeft: '6px', paddingRight: '6px' }}
                                 >
                                     {item.label}
                                     {item.badge && <span className="badge bg-danger ms-1" style={{ fontSize: '10px', verticalAlign: 'middle' }}>{item.badge}</span>}

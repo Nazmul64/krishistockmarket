@@ -1207,9 +1207,8 @@
         <!-- Sub-Navigation Strip (Desktop Menu below Main Header) -->
         <div class="header-sub-nav-bar d-none d-lg-block">
             <div class="container">
-                <nav class="d-flex align-items-center sub-nav-links-row">
+                <nav class="d-flex align-items-center sub-nav-links-row" style="flex-wrap: nowrap; white-space: nowrap; gap: 12px;">
                     <a href="{{ route('/') }}" class="sub-nav-link-item {{ Route::is('/') ? 'active' : '' }}">{{ $isBn ? 'হোম' : 'Home' }}</a>
-                    <a href="{{ route('about') }}" class="sub-nav-link-item {{ Route::is('about') ? 'active' : '' }}">{{ $isBn ? 'আমাদের সম্পর্কে' : 'About Us' }}</a>
                     <a href="{{ route('products.index') }}" class="sub-nav-link-item {{ Route::is('products.*') || Route::is('shop.*') ? 'active' : '' }}" style="background: rgba(30, 64, 175, 0.08); border-radius: 20px; padding: 4px 12px; border: 1px solid rgba(30, 64, 175, 0.25); color: #0284c7; font-weight: 700;">
                         <i class="fa fa-shopping-bag text-primary me-1"></i>
                         <span>{{ $isBn ? 'আমাদের পণ্য' : 'Our Products' }}</span>
@@ -1322,7 +1321,8 @@
             </div>
         </div>
         <style>
-            .header-sub-nav-bar, .sub-nav-links-row { overflow: visible !important; }
+            .header-sub-nav-bar, .sub-nav-links-row { overflow: visible !important; flex-wrap: nowrap !important; white-space: nowrap !important; }
+            .sub-nav-links-row .sub-nav-link-item { font-size: 13px !important; white-space: nowrap !important; padding-left: 6px !important; padding-right: 6px !important; }
             .blade-nav-dd { position: relative; display: inline-flex; align-items: center; }
             .blade-nav-dd-menu {
                 display: none;
