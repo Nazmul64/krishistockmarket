@@ -401,14 +401,9 @@
         </div>
 
         <!-- Footer Strip -->
-        <div class="cs-footer">
+        <div class="cs-footer" style="justify-content: center;">
             <div>
-                &copy; {{ date('Y') }} {{ setting('title') ?: 'e-Krishi Sheba' }}. {{ setting('footer_copyright') ?: 'All Rights Reserved.' }}
-            </div>
-            <div>
-                <a href="{{ route('login') }}" class="admin-login-link" title="Admin Portal Login">
-                    <i class="fa fa-lock"></i> <span>{{ $isBn ? 'এডমিন লগইন' : 'Admin Login' }}</span>
-                </a>
+                &copy; {{ date('Y') }} {{ setting('title') ?: 'ই-কৃষি সেবা' }}. {{ setting('footer_copyright') ?: 'All Rights Reserved.' }}
             </div>
         </div>
     </div>
