@@ -606,8 +606,27 @@ class EcommerceApiController extends Controller
                     'instructions' => $p->instructions,
                     'logo_url' => $this->formatImageUrl($p->logo),
                     'is_manual' => (bool)$p->is_manual,
+                    'discount_percent' => 0,
                 ];
-            });
+            })->values()->all();
+
+        $bkashSvc = app(\App\Services\BkashPaymentService::class);
+        if ($bkashSvc->isConfigured()) {
+            $pct = $bkashSvc->getDiscountPercent();
+            $title = setting('bkash_title', 'bKash');
+            array_unshift($methods, [
+                'id' => 9999,
+                'name' => $title . ($pct > 0 ? " (অনলাইন পেমেন্ট - {$pct}% ছাড়)" : ' (অনলাইন পেমেন্ট)'),
+                'code' => 'bkash_online',
+                'merchant_number' => null,
+                'instructions' => $pct > 0
+                    ? "বিকাশ গেটওয়ে দিয়ে ইনস্ট্যান্ট ফুল পেমেন্ট করলে {$pct}% ছাড় পাবেন।"
+                    : 'বিকাশ অফিসিয়াল গেটওয়ে দিয়ে নিরাপদে অনলাইন পেমেন্ট করুন।',
+                'logo_url' => setting('bkash_logo') ? url(setting('bkash_logo')) : null,
+                'is_manual' => false,
+                'discount_percent' => $pct,
+            ]);
+        }
 
         return response()->json([
             'success' => true,
@@ -784,11 +803,25 @@ class EcommerceApiController extends Controller
                 }
             }
 
+            $payMethod = $request->payment_method ?: 'cod';
+
+            // Apply bKash Online Instant Discount if configured by Admin
+            $bkashDiscountAmount = 0;
+            if ($payMethod === 'bkash_online') {
+                $bkashSvc = app(\App\Services\BkashPaymentService::class);
+                $bkashPct = $bkashSvc->getDiscountPercent();
+                if ($bkashPct > 0) {
+                    $bkashDiscountAmount = round((max(0, $subtotal - $discountAmount) * $bkashPct) / 100, 2);
+                    $discountAmount += $bkashDiscountAmount;
+                }
+            }
+
             $totalAmount = max(0, ($subtotal - $discountAmount)) + $shippingCharge;
             $orderNumber = 'ASMI-' . date('ymd') . '-' . strtoupper(Str::random(4));
 
-            $payMethod = $request->payment_method ?: 'cod';
-            $payLabel = ($payMethod === 'cod') ? 'ক্যাশ অন ডেলিভারি (Cash on Delivery)' : ('অনলাইন পেমেন্ট: ' . strtoupper($payMethod));
+            $payLabel = ($payMethod === 'cod')
+                ? 'ক্যাশ অন ডেলিভারি (Cash on Delivery)'
+                : ($payMethod === 'bkash_online' ? 'bKash Online Payment (Gateway)' : ('অনলাইন পেমেন্ট: ' . strtoupper($payMethod)));
 
             $initialHistory = [
                 [
@@ -814,11 +847,12 @@ class EcommerceApiController extends Controller
                 'shipping_method' => $shippingMethod,
                 'shipping_charge' => $shippingCharge,
                 'discount_amount' => $discountAmount,
+                'bkash_discount_amount' => $bkashDiscountAmount,
                 'coupon_code' => $couponCode,
                 'subtotal' => $subtotal,
                 'total_amount' => $totalAmount,
                 'payment_method' => $payMethod,
-                'payment_status' => ($payMethod === 'cod') ? 'pending' : 'paid',
+                'payment_status' => ($payMethod === 'cod' || $payMethod === 'bkash_online') ? 'pending' : 'paid',
                 'payment_transaction_id' => $request->payment_transaction_id,
                 'order_status' => 'pending',
                 'status_history' => $initialHistory,
@@ -832,15 +866,30 @@ class EcommerceApiController extends Controller
 
             DB::commit();
 
+            $bkashUrl = null;
+            if ($payMethod === 'bkash_online') {
+                $bkashSvc = app(\App\Services\BkashPaymentService::class);
+                $bkashRes = $bkashSvc->createPayment($order, route('shop.bkash.callback'));
+                if ($bkashRes['success'] && !empty($bkashRes['bkash_url'])) {
+                    $bkashUrl = $bkashRes['bkash_url'];
+                } else {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $bkashRes['message'] ?? 'bKash পেমেন্ট গেটওয়ে চালু করা যায়নি।',
+                    ], 422);
+                }
+            }
+
             return response()->json([
                 'success' => true,
-                'message' => 'অর্ডার সফলভাবে সম্পন্ন হয়েছে!',
+                'message' => $bkashUrl ? 'bKash পেমেন্ট পেজে নেওয়া হচ্ছে...' : 'অর্ডার সফলভাবে সম্পন্ন হয়েছে!',
                 'order_id' => $order->id,
                 'order_number' => $order->order_number,
                 'total_amount' => $order->total_amount,
                 'subtotal' => $order->subtotal,
                 'shipping_charge' => $order->shipping_charge,
                 'discount_amount' => $order->discount_amount,
+                'bkash_url' => $bkashUrl,
                 'created_at' => $order->created_at->toDateTimeString(),
             ]);
         } catch (\Throwable $e) {

@@ -31,7 +31,8 @@ class BkashGatewayController extends Controller
             'bkash_logo'             => 'nullable|image|mimes:png,jpg,jpeg,webp,svg|max:2048',
         ]);
 
-        SiteSetting::updateOrCreate(['name' => 'bkash_enabled'], ['value' => $request->has('bkash_enabled') ? '1' : '0']);
+        $enabled = in_array((string) $request->input('bkash_enabled', '0'), ['1', 'on', 'true'], true) ? '1' : '0';
+        SiteSetting::updateOrCreate(['name' => 'bkash_enabled'], ['value' => $enabled]);
         SiteSetting::updateOrCreate(['name' => 'bkash_mode'], ['value' => $request->bkash_mode]);
         SiteSetting::updateOrCreate(['name' => 'bkash_base_url'], ['value' => rtrim(trim($request->bkash_base_url), '/')]);
         SiteSetting::updateOrCreate(['name' => 'bkash_title'], ['value' => trim((string) ($request->bkash_title ?: 'bKash'))]);
@@ -89,11 +90,12 @@ class BkashGatewayController extends Controller
 
         $trxId = $exec['trx_id'];
         $paidAmount = (float) ($exec['amount'] ?: $order->total_amount);
+        $payerAccount = $exec['payer_account'] ?? null;
 
         $history = is_array($order->status_history) ? $order->status_history : (json_decode((string) $order->status_history, true) ?: []);
         $history[] = [
             'status'    => 'paid',
-            'note'      => "bKash Online Full Paid (TrxID: {$trxId}, Amount: ৳{$paidAmount})",
+            'note'      => "bKash Online Full Paid (TrxID: {$trxId}, Amount: ৳{$paidAmount}" . ($payerAccount ? ", Wallet: {$payerAccount}" : '') . ")",
             'timestamp' => now()->toDateTimeString(),
         ];
 
@@ -102,6 +104,7 @@ class BkashGatewayController extends Controller
             'payment_status'         => 'paid',
             'payment_transaction_id' => $trxId,
             'bkash_trx_id'           => $trxId,
+            'bkash_payer_account'    => $payerAccount,
             'bkash_paid_amount'      => $paidAmount,
             'order_status'           => 'processing',
             'status_history'         => json_encode($history),

@@ -180,6 +180,10 @@
                                     <i class="fa fa-paper-plane me-1"></i> Send to Pathao
                                 </button>
 
+                                <a href="{{ route('admin.ecommerce.orders', ['status' => 'bkash_paid']) }}" class="btn btn-sm fw-bold text-white" style="background:#e2136e;" title="Filter bKash Paid Orders">
+                                    <i class="fa fa-check-circle me-1"></i> bKash Paid ({{ $counts['bkash_paid'] ?? 0 }})
+                                </a>
+
                                 <a href="{{ route('admin.ecommerce.fraud_checker') }}" class="btn btn-sm text-white" style="background-color: #7c3aed;" title="Fraud Checker">
                                     <i class="fa fa-shield me-1"></i> Fraud Check
                                 </a>
@@ -317,6 +321,12 @@
                                                         </span>
                                                         @if($ord->bkash_trx_id)
                                                             <div class="small fw-semibold" style="color:#e2136e; font-size:10px;">TrxID: {{ $ord->bkash_trx_id }}</div>
+                                                        @endif
+                                                        @if($ord->bkash_payment_id)
+                                                            <div class="small text-muted" style="font-size:9.5px;">PayID: {{ $ord->bkash_payment_id }}</div>
+                                                        @endif
+                                                        @if($ord->bkash_payer_account)
+                                                            <div class="small text-dark" style="font-size:10px;">Wallet: {{ $ord->bkash_payer_account }}</div>
                                                         @endif
                                                     </div>
                                                     <div class="fw-bold text-success pt-1 border-top mt-1">Total Collectables: ৳ 0 (Paid Online)</div>

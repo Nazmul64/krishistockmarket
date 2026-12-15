@@ -30,8 +30,13 @@ class BkashPaymentService
             return rtrim($configured, '/');
         }
         return $this->getMode() === 'live'
-            ? 'https://tokenized.pay.bka.sh/v1.2.0-beta'
-            : 'https://tokenized.sandbox.bka.sh/v1.2.0-beta';
+            ? 'https://tokenized.pay.bka.sh/v2'
+            : 'https://tokenized.sandbox.bka.sh/v2';
+    }
+
+    public function isV2(): bool
+    {
+        return str_ends_with(strtolower($this->getBaseUrl()), '/v2');
     }
 
     public function getDiscountPercent(): float
@@ -40,11 +45,36 @@ class BkashPaymentService
         return ($pct > 0 && $pct <= 50) ? $pct : 0.0;
     }
 
+    protected function endpoint(string $action): string
+    {
+        $base = $this->getBaseUrl();
+        if ($this->isV2()) {
+            return match ($action) {
+                'grant'   => $base . '/tokenized-checkout/auth/grant-token',
+                'refresh' => $base . '/tokenized-checkout/auth/refresh-token',
+                'create'  => $base . '/tokenized-checkout/payment/create',
+                'execute' => $base . '/tokenized-checkout/payment/execute',
+                'query'   => $base . '/tokenized-checkout/query/payment',
+                default   => $base,
+            };
+        }
+
+        return match ($action) {
+            'grant'   => $base . '/tokenized/checkout/token/grant',
+            'refresh' => $base . '/tokenized/checkout/token/refresh',
+            'create'  => $base . '/tokenized/checkout/create',
+            'execute' => $base . '/tokenized/checkout/execute',
+            'query'   => $base . '/tokenized/checkout/payment/status',
+            default   => $base,
+        };
+    }
+
     /**
-     * Strictly follows bKash Grant Token Integration Guidelines:
-     * 1. Reuse existing valid id_token (valid 3600s) from DB.
-     * 2. When expired, call Refresh Token API first using stored refresh_token.
-     * 3. Enforce max 2 Grant Token API calls per rolling 60-minute window.
+     * Strictly follows bKash Grant/Refresh Token Integration Guidelines:
+     * 1. Reuse existing valid id_token (valid 3600s) stored in DB.
+     * 2. Before expiry / when expired, call Refresh Token API using refresh_token.
+     * 3. Enforce max 2 Grant/Refresh Token calls per rolling 60-minute window.
+     * 4. All API calls use 30-second timeout.
      */
     public function getValidToken(): array
     {
@@ -55,23 +85,15 @@ class BkashPaymentService
         $mode = $this->getMode();
         $row = DB::table('bkash_tokens')->where('mode', $mode)->first();
 
-        // 1. Reuse existing valid id_token (keep 90s buffer before 3600s expiry)
+        // 1. Reuse existing valid id_token (keep 120s safety buffer before 3600s expiry)
         if ($row && !empty($row->id_token) && !empty($row->expires_at)) {
             $expiresAt = Carbon::parse($row->expires_at);
-            if ($expiresAt->gt(now()->addSeconds(90))) {
+            if ($expiresAt->gt(now()->addSeconds(120))) {
                 return ['success' => true, 'id_token' => $row->id_token, 'source' => 'cached_reuse'];
             }
         }
 
-        // 2. If expired and refresh_token exists, call Refresh Token API instead of Grant Token
-        if ($row && !empty($row->refresh_token)) {
-            $refreshResult = $this->requestRefreshToken($mode, $row->refresh_token);
-            if ($refreshResult['success']) {
-                return $refreshResult;
-            }
-        }
-
-        // 3. Fallback to Grant Token API with strict rate limit: MAX 2 calls per rolling hour
+        // Check rolling 1-hour rate limit (max 2 token calls/hour)
         $windowStart = ($row && $row->grant_window_start) ? Carbon::parse($row->grant_window_start) : null;
         $callsCount = $row ? (int) $row->grant_calls_count : 0;
 
@@ -79,24 +101,36 @@ class BkashPaymentService
             if ($callsCount >= 2) {
                 return [
                     'success' => false,
-                    'message' => 'bKash Grant Token hourly limit (2/hour) reached. Please wait until the current window resets or verify credentials.',
+                    'message' => 'bKash Token hourly limit (2/hour) reached. Please wait until the current 1-hour window resets.',
                 ];
             }
         } else {
-            // Reset rolling 1-hour window
             $windowStart = now();
             $callsCount = 0;
         }
 
+        // 2. Try Refresh Token API first if refresh_token exists
+        if ($row && !empty($row->refresh_token)) {
+            $refreshResult = $this->requestRefreshToken($mode, $row->refresh_token, $windowStart, $callsCount);
+            if ($refreshResult['success']) {
+                return $refreshResult;
+            }
+            $callsCount++;
+            if ($callsCount >= 2) {
+                return $refreshResult;
+            }
+        }
+
+        // 3. Fallback to Grant Token API
         return $this->requestGrantToken($mode, $windowStart, $callsCount);
     }
 
     protected function requestGrantToken(string $mode, Carbon $windowStart, int $currentCalls): array
     {
-        $url = $this->getBaseUrl() . '/tokenized/checkout/token/grant';
+        $url = $this->endpoint('grant');
 
         try {
-            $resp = Http::timeout(15)->withHeaders([
+            $resp = Http::timeout(30)->withHeaders([
                 'Content-Type' => 'application/json',
                 'Accept'       => 'application/json',
                 'username'     => setting('bkash_username'),
@@ -107,7 +141,7 @@ class BkashPaymentService
             ]);
 
             $data = $resp->json() ?: [];
-            $idToken = $data['id_token'] ?? null;
+            $idToken = $data['id_token'] ?? ($data['token'] ?? null);
             $refreshToken = $data['refresh_token'] ?? null;
             $expiresIn = max(300, (int) ($data['expires_in'] ?? 3600));
 
@@ -137,12 +171,12 @@ class BkashPaymentService
         }
     }
 
-    protected function requestRefreshToken(string $mode, string $refreshToken): array
+    protected function requestRefreshToken(string $mode, string $refreshToken, Carbon $windowStart, int $currentCalls): array
     {
-        $url = $this->getBaseUrl() . '/tokenized/checkout/token/refresh';
+        $url = $this->endpoint('refresh');
 
         try {
-            $resp = Http::timeout(15)->withHeaders([
+            $resp = Http::timeout(30)->withHeaders([
                 'Content-Type' => 'application/json',
                 'Accept'       => 'application/json',
                 'username'     => setting('bkash_username'),
@@ -154,20 +188,22 @@ class BkashPaymentService
             ]);
 
             $data = $resp->json() ?: [];
-            $idToken = $data['id_token'] ?? null;
+            $idToken = $data['id_token'] ?? ($data['token'] ?? null);
             $newRefresh = $data['refresh_token'] ?? $refreshToken;
             $expiresIn = max(300, (int) ($data['expires_in'] ?? 3600));
+
+            DB::table('bkash_tokens')->where('mode', $mode)->update([
+                'id_token'           => $idToken ?: DB::raw('id_token'),
+                'refresh_token'      => $newRefresh,
+                'expires_at'         => $idToken ? now()->addSeconds($expiresIn - 60) : null,
+                'grant_window_start' => $windowStart,
+                'grant_calls_count'  => $currentCalls + 1,
+                'updated_at'         => now(),
+            ]);
 
             if (empty($idToken)) {
                 return ['success' => false, 'message' => $data['statusMessage'] ?? 'Refresh token failed'];
             }
-
-            DB::table('bkash_tokens')->where('mode', $mode)->update([
-                'id_token'      => $idToken,
-                'refresh_token' => $newRefresh,
-                'expires_at'    => now()->addSeconds($expiresIn - 60),
-                'updated_at'    => now(),
-            ]);
 
             return ['success' => true, 'id_token' => $idToken, 'source' => 'refresh'];
         } catch (\Throwable $e) {
@@ -182,17 +218,18 @@ class BkashPaymentService
             return $tokenRes;
         }
 
-        $url = $this->getBaseUrl() . '/tokenized/checkout/create';
+        $url = $this->endpoint('create');
+        $payerRef = preg_replace('/[^0-9]/', '', (string) $order->phone) ?: '01700000000';
 
         try {
-            $resp = Http::timeout(20)->withHeaders([
+            $resp = Http::timeout(30)->withHeaders([
                 'Content-Type'  => 'application/json',
                 'Accept'        => 'application/json',
                 'Authorization' => $tokenRes['id_token'],
                 'X-APP-Key'     => setting('bkash_app_key'),
             ])->post($url, [
-                'mode'                  => '0011',
-                'payerReference'        => preg_replace('/[^0-9]/', '', (string) $order->phone) ?: '01700000000',
+                'mode'                  => '0011', // Without Agreement (Direct Checkout)
+                'payerReference'        => $payerRef,
                 'callbackURL'           => $callbackUrl,
                 'amount'                => number_format((float) $order->total_amount, 2, '.', ''),
                 'currency'              => 'BDT',
@@ -201,12 +238,15 @@ class BkashPaymentService
             ]);
 
             $data = $resp->json() ?: [];
-            if (!empty($data['bkashURL']) && !empty($data['paymentID'])) {
-                $order->update(['bkash_payment_id' => $data['paymentID']]);
+            $paymentId = $data['paymentID'] ?? ($data['paymentId'] ?? null);
+            $bkashUrl = $data['bkashURL'] ?? ($data['bkashUrl'] ?? null);
+
+            if (!empty($bkashUrl) && !empty($paymentId)) {
+                $order->update(['bkash_payment_id' => $paymentId]);
                 return [
                     'success'    => true,
-                    'payment_id' => $data['paymentID'],
-                    'bkash_url'  => $data['bkashURL'],
+                    'payment_id' => $paymentId,
+                    'bkash_url'  => $bkashUrl,
                 ];
             }
 
@@ -219,6 +259,9 @@ class BkashPaymentService
         }
     }
 
+    /**
+     * Execute Payment with automatic Query Payment fallback (per bKash official guidelines)
+     */
     public function executePayment(string $paymentId): array
     {
         $tokenRes = $this->getValidToken();
@@ -226,38 +269,83 @@ class BkashPaymentService
             return $tokenRes;
         }
 
-        $url = $this->getBaseUrl() . '/tokenized/checkout/execute';
+        $url = $this->endpoint('execute');
+        $payload = $this->isV2() ? ['paymentId' => $paymentId, 'paymentID' => $paymentId] : ['paymentID' => $paymentId];
 
         try {
-            $resp = Http::timeout(20)->withHeaders([
+            $resp = Http::timeout(30)->withHeaders([
                 'Content-Type'  => 'application/json',
                 'Accept'        => 'application/json',
                 'Authorization' => $tokenRes['id_token'],
                 'X-APP-Key'     => setting('bkash_app_key'),
-            ])->post($url, [
-                'paymentID' => $paymentId,
-            ]);
+            ])->post($url, $payload);
 
             $data = $resp->json() ?: [];
             $status = $data['transactionStatus'] ?? '';
-            $trxId = $data['trxID'] ?? null;
+            $trxId = $data['trxID'] ?? ($data['trxId'] ?? null);
+            $payerAccount = $data['customerMsisdn'] ?? ($data['payerAccount'] ?? null);
 
             if ($status === 'Completed' && !empty($trxId)) {
                 return [
-                    'success' => true,
-                    'trx_id'  => $trxId,
-                    'amount'  => (float) ($data['amount'] ?? 0),
-                    'data'    => $data,
+                    'success'       => true,
+                    'trx_id'        => $trxId,
+                    'amount'        => (float) ($data['amount'] ?? 0),
+                    'payer_account' => $payerAccount,
+                    'data'          => $data,
+                ];
+            }
+
+            // Backup: Query Payment API if Execute did not immediately confirm Completed
+            return $this->queryPayment($paymentId, $tokenRes['id_token'], $data['statusMessage'] ?? 'bKash পেমেন্ট সম্পন্ন হয়নি।');
+        } catch (\Throwable $e) {
+            // Backup: Query Payment on timeout / network hiccup
+            return $this->queryPayment($paymentId, $tokenRes['id_token'], 'bKash Execute এরর: ' . $e->getMessage());
+        }
+    }
+
+    public function queryPayment(string $paymentId, ?string $idToken = null, string $fallbackMsg = 'Payment not completed'): array
+    {
+        if (empty($idToken)) {
+            $tokenRes = $this->getValidToken();
+            if (!$tokenRes['success']) {
+                return $tokenRes;
+            }
+            $idToken = $tokenRes['id_token'];
+        }
+
+        $url = $this->endpoint('query');
+        $payload = $this->isV2() ? ['paymentId' => $paymentId, 'paymentID' => $paymentId] : ['paymentID' => $paymentId];
+
+        try {
+            $resp = Http::timeout(30)->withHeaders([
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+                'Authorization' => $idToken,
+                'X-APP-Key'     => setting('bkash_app_key'),
+            ])->post($url, $payload);
+
+            $data = $resp->json() ?: [];
+            $status = $data['transactionStatus'] ?? '';
+            $trxId = $data['trxID'] ?? ($data['trxId'] ?? null);
+            $payerAccount = $data['customerMsisdn'] ?? ($data['payerAccount'] ?? null);
+
+            if ($status === 'Completed' && !empty($trxId)) {
+                return [
+                    'success'       => true,
+                    'trx_id'        => $trxId,
+                    'amount'        => (float) ($data['amount'] ?? 0),
+                    'payer_account' => $payerAccount,
+                    'data'          => $data,
                 ];
             }
 
             return [
                 'success' => false,
-                'message' => $data['statusMessage'] ?? 'bKash পেমেন্ট সম্পন্ন হয়নি।',
+                'message' => $data['statusMessage'] ?? $fallbackMsg,
                 'data'    => $data,
             ];
         } catch (\Throwable $e) {
-            return ['success' => false, 'message' => 'bKash Execute এরর: ' . $e->getMessage()];
+            return ['success' => false, 'message' => $fallbackMsg];
         }
     }
 
@@ -269,10 +357,10 @@ class BkashPaymentService
         $windowActive = $row && !empty($row->grant_window_start) && Carbon::parse($row->grant_window_start)->gt(now()->subHour());
 
         return [
-            'mode'           => $mode,
+            'mode'            => $mode,
             'has_valid_token' => $isValid,
-            'expires_at'     => ($row && $row->expires_at) ? Carbon::parse($row->expires_at)->format('d M, Y h:i A') : null,
-            'grant_calls_hr' => $windowActive ? (int) $row->grant_calls_count : 0,
+            'expires_at'      => ($row && $row->expires_at) ? Carbon::parse($row->expires_at)->format('d M, Y h:i A') : null,
+            'grant_calls_hr'  => $windowActive ? (int) $row->grant_calls_count : 0,
         ];
     }
 }

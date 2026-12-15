@@ -44,15 +44,16 @@
                             <form action="{{ route('admin.ecommerce.bkash.update') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
 
-                                <div class="d-flex align-items-center justify-content-between p-3 rounded-3 mb-4" style="background:#fdf2f8; border:1px solid #fbcfe8;">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded-3 mb-4" style="background:#fdf2f8; border:1.5px solid #f472b6;">
                                     <div>
-                                        <div class="fw-bold text-dark">bKash অনলাইন পেমেন্ট চালু করুন</div>
-                                        <small class="text-muted">অন করে ক্রেডেনশিয়াল সেভ করলে চেকআউট পেজে বিকাশ অনলাইন পেমেন্ট অপশন শো করবে।</small>
+                                        <div class="fw-bold text-dark" style="font-size:15px;">bKash অনলাইন পেমেন্ট স্ট্যাটাস (ON / OFF)</div>
+                                        <small class="text-muted">ON করে সেভ করলে ওয়েবসাইট ও অ্যাপের চেকআউট পেজে bKash অনলাইন পেমেন্ট শো করবে; OFF করলে হাইড থাকবে।</small>
                                     </div>
-                                    <div class="form-check form-switch m-0">
-                                        <input class="form-check-input" type="checkbox" name="bkash_enabled" id="bkashEnabled" value="1"
-                                               style="width:48px;height:24px;cursor:pointer;"
-                                               {{ setting('bkash_enabled') === '1' ? 'checked' : '' }}>
+                                    <div style="min-width: 190px;">
+                                        <select name="bkash_enabled" class="form-select fw-bold" style="border-color:#e2136e; color: {{ setting('bkash_enabled') === '1' ? '#059669' : '#dc2626' }};">
+                                            <option value="1" {{ setting('bkash_enabled') === '1' ? 'selected' : '' }}>✅ ON (চালু / Active)</option>
+                                            <option value="0" {{ setting('bkash_enabled') !== '1' ? 'selected' : '' }}>⛔ OFF (বন্ধ / Inactive)</option>
+                                        </select>
                                     </div>
                                 </div>
 

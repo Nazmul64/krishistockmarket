@@ -805,6 +805,8 @@ class EcommerceAdminController extends Controller
                 $query->whereIn('order_status', ['in_transport', 'shipping']);
             } elseif ($request->status === 'pending_payment') {
                 $query->where('payment_status', 'pending');
+            } elseif ($request->status === 'bkash_paid') {
+                $query->where('payment_method', 'bkash_online')->where('payment_status', 'paid');
             } else {
                 $query->where('order_status', $request->status);
             }
@@ -831,6 +833,10 @@ class EcommerceAdminController extends Controller
                   ->orWhere('email', 'like', "%{$s}%")
                   ->orWhere('address', 'like', "%{$s}%")
                   ->orWhere('tracking_code', 'like', "%{$s}%")
+                  ->orWhere('bkash_trx_id', 'like', "%{$s}%")
+                  ->orWhere('bkash_payment_id', 'like', "%{$s}%")
+                  ->orWhere('bkash_payer_account', 'like', "%{$s}%")
+                  ->orWhere('payment_transaction_id', 'like', "%{$s}%")
                   ->orWhere('courier_name', 'like', "%{$s}%");
             });
         }
@@ -839,6 +845,7 @@ class EcommerceAdminController extends Controller
 
         $counts = [
             'all' => ShopOrder::count(),
+            'bkash_paid' => ShopOrder::where('payment_method', 'bkash_online')->where('payment_status', 'paid')->count(),
             'pending_entry' => ShopOrder::where('order_status', 'pending')->count(),
             'incomplete' => ShopOrder::where('order_status', 'incomplete')->count(),
             'processing' => ShopOrder::where('order_status', 'processing')->count(),
