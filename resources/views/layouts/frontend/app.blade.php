@@ -1209,19 +1209,11 @@
             <div class="container">
                 <nav class="d-flex align-items-center sub-nav-links-row" style="flex-wrap: nowrap; white-space: nowrap; gap: 12px;">
                     <a href="{{ route('/') }}" class="sub-nav-link-item {{ Route::is('/') ? 'active' : '' }}">{{ $isBn ? 'হোম' : 'Home' }}</a>
-                    <a href="{{ route('products.index') }}" class="sub-nav-link-item {{ Route::is('products.*') || Route::is('shop.*') ? 'active' : '' }}" style="background: rgba(30, 64, 175, 0.08); border-radius: 20px; padding: 4px 12px; border: 1px solid rgba(30, 64, 175, 0.25); color: #0284c7; font-weight: 700;">
-                        <i class="fa fa-shopping-bag text-primary me-1"></i>
-                        <span>{{ $isBn ? 'আমাদের পণ্য' : 'Our Products' }}</span>
-                        <span class="badge bg-success ms-1 small" style="font-size: 10px; vertical-align: middle;">Shop</span>
-                    </a>
+                    <a href="{{ route('products.index') }}" class="sub-nav-link-item {{ Route::is('products.*') || Route::is('shop.*') ? 'active' : '' }}">{{ $isBn ? 'আমাদের পণ্য' : 'Our Products' }}</a>
                     @if(setting('menu_stock_status', '1') !== '0')
                     <a href="{{ route('stock.index') }}" class="sub-nav-link-item {{ Route::is('stock.*') ? 'active' : '' }}">{{ setting('menu_stock_name_' . ($isBn ? 'bn' : 'en')) ?: ($isBn ? 'স্টক মার্কেট' : 'Stock Market') }}</a>
                     @endif
-                    <a href="{{ route('properties.index') }}" class="sub-nav-link-item {{ Route::is('properties.*') ? 'active' : '' }}" style="background: rgba(22, 163, 74, 0.1); border-radius: 20px; padding: 4px 12px; border: 1px solid rgba(22, 163, 74, 0.3);">
-                        <i class="fa fa-map-marker text-success me-1"></i>
-                        <span class="fw-bold">{{ $isBn ? 'জমি ও প্রপার্টি' : 'Land & Properties' }}</span>
-                        <span class="badge bg-danger ms-1 small" style="font-size: 10px; vertical-align: middle;">New</span>
-                    </a>
+                    <a href="{{ route('properties.index') }}" class="sub-nav-link-item {{ Route::is('properties.*') ? 'active' : '' }}">{{ $isBn ? 'জমি ও প্রপার্টি' : 'Land & Properties' }}</a>
                     @if(setting('menu_packages_status', '1') !== '0')
                     <a href="{{ route('/') }}#packages" class="sub-nav-link-item">{{ setting('menu_packages_name_' . ($isBn ? 'bn' : 'en')) ?: ($isBn ? 'প্যাকেজসমূহ' : 'Our Packages') }}</a>
                     @endif
@@ -1229,9 +1221,9 @@
                     <a href="{{ route('/') }}#card-benefits" class="sub-nav-link-item">{{ setting('menu_membership_name_' . ($isBn ? 'bn' : 'en')) ?: ($isBn ? 'মেম্বারশিপ কার্ড' : 'Membership Cards') }}</a>
                     @endif
                     <a href="{{ route('gallery') }}" class="sub-nav-link-item {{ Route::is('gallery') ? 'active' : '' }}">{{ $isBn ? 'গ্যালারি' : 'Gallery' }}</a>
+                    <a href="{{ route('our_videos') }}" class="sub-nav-link-item {{ Route::is('our_videos') ? 'active' : '' }}">{{ $isBn ? 'আমাদের ভিডিও' : 'Our Videos' }}</a>
                     <a href="{{ route('career') }}" class="sub-nav-link-item {{ Route::is('career') ? 'active' : '' }}">{{ $isBn ? 'ক্যারিয়ার' : 'Career' }}</a>
                     <a href="{{ route('contact') }}" class="sub-nav-link-item {{ Route::is('contact') ? 'active' : '' }}">{{ $isBn ? 'যোগাযোগ' : 'Contact' }}</a>
-                    <a href="{{ route('blogs.index') }}" class="sub-nav-link-item {{ Route::is('blogs.*') ? 'active' : '' }}">{{ $isBn ? 'আওয়ার ব্লগ পার্ট' : 'Our Blog Part' }}</a>
 
                     <!-- Investments Dropdown (Exact 9 Sectors Dark Emerald Style) -->
                     <div class="blade-nav-dd">
@@ -1252,6 +1244,11 @@
                             <a href="{{ route('investments.sector.detail', 'import-export') }}"><i class="fa fa-ship" style="color:#60a5fa;"></i> {{ $isBn ? '০৯. আমদানি ও রপ্তানি' : '09. Import & Export' }}</a>
                         </div>
                     </div>
+
+                    <a href="{{ route('our.team') }}" class="sub-nav-link-item {{ Route::is('our.team') ? 'active' : '' }}" style="display: inline-flex; align-items: center; gap: 5px;">
+                        <i class="fa fa-users" style="color: #007e8a; font-size: 12px;"></i>
+                        <span>{{ $isBn ? 'টিম মেম্বার' : 'Team Member' }}</span>
+                    </a>
 
                     <!-- Member Welfare & CSR Support Dropdown (Healthcare, Education, Social/Marriage) -->
                     <div class="blade-nav-dd">
@@ -1309,14 +1306,6 @@
                             </a>
                         </div>
                     </div>
-
-                    <a href="{{ route('our.team') }}" class="sub-nav-link-item {{ Route::is('our.team') ? 'active' : '' }}">
-                        <i class="fa fa-users me-1" style="color: #007e8a;"></i>{{ $isBn ? 'টিম মেম্বার' : 'Team Member' }}
-                    </a>
-
-                    <a href="{{ route('our_videos') }}" class="sub-nav-link-item {{ Route::is('our_videos') ? 'active' : '' }}">
-                        <i class="fa fa-play-circle text-danger me-1"></i>{{ $isBn ? 'আমাদের ভিডিও' : 'Our Videos' }}
-                    </a>
                 </nav>
             </div>
         </div>
