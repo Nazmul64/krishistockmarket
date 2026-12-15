@@ -1588,13 +1588,13 @@
         <div class="container-fluid px-3 px-lg-5">
             <div class="row align-items-center gy-2">
                 <!-- Logo & Mobile Toggle -->
-                <div class="col-6 col-lg-3 d-flex align-items-center gap-2 gap-sm-3">
-                    <button class="btn btn-outline-secondary d-lg-none btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebarOffcanvas">
+                <div class="col-9 col-lg-3 d-flex align-items-center gap-2 gap-sm-3">
+                    <button class="btn btn-outline-secondary d-lg-none btn-sm flex-shrink-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebarOffcanvas">
                         <i class="fa fa-bars"></i>
                     </button>
-                    <a href="{{ route('products.index') }}" class="shop-logo-wrap text-decoration-none">
+                    <a href="{{ route('products.index') }}" class="shop-logo-wrap text-decoration-none d-inline-flex align-items-center">
                         @if(setting('logo') && file_exists(public_path('upload/images/backend/logo/' . setting('logo'))))
-                            <img src="{{ asset('upload/images/backend/logo/' . setting('logo')) }}" alt="{{ setting('website_title', 'e-Krishi Sheba') }}" style="height: 48px; max-width: 175px; object-fit: contain;">
+                            <img src="{{ asset('upload/images/backend/logo/' . setting('logo')) }}" alt="{{ setting('website_title', 'e-Krishi Sheba') }}" style="height: 40px; max-width: 165px; object-fit: contain;">
                         @else
                             <div class="shop-logo-svg">
                                 A<span class="dot-o">●</span>SMI
@@ -1604,11 +1604,6 @@
                                 <span class="shop-logo-sub">e-Krishi Sheba</span>
                             </div>
                         @endif
-                    </a>
-
-                    <!-- Mobile WhatsApp Quick Icon (shown next to logo on mobile) -->
-                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $settings['shop_whatsapp'] ?? '8801805020340') }}" target="_blank" class="d-inline-flex d-lg-none ms-1" title="WhatsApp Chat">
-                        <img src="{{ asset('images/whatsapp-icon.png') }}" alt="WhatsApp" style="width: 32px; height: 32px; object-fit: contain;">
                     </a>
                 </div>
 
@@ -1652,13 +1647,13 @@
                 </div>
 
                 <!-- App Banner, Login & Cart Button -->
-                <div class="col-6 col-lg-3 col-xl-3 order-2 order-lg-3 d-flex align-items-center justify-content-end gap-2 gap-md-3">
-                    <a href="#download-app" class="app-download-banner-link d-none d-md-inline-flex align-items-center" title="Download The App Now!">
+                <div class="col-3 col-lg-3 col-xl-3 order-2 order-lg-3 d-flex align-items-center justify-content-end gap-2 gap-md-3">
+                    <a href="#download-app" class="app-download-banner-link d-none d-lg-inline-flex align-items-center" title="Download The App Now!">
                         <img src="{{ asset('images/download-app-badge.png') }}" alt="Download The App Now!" class="app-download-img">
                     </a>
 
                     @if(Auth::check())
-                        <div class="dropdown">
+                        <div class="dropdown d-none d-lg-block">
                             <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown">
                                 <i class="fa fa-user-circle text-primary"></i>
                                 <span class="d-none d-sm-inline">{{ Str::limit(Auth::user()->name, 10) }}</span>
@@ -1676,7 +1671,7 @@
                             </ul>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="btn-shop-login">
+                        <a href="{{ route('login') }}" class="btn-shop-login d-none d-lg-inline-flex">
                             <i class="fa fa-arrow-right-to-bracket"></i>
                             <span>Login</span>
                         </a>
