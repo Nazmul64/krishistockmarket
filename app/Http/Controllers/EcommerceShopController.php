@@ -604,6 +604,8 @@ class EcommerceShopController extends Controller
                     'product_name' => $productName,
                     'sku' => $sku,
                     'variant_details' => $variantDetails,
+                    'selected_size' => $item['selected_size'] ?? ($variantDetails['size'] ?? null),
+                    'selected_color' => $item['selected_color'] ?? ($variantDetails['color'] ?? null),
                     'price' => $price,
                     'quantity' => $quantity,
                     'total' => $lineTotal,
@@ -632,11 +634,25 @@ class EcommerceShopController extends Controller
                 }
             }
 
+            $payMethod = $request->payment_method ?: 'cod';
+
+            // bKash Online Instant Discount Calculation (Admin-configured %)
+            $bkashDiscountAmount = 0;
+            if ($payMethod === 'bkash_online') {
+                $bkashSvc = app(\App\Services\BkashPaymentService::class);
+                $bkashPct = $bkashSvc->getDiscountPercent();
+                if ($bkashPct > 0) {
+                    $bkashDiscountAmount = round((max(0, $subtotal - $discountAmount) * $bkashPct) / 100, 2);
+                    $discountAmount += $bkashDiscountAmount;
+                }
+            }
+
             $totalAmount = max(0, ($subtotal - $discountAmount)) + $shippingCharge;
             $orderNumber = 'ASMI-' . date('ymd') . '-' . strtoupper(Str::random(4));
 
-            $payMethod = $request->payment_method ?: 'cod';
-            $payLabel = ($payMethod === 'cod') ? 'ক্যাশ অন ডেলিভারি (Cash on Delivery)' : ('অনলাইন পেমেন্ট: ' . strtoupper($payMethod));
+            $payLabel = ($payMethod === 'cod')
+                ? 'ক্যাশ অন ডেলিভারি (Cash on Delivery)'
+                : ($payMethod === 'bkash_online' ? 'bKash Online Payment (Gateway)' : ('অনলাইন পেমেন্ট: ' . strtoupper($payMethod)));
 
             $initialHistory = [
                 [
@@ -670,11 +686,12 @@ class EcommerceShopController extends Controller
                     'shipping_method' => $shippingMethod,
                     'shipping_charge' => $shippingCharge,
                     'discount_amount' => $discountAmount,
+                    'bkash_discount_amount' => $bkashDiscountAmount,
                     'coupon_code' => $couponCode,
                     'subtotal' => $subtotal,
                     'total_amount' => $totalAmount,
                     'payment_method' => $payMethod,
-                    'payment_status' => ($payMethod === 'cod') ? 'pending' : 'paid',
+                    'payment_status' => ($payMethod === 'cod' || $payMethod === 'bkash_online') ? 'pending' : 'paid',
                     'payment_transaction_id' => $request->payment_transaction_id,
                     'order_status' => 'pending',
                     'status_history' => $initialHistory,
@@ -702,11 +719,12 @@ class EcommerceShopController extends Controller
                     'shipping_method' => $shippingMethod,
                     'shipping_charge' => $shippingCharge,
                     'discount_amount' => $discountAmount,
+                    'bkash_discount_amount' => $bkashDiscountAmount,
                     'coupon_code' => $couponCode,
                     'subtotal' => $subtotal,
                     'total_amount' => $totalAmount,
                     'payment_method' => $payMethod,
-                    'payment_status' => ($payMethod === 'cod') ? 'pending' : 'paid',
+                    'payment_status' => ($payMethod === 'cod' || $payMethod === 'bkash_online') ? 'pending' : 'paid',
                     'payment_transaction_id' => $request->payment_transaction_id,
                     'order_status' => 'pending',
                     'status_history' => $initialHistory,
@@ -721,6 +739,25 @@ class EcommerceShopController extends Controller
 
             $request->session()->forget('shop_incomplete_order_id');
             DB::commit();
+
+            // Redirect straight to bKash Tokenized Checkout Gateway if bKash Online selected
+            if ($payMethod === 'bkash_online') {
+                $bkashSvc = app(\App\Services\BkashPaymentService::class);
+                $bkashRes = $bkashSvc->createPayment($order, route('shop.bkash.callback'));
+                if ($bkashRes['success'] && !empty($bkashRes['bkash_url'])) {
+                    if ($request->ajax() || $request->wantsJson()) {
+                        return response()->json([
+                            'success'      => true,
+                            'order_number' => $order->order_number,
+                            'redirect_url' => $bkashRes['bkash_url'],
+                        ]);
+                    }
+                    return redirect()->away($bkashRes['bkash_url']);
+                }
+
+                return redirect()->route('shop.checkout')
+                    ->with('error', $bkashRes['message'] ?? 'bKash পেমেন্ট গেটওয়ে চালু করা যায়নি।');
+            }
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([

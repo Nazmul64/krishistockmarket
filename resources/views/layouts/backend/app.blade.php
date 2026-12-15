@@ -970,6 +970,13 @@
                                             </a>
                                         </li>
 
+                                        <!-- 6.6 bKash Online Payment Gateway -->
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.bkash' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.bkash') }}">
+                                                <i class="fa fa-credit-card" style="color:#e2136e;"></i> <span>bKash Payment Gateway</span>
+                                            </a>
+                                        </li>
+
                                         <!-- 7. Reports -->
                                         <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.reports' ? 'active' : '' }}">
                                             <a href="{{ route('admin.ecommerce.reports') }}">

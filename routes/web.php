@@ -111,6 +111,7 @@ Route::get('/shop', [\App\Http\Controllers\EcommerceShopController::class, 'inde
 Route::get('/our-products', [\App\Http\Controllers\EcommerceShopController::class, 'index'])->name('products.index');
 Route::get('/our-products/{slug}', [\App\Http\Controllers\EcommerceShopController::class, 'show'])->name('products.show');
 Route::post('/our-products/{id}/review', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'submitPublicReview'])->name('products.review.store');
+Route::get('/shop/bkash/callback', [\App\Http\Controllers\Admin\Ecommerce\BkashGatewayController::class, 'callback'])->name('shop.bkash.callback');
 Route::get('/shop/checkout', [\App\Http\Controllers\EcommerceShopController::class, 'checkout'])->name('shop.checkout');
 Route::post('/shop/checkout', [\App\Http\Controllers\EcommerceShopController::class, 'placeOrder'])->name('shop.checkout.submit');
 Route::post('/shop/checkout/incomplete', [\App\Http\Controllers\EcommerceShopController::class, 'recordIncompleteOrder'])->name('shop.checkout.incomplete');
@@ -1114,6 +1115,10 @@ Route::group(['prefix' => 'admin/ecommerce', 'middleware' => ['auth', 'role:supe
     Route::post('/courier/pathao', [\App\Http\Controllers\Admin\Ecommerce\EcommerceAdminController::class, 'courierPathaoUpdate'])->name('admin.ecommerce.courier.pathao.update');
     Route::post('/orders/{id}/sync-courier', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'syncOrderCourierStatus'])->name('admin.ecommerce.orders.sync_courier');
     Route::post('/orders/sync-all-couriers', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'syncAllCouriers'])->name('admin.ecommerce.orders.sync_all_couriers');
+
+    // bKash Tokenized Payment Gateway (Admin Credentials + Discount %)
+    Route::get('/bkash-gateway', [\App\Http\Controllers\Admin\Ecommerce\BkashGatewayController::class, 'adminIndex'])->name('admin.ecommerce.bkash');
+    Route::post('/bkash-gateway', [\App\Http\Controllers\Admin\Ecommerce\BkashGatewayController::class, 'adminUpdate'])->name('admin.ecommerce.bkash.update');
 
     // Tracking & DataLayer Settings (GTM, GA4, FB Pixel, TikTok Pixel)
     Route::get('/tracking', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'trackingSettings'])->name('admin.ecommerce.tracking');

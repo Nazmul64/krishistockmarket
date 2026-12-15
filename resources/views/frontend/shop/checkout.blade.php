@@ -298,6 +298,35 @@
                     <span>৪. পেমেন্ট পদ্ধতি (Payment Method)</span>
                 </h5>
 
+                @php
+                    $bkashSvc = app(\App\Services\BkashPaymentService::class);
+                    $bkashOnlineActive = $bkashSvc->isConfigured();
+                    $bkashDiscountPct = $bkashSvc->getDiscountPercent();
+                    $bkashTitle = setting('bkash_title', 'bKash Online Payment');
+                @endphp
+
+                @if($bkashOnlineActive)
+                    <label class="payment-option-card" id="payCard_bkash_online" onclick="selectPayment('bkash_online')" style="border-color: #fbcfe8; background: #fdf2f8;">
+                        <input type="radio" name="payment_method" value="bkash_online" id="payRadio_bkash_online" class="form-check-input mt-0">
+                        @if(setting('bkash_logo'))
+                            <img src="{{ asset(setting('bkash_logo')) }}" alt="bKash" style="height:30px;width:30px;object-fit:contain;">
+                        @else
+                            <i class="fa-solid fa-mobile-screen fs-3" style="color:#e2136e;"></i>
+                        @endif
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
+                                <strong class="d-block" style="color:#e2136e;">{{ $bkashTitle }} (Instant Online Pay)</strong>
+                                @if($bkashDiscountPct > 0)
+                                    <span class="badge rounded-pill text-white px-2 py-1" style="background:#e2136e; font-size:11px;">
+                                        বিকাশে {{ rtrim(rtrim(number_format($bkashDiscountPct, 2), '0'), '.') }}% ছাড়!
+                                    </span>
+                                @endif
+                            </div>
+                            <span class="small text-muted d-block">বিকাশ গেটওয়ে দিয়ে নিরাপদে ইনস্ট্যান্ট ফুল পেমেন্ট করুন</span>
+                        </div>
+                    </label>
+                @endif
+
                 @if(isset($paymentMethods) && $paymentMethods->isNotEmpty())
                     @foreach($paymentMethods as $pIdx => $pm)
                         <label class="payment-option-card {{ $pIdx === 0 ? 'selected' : '' }}" id="payCard_{{ $pm->code }}" onclick="selectPayment('{{ $pm->code }}')">
@@ -434,6 +463,7 @@
         if (target) target.classList.add('selected');
         const radio = document.getElementById('payRadio_' + method);
         if (radio) radio.checked = true;
+        renderCheckoutSummary();
     }
 
     function applyCouponCode() {
@@ -533,7 +563,13 @@
 
         const totalItemsCount = items.reduce((sum, i) => sum + (i.quantity || 1), 0);
         const subtotal = items.reduce((sum, i) => sum + (i.price * (i.quantity || 1)), 0);
-        const grandTotal = Math.max(0, subtotal - currentDiscount) + currentShippingCost;
+        const selectedPayMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+        const bkashPct = {{ (float) app(\App\Services\BkashPaymentService::class)->getDiscountPercent() }};
+        const bkashDiscount = (selectedPayMethod === 'bkash_online' && bkashPct > 0)
+            ? Math.round((Math.max(0, subtotal - currentDiscount) * bkashPct) / 100)
+            : 0;
+        const effectiveDiscount = currentDiscount + bkashDiscount;
+        const grandTotal = Math.max(0, subtotal - effectiveDiscount) + currentShippingCost;
 
         if (badgeCount) badgeCount.textContent = totalItemsCount + ' টি পণ্য';
         if (subtotalEl) subtotalEl.textContent = '৳ ' + Math.round(subtotal);
@@ -542,9 +578,9 @@
         }
 
         if (discountRow && discountEl) {
-            if (currentDiscount > 0) {
+            if (effectiveDiscount > 0) {
                 discountRow.style.display = 'flex';
-                discountEl.textContent = '-৳ ' + Math.round(currentDiscount);
+                discountEl.textContent = '-৳ ' + Math.round(effectiveDiscount) + (bkashDiscount > 0 ? ' (bKash ছাড়সহ)' : '');
             } else {
                 discountRow.style.display = 'none';
             }

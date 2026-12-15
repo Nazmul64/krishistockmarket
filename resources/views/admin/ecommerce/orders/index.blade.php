@@ -307,8 +307,23 @@
                                                 @if($ord->discount_amount > 0)
                                                     <div class="text-success">Discount: <span class="fw-semibold">-৳ {{ number_format($ord->discount_amount, 0) }}</span></div>
                                                 @endif
-                                                <div class="text-muted">Payment: <span class="badge bg-light text-uppercase border font-monospace" style="font-size: 9px;">{{ $ord->payment_method ?: 'COD' }}</span></div>
-                                                <div class="fw-bold text-dark pt-1 border-top mt-1">Total Collectables: ৳ {{ number_format($ord->total_amount, 0) }}</div>
+                                                @php
+                                                    $isBkashFullPaid = ($ord->payment_method === 'bkash_online' && $ord->payment_status === 'paid');
+                                                @endphp
+                                                @if($isBkashFullPaid)
+                                                    <div class="my-1">
+                                                        <span class="badge text-white fw-bold" style="background:#e2136e; font-size:10px;">
+                                                            <i class="fa fa-check-circle me-1"></i> bKash Full Paid (Online)
+                                                        </span>
+                                                        @if($ord->bkash_trx_id)
+                                                            <div class="small fw-semibold" style="color:#e2136e; font-size:10px;">TrxID: {{ $ord->bkash_trx_id }}</div>
+                                                        @endif
+                                                    </div>
+                                                    <div class="fw-bold text-success pt-1 border-top mt-1">Total Collectables: ৳ 0 (Paid Online)</div>
+                                                @else
+                                                    <div class="text-muted">Payment: <span class="badge bg-light text-uppercase border font-monospace" style="font-size: 9px;">{{ $ord->payment_method ?: 'COD' }}</span></div>
+                                                    <div class="fw-bold text-dark pt-1 border-top mt-1">Total Collectables: ৳ {{ number_format($ord->total_amount, 0) }}</div>
+                                                @endif
                                                 <div class="fw-bold text-success">Total Amount: ৳ {{ number_format($ord->total_amount, 0) }}</div>
                                             </td>
 
