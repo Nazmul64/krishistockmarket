@@ -558,6 +558,45 @@
                     </div>
                 @endif
 
+                <!-- Mandatory Size & Color Selectors (Only shown when configured on Product) -->
+                @php
+                    $prodSizes = is_array($product->available_sizes) ? array_values(array_filter($product->available_sizes)) : [];
+                    $prodColors = is_array($product->available_colors) ? array_values(array_filter($product->available_colors)) : [];
+                    $colorMap = \App\Models\Shop\ShopColor::pluck('hex_code', 'name')->toArray();
+                @endphp
+                @if(count($prodSizes) > 0)
+                    <div class="mb-3 p-3 bg-light rounded-3 border" id="sizeSelectorBox">
+                        <label class="form-label fw-bold small text-dark mb-2">
+                            সাইজ নির্বাচন করুন (Size) <span class="text-danger">*</span>
+                        </label>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach($prodSizes as $sz)
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold size-pick-btn" data-size="{{ $sz }}" onclick="pickProductSize(this)">
+                                    {{ $sz }}
+                                </button>
+                            @endforeach
+                        </div>
+                        <div id="sizeErrorMsg" class="text-danger small fw-semibold mt-1" style="display:none;">অনুগ্রহ করে আগে সাইজ সিলেক্ট করুন।</div>
+                    </div>
+                @endif
+
+                @if(count($prodColors) > 0)
+                    <div class="mb-3 p-3 bg-light rounded-3 border" id="colorSelectorBox">
+                        <label class="form-label fw-bold small text-dark mb-2">
+                            কালার নির্বাচন করুন (Color) <span class="text-danger">*</span>
+                        </label>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach($prodColors as $cl)
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-2 color-pick-btn" data-color="{{ $cl }}" onclick="pickProductColor(this)">
+                                    <span class="rounded-circle border" style="width:14px;height:14px;background:{{ $colorMap[$cl] ?? '#007e8a' }};display:inline-block;"></span>
+                                    <span>{{ $cl }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+                        <div id="colorErrorMsg" class="text-danger small fw-semibold mt-1" style="display:none;">অনুগ্রহ করে আগে কালার সিলেক্ট করুন।</div>
+                    </div>
+                @endif
+
                 <!-- Quantity Selector -->
                 <div class="d-flex align-items-center gap-3 mb-3">
                     <span class="small fw-bold text-muted text-uppercase">Quantity:</span>
@@ -610,6 +649,63 @@
                         <span id="readMoreLabel">Show more</span>
                         <i class="fa fa-chevron-down" id="readMoreChevron"></i>
                     </button>
+                </div>
+
+                <!-- Customer Reviews & Review Submission -->
+                @php
+                    $approvedReviews = \App\Models\Shop\ShopReview::where('product_id', $product->id)->where('is_approved', true)->latest()->get();
+                    $avgRating = $approvedReviews->count() > 0 ? round($approvedReviews->avg('rating'), 1) : 0;
+                @endphp
+                <div class="mt-4 p-3 bg-white rounded-3 border">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0"><i class="fa fa-star text-warning me-1"></i> কাস্টমার রিভিউ ({{ $approvedReviews->count() }})</h6>
+                        @if($avgRating > 0)
+                            <span class="badge bg-warning text-dark fw-bold">{{ $avgRating }} ★</span>
+                        @endif
+                    </div>
+
+                    @if(session('success'))
+                        <div class="alert alert-success py-2 small">{{ session('success') }}</div>
+                    @endif
+
+                    @forelse($approvedReviews as $rv)
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong class="small text-dark">{{ $rv->customer_name }}</strong>
+                                <span class="text-warning small">{{ str_repeat('★', (int)$rv->rating) }}</span>
+                            </div>
+                            <p class="small text-muted mb-1">{{ $rv->review }}</p>
+                            @if($rv->admin_reply)
+                                <div class="small text-success bg-light p-2 rounded"><strong>Admin Reply:</strong> {{ $rv->admin_reply }}</div>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="small text-muted mb-3">এখনো কোনো রিভিউ নেই। প্রথম রিভিউ দিন!</p>
+                    @endforelse
+
+                    <form action="{{ route('products.review.store', $product->id) }}" method="POST" class="mt-3 pt-2 border-top">
+                        @csrf
+                        <div class="fw-bold small text-dark mb-2">আপনার রিভিউ লিখুন:</div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-5">
+                                <input type="text" name="customer_name" class="form-control form-control-sm" placeholder="আপনার নাম *" value="{{ auth()->user()->name ?? '' }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" name="customer_phone" class="form-control form-control-sm" placeholder="মোবাইল (ঐচ্ছিক)" value="{{ auth()->user()->phone ?? '' }}">
+                            </div>
+                            <div class="col-md-3">
+                                <select name="rating" class="form-select form-select-sm" required>
+                                    <option value="5">★★★★★ (5)</option>
+                                    <option value="4">★★★★ (4)</option>
+                                    <option value="3">★★★ (3)</option>
+                                    <option value="2">★★ (2)</option>
+                                    <option value="1">★ (1)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <textarea name="review" class="form-control form-control-sm mb-2" rows="2" placeholder="পণ্যটি সম্পর্কে আপনার অভিজ্ঞতা লিখুন..." required></textarea>
+                        <button type="submit" class="btn btn-sm text-white fw-bold px-3 rounded-pill" style="background:#007e8a;">রিভিউ জমা দিন</button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -777,9 +873,69 @@
         document.getElementById('detailQtyInput').value = currentQty;
     }
 
+    const requiresSize = {{ count(is_array($product->available_sizes) ? array_filter($product->available_sizes) : []) > 0 ? 'true' : 'false' }};
+    const requiresColor = {{ count(is_array($product->available_colors) ? array_filter($product->available_colors) : []) > 0 ? 'true' : 'false' }};
+    let selectedProductSize = '';
+    let selectedProductColor = '';
+
+    function pickProductSize(btn) {
+        document.querySelectorAll('.size-pick-btn').forEach(b => {
+            b.classList.remove('btn-dark', 'text-white');
+            b.classList.add('btn-outline-secondary');
+        });
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-dark', 'text-white');
+        selectedProductSize = btn.dataset.size || '';
+        const err = document.getElementById('sizeErrorMsg');
+        if (err) err.style.display = 'none';
+    }
+
+    function pickProductColor(btn) {
+        document.querySelectorAll('.color-pick-btn').forEach(b => {
+            b.classList.remove('btn-dark', 'text-white');
+            b.classList.add('btn-outline-secondary');
+        });
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-dark', 'text-white');
+        selectedProductColor = btn.dataset.color || '';
+        const err = document.getElementById('colorErrorMsg');
+        if (err) err.style.display = 'none';
+    }
+
+    function validateRequiredVariants() {
+        if (requiresSize && !selectedProductSize) {
+            const err = document.getElementById('sizeErrorMsg');
+            if (err) err.style.display = 'block';
+            document.getElementById('sizeSelectorBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return false;
+        }
+        if (requiresColor && !selectedProductColor) {
+            const err = document.getElementById('colorErrorMsg');
+            if (err) err.style.display = 'block';
+            document.getElementById('colorSelectorBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return false;
+        }
+        return true;
+    }
+
+    // Fire GTM/Pixel view_item event on load
+    if (typeof window.ekrishiTrack === 'function') {
+        window.ekrishiTrack('view_item', {
+            currency: 'BDT',
+            value: {{ (float)$product->price }},
+            items: [{ item_id: '{{ $product->id }}', item_name: @json($product->name), price: {{ (float)$product->price }} }]
+        });
+    }
+
     // Add to Cart
     function addCurrentProductToBag() {
-        const itemName = selectedVariantLabel ? (@json($product->name) + ' (' + selectedVariantLabel + ')') : @json($product->name);
+        if (!validateRequiredVariants()) return false;
+        const parts = [];
+        if (selectedVariantLabel) parts.push(selectedVariantLabel);
+        if (selectedProductSize) parts.push('Size: ' + selectedProductSize);
+        if (selectedProductColor) parts.push('Color: ' + selectedProductColor);
+        const suffix = parts.length ? (' (' + parts.join(', ') + ')') : '';
+        const itemName = @json($product->name) + suffix;
         ShopCart.addItem({
             id: {{ $product->id }},
             name: itemName,
@@ -788,13 +944,26 @@
             sku: selectedVariantSku,
             delivery_time: @json($product->delivery_time),
             quantity: currentQty,
-            variant_details: selectedVariantLabel ? { variant: selectedVariantLabel } : null
+            selected_size: selectedProductSize || null,
+            selected_color: selectedProductColor || null,
+            variant_details: parts.length ? { variant: selectedVariantLabel || null, size: selectedProductSize || null, color: selectedProductColor || null } : null
         });
+        if (typeof window.ekrishiTrack === 'function') {
+            window.ekrishiTrack('add_to_cart', {
+                currency: 'BDT',
+                value: selectedVariantPrice * currentQty,
+                items: [{ item_id: '{{ $product->id }}', item_name: itemName, price: selectedVariantPrice, quantity: currentQty }]
+            });
+        }
+        return true;
     }
 
     // Buy Now (Instant checkout)
     function buyNowCurrentProduct() {
-        addCurrentProductToBag();
+        if (!addCurrentProductToBag()) return;
+        if (typeof window.ekrishiTrack === 'function') {
+            window.ekrishiTrack('begin_checkout', { currency: 'BDT', value: selectedVariantPrice * currentQty });
+        }
         window.location.href = "{{ route('shop.checkout') }}";
     }
 

@@ -457,8 +457,10 @@ class EcommerceAdminController extends Controller
         $categories = ShopCategory::with('subcategories')->orderBy('name', 'asc')->get();
         $brands = ShopBrand::where('is_active', true)->orderBy('name', 'asc')->get();
         $attributes = ShopAttribute::with('values')->where('is_active', true)->get();
+        $sizes = \App\Models\Shop\ShopSize::active()->get();
+        $colors = \App\Models\Shop\ShopColor::active()->get();
 
-        return view('admin.ecommerce.products.create', compact('categories', 'brands', 'attributes'));
+        return view('admin.ecommerce.products.create', compact('categories', 'brands', 'attributes', 'sizes', 'colors'));
     }
 
     public function productStore(Request $request)
@@ -504,7 +506,9 @@ class EcommerceAdminController extends Controller
                 'max_order_qty' => $request->filled('max_order_qty') ? (int)$request->max_order_qty : null,
                 'image' => $mainImage,
                 'description' => $request->description,
-                'has_variants' => $request->has('has_variants'),
+                'has_variants' => $request->has('has_variants') || !empty($request->available_sizes) || !empty($request->available_colors),
+                'available_sizes' => array_values(array_filter((array) $request->input('available_sizes', []))),
+                'available_colors' => array_values(array_filter((array) $request->input('available_colors', []))),
                 'is_exclusive' => $request->has('is_exclusive'),
                 'is_featured' => $request->has('is_featured'),
                 'is_new_arrival' => $request->has('is_new_arrival'),
@@ -570,8 +574,10 @@ class EcommerceAdminController extends Controller
         $categories = ShopCategory::with('subcategories')->orderBy('name', 'asc')->get();
         $brands = ShopBrand::where('is_active', true)->orderBy('name', 'asc')->get();
         $attributes = ShopAttribute::with('values')->where('is_active', true)->get();
+        $sizes = \App\Models\Shop\ShopSize::active()->get();
+        $colors = \App\Models\Shop\ShopColor::active()->get();
 
-        return view('admin.ecommerce.products.edit', compact('product', 'categories', 'brands', 'attributes'));
+        return view('admin.ecommerce.products.edit', compact('product', 'categories', 'brands', 'attributes', 'sizes', 'colors'));
     }
 
     public function productUpdate(Request $request, $id)
@@ -602,7 +608,9 @@ class EcommerceAdminController extends Controller
             'min_order_qty' => (int)($request->min_order_qty ?? 1),
             'max_order_qty' => $request->filled('max_order_qty') ? (int)$request->max_order_qty : null,
             'description' => $request->description,
-            'has_variants' => $request->has('has_variants'),
+            'has_variants' => $request->has('has_variants') || !empty($request->available_sizes) || !empty($request->available_colors),
+            'available_sizes' => array_values(array_filter((array) $request->input('available_sizes', []))),
+            'available_colors' => array_values(array_filter((array) $request->input('available_colors', []))),
             'is_exclusive' => $request->has('is_exclusive'),
             'is_featured' => $request->has('is_featured'),
             'is_new_arrival' => $request->has('is_new_arrival'),

@@ -13,6 +13,8 @@ class ShopProduct extends Model
 
     protected $casts = [
         'has_variants' => 'boolean',
+        'available_sizes' => 'array',
+        'available_colors' => 'array',
         'is_exclusive' => 'boolean',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',

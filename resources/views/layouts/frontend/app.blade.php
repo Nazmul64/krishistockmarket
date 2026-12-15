@@ -899,6 +899,7 @@
             border-top: 1px solid #1e293b !important;
         }
     </style>
+    @include('frontend.partials.tracking_scripts')
 </head>
 
 <body class="{{ $siteTheme === 'dark' ? 'dark-theme' : '' }}" data-offset="200" data-spy="scroll" data-target=".ownavigation">

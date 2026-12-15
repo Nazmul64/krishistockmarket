@@ -1544,6 +1544,7 @@
         }
     </style>
     @yield('extra_css')
+    @include('frontend.partials.tracking_scripts')
 </head>
 <body>
 

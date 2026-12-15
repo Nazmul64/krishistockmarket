@@ -161,6 +161,47 @@
                             </div>
                         </div>
 
+                        <!-- 2.5 Quick Product Sizes & Colors Selection (Mandatory for Customer if Selected) -->
+                        <div class="box shadow-sm mb-4">
+                            <div class="box-header with-border d-flex justify-content-between align-items-center">
+                                <h4 class="box-title"><i class="fa fa-tags me-1 text-primary"></i>প্রোডাক্ট সাইজ ও কালার (Sizes &amp; Colors)</h4>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ route('admin.ecommerce.sizes') }}" target="_blank" class="btn btn-xs btn-outline-primary">+ সাইজ ম্যানেজ</a>
+                                    <a href="{{ route('admin.ecommerce.colors') }}" target="_blank" class="btn btn-xs btn-outline-success">+ কালার ম্যানেজ</a>
+                                </div>
+                            </div>
+                            <div class="box-body">
+                                <p class="text-muted small mb-3">
+                                    যে প্রোডাক্টে সাইজ বা কালার টিক দিবেন, কাস্টমারকে অর্ডার করার সময় অবশ্যই সেই সাইজ/কালার সিলেক্ট করতে হবে। কোনোটি টিক না দিলে সরাসরি অর্ডার করতে পারবে।
+                                </p>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold d-block">সাইজ সিলেক্ট করুন (Sizes):</label>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            @foreach(($sizes ?? []) as $sz)
+                                                <label class="border rounded-pill px-3 py-1 bg-light d-inline-flex align-items-center gap-2" style="cursor:pointer;">
+                                                    <input type="checkbox" name="available_sizes[]" value="{{ $sz->name }}" style="position:static;opacity:1;">
+                                                    <span class="fw-semibold small">{{ $sz->name }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold d-block">কালার সিলেক্ট করুন (Colors):</label>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            @foreach(($colors ?? []) as $cl)
+                                                <label class="border rounded-pill px-3 py-1 bg-light d-inline-flex align-items-center gap-2" style="cursor:pointer;">
+                                                    <input type="checkbox" name="available_colors[]" value="{{ $cl->name }}" style="position:static;opacity:1;">
+                                                    <span class="rounded-circle border" style="width:14px;height:14px;background:{{ $cl->hex_code }};display:inline-block;"></span>
+                                                    <span class="fw-semibold small">{{ $cl->name }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- 3. Product Variants Builder (Size, Color, etc.) -->
                         <div class="box shadow-sm mb-4">
                             <div class="box-header with-border d-flex justify-content-between align-items-center">

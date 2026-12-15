@@ -110,6 +110,7 @@ Route::get('/corporate-support', [\App\Http\Controllers\FrontendController::clas
 Route::get('/shop', [\App\Http\Controllers\EcommerceShopController::class, 'index'])->name('shop.index');
 Route::get('/our-products', [\App\Http\Controllers\EcommerceShopController::class, 'index'])->name('products.index');
 Route::get('/our-products/{slug}', [\App\Http\Controllers\EcommerceShopController::class, 'show'])->name('products.show');
+Route::post('/our-products/{id}/review', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'submitPublicReview'])->name('products.review.store');
 Route::get('/shop/checkout', [\App\Http\Controllers\EcommerceShopController::class, 'checkout'])->name('shop.checkout');
 Route::post('/shop/checkout', [\App\Http\Controllers\EcommerceShopController::class, 'placeOrder'])->name('shop.checkout.submit');
 Route::post('/shop/checkout/incomplete', [\App\Http\Controllers\EcommerceShopController::class, 'recordIncompleteOrder'])->name('shop.checkout.incomplete');
@@ -1106,11 +1107,36 @@ Route::group(['prefix' => 'admin/ecommerce', 'middleware' => ['auth', 'role:supe
     Route::post('/orders/create-manual', [\App\Http\Controllers\Admin\Ecommerce\EcommerceAdminController::class, 'orderCreateManual'])->name('admin.ecommerce.orders.create_manual');
     Route::get('/orders/check-customer/{phone}', [\App\Http\Controllers\Admin\Ecommerce\EcommerceAdminController::class, 'checkCustomer'])->name('admin.ecommerce.orders.check_customer');
 
-    // Courier Settings
+    // Courier Settings & Auto-Sync Status
     Route::get('/courier/steadfast', [\App\Http\Controllers\Admin\Ecommerce\EcommerceAdminController::class, 'courierSteadfast'])->name('admin.ecommerce.courier.steadfast');
     Route::post('/courier/steadfast', [\App\Http\Controllers\Admin\Ecommerce\EcommerceAdminController::class, 'courierSteadfastUpdate'])->name('admin.ecommerce.courier.steadfast.update');
     Route::get('/courier/pathao', [\App\Http\Controllers\Admin\Ecommerce\EcommerceAdminController::class, 'courierPathao'])->name('admin.ecommerce.courier.pathao');
     Route::post('/courier/pathao', [\App\Http\Controllers\Admin\Ecommerce\EcommerceAdminController::class, 'courierPathaoUpdate'])->name('admin.ecommerce.courier.pathao.update');
+    Route::post('/orders/{id}/sync-courier', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'syncOrderCourierStatus'])->name('admin.ecommerce.orders.sync_courier');
+    Route::post('/orders/sync-all-couriers', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'syncAllCouriers'])->name('admin.ecommerce.orders.sync_all_couriers');
+
+    // Tracking & DataLayer Settings (GTM, GA4, FB Pixel, TikTok Pixel)
+    Route::get('/tracking', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'trackingSettings'])->name('admin.ecommerce.tracking');
+    Route::post('/tracking', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'updateTrackingSettings'])->name('admin.ecommerce.tracking.update');
+
+    // Product Sizes & Colors Master CRUD
+    Route::get('/sizes', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'sizes'])->name('admin.ecommerce.sizes');
+    Route::post('/sizes/store', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'storeSize'])->name('admin.ecommerce.sizes.store');
+    Route::delete('/sizes/destroy/{id}', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'destroySize'])->name('admin.ecommerce.sizes.destroy');
+    Route::get('/colors', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'colors'])->name('admin.ecommerce.colors');
+    Route::post('/colors/store', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'storeColor'])->name('admin.ecommerce.colors.store');
+    Route::delete('/colors/destroy/{id}', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'destroyColor'])->name('admin.ecommerce.colors.destroy');
+
+    // Product Reviews Moderation (Approve, Edit/Modify, Reply, Delete)
+    Route::get('/reviews', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'reviews'])->name('admin.ecommerce.reviews');
+    Route::post('/reviews/toggle/{id}', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'toggleApproveReview'])->name('admin.ecommerce.reviews.toggle');
+    Route::put('/reviews/update/{id}', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'updateReview'])->name('admin.ecommerce.reviews.update');
+    Route::delete('/reviews/destroy/{id}', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'destroyReview'])->name('admin.ecommerce.reviews.destroy');
+
+    // Fraud Checker & Delivery Ratio API
+    Route::get('/fraud-checker', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'fraudChecker'])->name('admin.ecommerce.fraud_checker');
+    Route::post('/fraud-checker/settings', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'updateFraudSettings'])->name('admin.ecommerce.fraud_checker.update');
+    Route::post('/fraud-checker/check', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'checkMobileFraud'])->name('admin.ecommerce.fraud_checker.check');
 
     // 12. Customers
     Route::get('/customers', [\App\Http\Controllers\Admin\Ecommerce\EcommerceAdminController::class, 'customers'])->name('admin.ecommerce.customers');

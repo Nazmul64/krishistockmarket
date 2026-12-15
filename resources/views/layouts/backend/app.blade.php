@@ -925,6 +925,51 @@
                                             </a>
                                         </li>
 
+                                        <!-- 6.1 Product Sizes & Colors -->
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.sizes' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.sizes') }}">
+                                                <i class="fa fa-arrows-alt text-primary"></i> <span>প্রোডাক্ট সাইজ (Sizes)</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.colors' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.colors') }}">
+                                                <i class="fa fa-paint-brush text-success"></i> <span>প্রোডাক্ট কালার (Colors)</span>
+                                            </a>
+                                        </li>
+
+                                        <!-- 6.2 Product Reviews -->
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.reviews' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.reviews') }}">
+                                                <i class="fa fa-star text-warning"></i> <span>রিভিউ ব্যবস্থাপনা (Reviews)</span>
+                                            </a>
+                                        </li>
+
+                                        <!-- 6.3 Tracking & DataLayer (GTM / GA4 / FB / TikTok) -->
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.tracking' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.tracking') }}">
+                                                <i class="fa fa-line-chart text-info"></i> <span>Tracking &amp; DataLayer (GTM)</span>
+                                            </a>
+                                        </li>
+
+                                        <!-- 6.4 Fraud Checker -->
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.fraud_checker' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.fraud_checker') }}">
+                                                <i class="fa fa-shield text-danger"></i> <span>ফ্রড চেকার (Fraud Checker)</span>
+                                            </a>
+                                        </li>
+
+                                        <!-- 6.5 Couriers (Steadfast & Pathao) -->
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.courier.steadfast' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.courier.steadfast') }}">
+                                                <i class="fa fa-truck text-success"></i> <span>Steadfast Courier</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.courier.pathao' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.courier.pathao') }}">
+                                                <i class="fa fa-paper-plane text-primary"></i> <span>Pathao Courier</span>
+                                            </a>
+                                        </li>
+
                                         <!-- 7. Reports -->
                                         <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.reports' ? 'active' : '' }}">
                                             <a href="{{ route('admin.ecommerce.reports') }}">

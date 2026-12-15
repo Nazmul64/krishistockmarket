@@ -179,6 +179,14 @@
                                 <button type="button" class="btn btn-sm text-white" style="background-color: #0284c7;" onclick="submitBulkAction('send_pathao')" title="Send to Pathao">
                                     <i class="fa fa-paper-plane me-1"></i> Send to Pathao
                                 </button>
+
+                                <a href="{{ route('admin.ecommerce.fraud_checker') }}" class="btn btn-sm text-white" style="background-color: #7c3aed;" title="Fraud Checker">
+                                    <i class="fa fa-shield me-1"></i> Fraud Check
+                                </a>
+
+                                <button type="submit" form="syncAllCouriersForm" class="btn btn-sm btn-primary" title="Sync Steadfast &amp; Pathao Status">
+                                    <i class="fa fa-refresh me-1"></i> Sync Courier Status
+                                </button>
                             </div>
 
                             <!-- Right: Date Range & Search Filters -->
@@ -744,3 +752,5 @@
     }
 </script>
 @endsection
+
+<form id="syncAllCouriersForm" action="{{ route('admin.ecommerce.orders.sync_all_couriers') }}" method="POST" style="display:none;">@csrf</form>
