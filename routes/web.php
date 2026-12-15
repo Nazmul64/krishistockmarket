@@ -115,6 +115,7 @@ Route::get('/shop/bkash/callback', [\App\Http\Controllers\Admin\Ecommerce\BkashG
 Route::get('/shop/checkout', [\App\Http\Controllers\EcommerceShopController::class, 'checkout'])->name('shop.checkout');
 Route::post('/shop/checkout', [\App\Http\Controllers\EcommerceShopController::class, 'placeOrder'])->name('shop.checkout.submit');
 Route::post('/shop/checkout/incomplete', [\App\Http\Controllers\EcommerceShopController::class, 'recordIncompleteOrder'])->name('shop.checkout.incomplete');
+Route::post('/shop/incomplete-order/capture', [\App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::class, 'captureIncomplete'])->name('shop.incomplete.capture');
 Route::post('/shop/apply-coupon', [\App\Http\Controllers\EcommerceShopController::class, 'applyCoupon'])->name('shop.apply_coupon');
 Route::get('/shop/order-success/{orderNumber}', [\App\Http\Controllers\EcommerceShopController::class, 'orderSuccess'])->name('shop.order_success');
 Route::get('/shop/product/{slug}', [\App\Http\Controllers\EcommerceShopController::class, 'show'])->name('shop.product.show');
@@ -1119,6 +1120,15 @@ Route::group(['prefix' => 'admin/ecommerce', 'middleware' => ['auth', 'role:supe
     // bKash Tokenized Payment Gateway (Admin Credentials + Discount %)
     Route::get('/bkash-gateway', [\App\Http\Controllers\Admin\Ecommerce\BkashGatewayController::class, 'adminIndex'])->name('admin.ecommerce.bkash');
     Route::post('/bkash-gateway', [\App\Http\Controllers\Admin\Ecommerce\BkashGatewayController::class, 'adminUpdate'])->name('admin.ecommerce.bkash.update');
+
+    // Incomplete Orders Module
+    Route::get('/incomplete-orders', [\App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::class, 'incompleteOrders'])->name('admin.ecommerce.incomplete_orders');
+    Route::post('/incomplete-orders/{id}/status', [\App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::class, 'incompleteUpdateStatus'])->name('admin.ecommerce.incomplete_orders.status');
+    Route::post('/incomplete-orders/{id}/convert', [\App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::class, 'incompleteConvertToOrder'])->name('admin.ecommerce.incomplete_orders.convert');
+    Route::delete('/incomplete-orders/{id}', [\App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::class, 'incompleteDestroy'])->name('admin.ecommerce.incomplete_orders.destroy');
+
+    // Order Location Analytics (District & Thana Summary)
+    Route::get('/area-analytics', [\App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::class, 'areaAnalytics'])->name('admin.ecommerce.area_analytics');
 
     // Tracking & DataLayer Settings (GTM, GA4, FB Pixel, TikTok Pixel)
     Route::get('/tracking', [\App\Http\Controllers\Admin\Ecommerce\EcommerceProModuleController::class, 'trackingSettings'])->name('admin.ecommerce.tracking');

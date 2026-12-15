@@ -89,6 +89,7 @@ Route::prefix('')->group(function () {
     Route::get('/payment-methods', [\App\Http\Controllers\Api\EcommerceApiController::class, 'paymentMethods'])->name('api.shop.payment_methods');
     Route::post('/coupon/apply', [\App\Http\Controllers\Api\EcommerceApiController::class, 'applyCoupon'])->name('api.shop.apply_coupon');
     Route::post('/checkout', [\App\Http\Controllers\Api\EcommerceApiController::class, 'checkout'])->name('api.shop.checkout');
+    Route::post('/incomplete-order/capture', [\App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::class, 'captureIncomplete'])->name('api.shop.incomplete.capture');
     Route::get('/orders/track', [\App\Http\Controllers\Api\EcommerceApiController::class, 'trackOrder'])->name('api.shop.orders.track');
     Route::get('/orders/{id}', [\App\Http\Controllers\Api\EcommerceApiController::class, 'trackOrder'])->name('api.shop.orders.detail');
 

@@ -1198,7 +1198,7 @@ class EcommerceAdminController extends Controller
             'min_order_amount' => $request->filled('min_order_amount') ? (float)$request->min_order_amount : null,
             'free_shipping_min_amount' => $request->filled('free_shipping_min_amount') ? (float)$request->free_shipping_min_amount : null,
             'order_num' => (int)$request->order_num,
-            'is_active' => $request->has('is_active'),
+            'is_active' => $request->boolean('is_active'),
         ]);
         return back()->with('success', 'শিপিং জোন সফলভাবে তৈরি করা হয়েছে!');
     }
@@ -1213,7 +1213,7 @@ class EcommerceAdminController extends Controller
             'min_order_amount' => $request->filled('min_order_amount') ? (float)$request->min_order_amount : null,
             'free_shipping_min_amount' => $request->filled('free_shipping_min_amount') ? (float)$request->free_shipping_min_amount : null,
             'order_num' => (int)$request->order_num,
-            'is_active' => $request->has('is_active'),
+            'is_active' => $request->boolean('is_active'),
         ]);
         return back()->with('success', 'শিপিং জোন সফলভাবে আপডেট করা হয়েছে!');
     }

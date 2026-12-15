@@ -3,22 +3,41 @@
 @section('content')
 <div class="content-wrapper">
     <div class="container-full">
+        <style>
+            .orders-hub-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+            .orders-hub-card-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px; }
+            .customer-type-badge { display: inline-block; background: #16a34a !important; color: #ffffff !important; font-size: 11px !important; font-weight: 700 !important; padding: 3px 9px !important; border-radius: 999px; letter-spacing: 0.2px; }
+            .branch-pill-badge { display: inline-block; background: #ecfdf5 !important; color: #047857 !important; border: 1px solid #6ee7b7; font-size: 11px !important; font-weight: 700 !important; padding: 2px 8px !important; border-radius: 6px; text-decoration: none; }
+            @media (max-width: 767.98px) {
+                .orders-hub-pills { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+                .orders-hub-pills .btn { white-space: nowrap; flex-shrink: 0; }
+                .orders-hub-header-actions { width: 100%; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; }
+                .orders-hub-header-actions .btn { width: 100%; font-size: 12px; padding: 7px 10px; }
+                #ordersDataTable td, #ordersDataTable th { font-size: 12px; padding: 8px 6px; }
+            }
+        </style>
         <!-- Content Header -->
         <div class="content-header">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <div>
-                    <h3 class="page-title text-dark fw-bold mb-1"><i class="fa fa-shopping-bag text-success me-2"></i>অর্ডার ম্যানেজমেন্ট (Order Management)</h3>
-                    <p class="text-muted mb-0">সকল কাস্টমার অর্ডার, ডেলিভারি ট্র্যাকিং, কুরিয়ার ডিসপ্যাচ ও ইনভয়েস পরিচালনা</p>
+                    <h3 class="page-title text-dark fw-bold mb-1"><i class="fa fa-shopping-bag text-success me-2"></i>অর্ডার হাব ও ম্যানেজমেন্ট (Orders Hub)</h3>
+                    <p class="text-muted mb-0">সকল কাস্টমার অর্ডার, ডেলিভারি ট্র্যাকিং, কুরিয়ার ডিসপ্যাচ, bKash পেমেন্ট ও ইনভয়েস পরিচালনা</p>
                 </div>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-success fw-bold" data-bs-toggle="modal" data-bs-target="#addOrderModal">
+                <div class="d-flex flex-wrap gap-2 orders-hub-header-actions">
+                    <button type="button" class="btn btn-success btn-sm fw-bold px-3" data-bs-toggle="modal" data-bs-target="#addOrderModal">
                         <i class="fa fa-plus-circle me-1"></i> Add Order
                     </button>
-                    <a href="{{ route('admin.ecommerce.courier.steadfast') }}" class="btn btn-outline-success">
-                        <i class="fa fa-truck me-1"></i> Steadfast Setup
+                    <a href="{{ route('admin.ecommerce.incomplete_orders') }}" class="btn btn-danger btn-sm fw-bold">
+                        <i class="fa fa-phone-square me-1"></i> Incomplete Orders
                     </a>
-                    <a href="{{ route('admin.ecommerce.courier.pathao') }}" class="btn btn-outline-primary">
-                        <i class="fa fa-paper-plane me-1"></i> Pathao Setup
+                    <a href="{{ route('admin.ecommerce.area_analytics') }}" class="btn btn-primary btn-sm fw-bold">
+                        <i class="fa fa-map-marker me-1"></i> জেলা/থানা রিপোর্ট
+                    </a>
+                    <a href="{{ route('admin.ecommerce.courier.steadfast') }}" class="btn btn-outline-success btn-sm">
+                        <i class="fa fa-truck me-1"></i> Steadfast
+                    </a>
+                    <a href="{{ route('admin.ecommerce.courier.pathao') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fa fa-paper-plane me-1"></i> Pathao
                     </a>
                 </div>
             </div>
@@ -38,60 +57,60 @@
                 </div>
             @endif
 
-            <!-- 4 Metric Cards (Image 4 Reference) -->
+            <!-- 4 Metric Cards -->
             <div class="row g-3 mb-4">
-                <div class="col-xl-3 col-md-6 col-12">
-                    <div class="box shadow-sm mb-0 border-start border-warning border-4" style="border-radius: 10px;">
+                <div class="col-xl-3 col-sm-6 col-6">
+                    <div class="box shadow-sm mb-0 border-start border-warning border-4" style="border-radius: 12px;">
                         <div class="box-body d-flex align-items-center justify-content-between p-3">
                             <div>
-                                <div class="text-muted fw-semibold small text-uppercase">Total Pending Entry</div>
+                                <div class="text-muted fw-semibold small text-uppercase">Pending Entry</div>
                                 <h2 class="fw-bold mb-0 text-dark">{{ $counts['pending_entry'] ?? 0 }}</h2>
-                                <span class="text-warning small"><i class="fa fa-clock-o me-1"></i>নতুন অপেক্ষমান অর্ডার</span>
+                                <span style="color:#d97706; font-size:12px;"><i class="fa fa-clock-o me-1"></i>নতুন অপেক্ষমান</span>
                             </div>
-                            <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
-                                <i class="fa fa-hourglass-half fs-3"></i>
+                            <div class="orders-hub-card-icon d-none d-sm-flex" style="background: #fef3c7; color: #d97706;">
+                                <i class="fa fa-hourglass-half"></i>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-md-6 col-12">
-                    <div class="box shadow-sm mb-0 border-start border-success border-4" style="border-radius: 10px;">
+                <div class="col-xl-3 col-sm-6 col-6">
+                    <div class="box shadow-sm mb-0 border-start border-success border-4" style="border-radius: 12px;">
                         <div class="box-body d-flex align-items-center justify-content-between p-3">
                             <div>
-                                <div class="text-muted fw-semibold small text-uppercase">Total Delivered</div>
+                                <div class="text-muted fw-semibold small text-uppercase">Delivered</div>
                                 <h2 class="fw-bold mb-0 text-dark">{{ $counts['delivered'] ?? 0 }}</h2>
-                                <span class="text-success small"><i class="fa fa-check-circle me-1"></i>সফলভাবে ডেলিভার্ড</span>
+                                <span style="color:#059669; font-size:12px;"><i class="fa fa-check-circle me-1"></i>সফল ডেলিভারি</span>
                             </div>
-                            <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
-                                <i class="fa fa-check fs-3"></i>
+                            <div class="orders-hub-card-icon d-none d-sm-flex" style="background: #dcfce7; color: #059669;">
+                                <i class="fa fa-check"></i>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-md-6 col-12">
-                    <div class="box shadow-sm mb-0 border-start border-info border-4" style="border-radius: 10px;">
+                <div class="col-xl-3 col-sm-6 col-6">
+                    <div class="box shadow-sm mb-0 border-start border-info border-4" style="border-radius: 12px;">
                         <div class="box-body d-flex align-items-center justify-content-between p-3">
                             <div>
-                                <div class="text-muted fw-semibold small text-uppercase">Total Pending Payment</div>
+                                <div class="text-muted fw-semibold small text-uppercase">Pending Payment</div>
                                 <h2 class="fw-bold mb-0 text-dark">{{ $counts['pending_payment'] ?? 0 }}</h2>
-                                <span class="text-info small"><i class="fa fa-credit-card me-1"></i>বকেয়া / COD পেমেন্ট</span>
+                                <span style="color:#0284c7; font-size:12px;"><i class="fa fa-credit-card me-1"></i>বকেয়া / COD</span>
                             </div>
-                            <div class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
-                                <i class="fa fa-money fs-3"></i>
+                            <div class="orders-hub-card-icon d-none d-sm-flex" style="background: #e0f2fe; color: #0284c7;">
+                                <i class="fa fa-money"></i>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-xl-3 col-md-6 col-12">
-                    <div class="box shadow-sm mb-0 border-start border-danger border-4" style="border-radius: 10px;">
+                <div class="col-xl-3 col-sm-6 col-6">
+                    <div class="box shadow-sm mb-0 border-start border-danger border-4" style="border-radius: 12px;">
                         <div class="box-body d-flex align-items-center justify-content-between p-3">
                             <div>
-                                <div class="text-muted fw-semibold small text-uppercase">Total Canceled</div>
+                                <div class="text-muted fw-semibold small text-uppercase">Canceled</div>
                                 <h2 class="fw-bold mb-0 text-dark">{{ $counts['canceled'] ?? 0 }}</h2>
-                                <span class="text-danger small"><i class="fa fa-ban me-1"></i>বাতিলকৃত অর্ডার</span>
+                                <span style="color:#dc2626; font-size:12px;"><i class="fa fa-ban me-1"></i>বাতিল অর্ডার</span>
                             </div>
-                            <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
-                                <i class="fa fa-times fs-3"></i>
+                            <div class="orders-hub-card-icon d-none d-sm-flex" style="background: #fee2e2; color: #dc2626;">
+                                <i class="fa fa-times"></i>
                             </div>
                         </div>
                     </div>
@@ -99,7 +118,7 @@
             </div>
 
             <!-- Filter Status Pills -->
-            <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="orders-hub-pills mb-3">
                 <a href="{{ route('admin.ecommerce.orders') }}" class="btn btn-sm {{ !request('status') || request('status') === 'all' ? 'btn-dark' : 'btn-light border' }}">
                     All Orders <span class="badge bg-secondary ms-1">{{ $counts['all'] }}</span>
                 </a>
@@ -252,7 +271,7 @@
                                                 </a>
                                                 <div class="mt-1">
                                                     @if($ord->branch)
-                                                        <a href="{{ route('admin.supershop.branches.show', $ord->branch_id) }}" class="badge bg-success bg-opacity-10 text-success border border-success text-decoration-none" title="ব্রাঞ্চ ফুলফিলমেন্ট ড্যাশবোর্ড">
+                                                        <a href="{{ route('admin.supershop.branches.show', $ord->branch_id) }}" class="branch-pill-badge" title="ব্রাঞ্চ ফুলফিলমেন্ট ড্যাশবোর্ড">
                                                             <i class="fa fa-building me-1"></i>{{ $ord->branch->code }}
                                                         </a>
                                                     @else
@@ -276,8 +295,9 @@
                                                     {{ $ord->address }}
                                                 </div>
                                                 <div class="d-flex align-items-center gap-2 mt-1">
-                                                    <span class="badge bg-success bg-opacity-10 text-success border border-success" style="font-size: 9px; padding: 1px 5px;">
+                                                    <span class="customer-type-badge">
                                                         New Customer
+                                                    </span>
                                                     </span>
                                                     @if($ord->ip_address)
                                                         <span class="text-muted" style="font-size: 9px;">

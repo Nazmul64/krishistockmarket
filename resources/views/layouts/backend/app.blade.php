@@ -902,7 +902,17 @@
                                         <!-- 4. Orders -->
                                         <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.orders' ? 'active' : '' }}">
                                             <a href="{{ route('admin.ecommerce.orders') }}">
-                                                <i class="ti-receipt text-danger"></i> <span>অনলাইন অর্ডারসমূহ (Orders)</span>
+                                                <i class="ti-receipt text-danger"></i> <span>অর্ডার হাব (Orders Hub)</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.incomplete_orders' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.incomplete_orders') }}">
+                                                <i class="fa fa-phone-square text-warning"></i> <span>ইনকমপ্লিট অর্ডার (Incomplete)</span>
+                                            </a>
+                                        </li>
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.area_analytics' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.area_analytics') }}">
+                                                <i class="fa fa-map-marker text-danger"></i> <span>জেলা ও থানা রিপোর্ট (Area)</span>
                                             </a>
                                         </li>
 
@@ -974,6 +984,13 @@
                                         <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.bkash' ? 'active' : '' }}">
                                             <a href="{{ route('admin.ecommerce.bkash') }}">
                                                 <i class="fa fa-credit-card" style="color:#e2136e;"></i> <span>bKash Payment Gateway</span>
+                                            </a>
+                                        </li>
+
+                                        <!-- 6.7 Shipping Methods / Delivery Zones -->
+                                        <li class="{{ optional(Request::route())->getName() == 'admin.ecommerce.shipping' ? 'active' : '' }}">
+                                            <a href="{{ route('admin.ecommerce.shipping') }}">
+                                                <i class="ti-truck text-success"></i> <span>শিপিং মেথড (Shipping)</span>
                                             </a>
                                         </li>
 

@@ -64,9 +64,12 @@
                                     <input type="number" name="order_num" class="form-control" value="0">
                                 </div>
 
-                                <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" name="is_active" id="chkActive" value="1" checked>
-                                    <label class="form-check-label fw-bold" for="chkActive">জোনটি সক্রিয় রাখুন</label>
+                                <div class="form-group mb-3">
+                                    <label class="form-label fw-bold">স্ট্যাটাস (Status)</label>
+                                    <select name="is_active" class="form-control">
+                                        <option value="1" selected>✅ সক্রিয় (ON / Active)</option>
+                                        <option value="0">⛔ নিষ্ক্রিয় (OFF / Inactive)</option>
+                                    </select>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary w-100">
@@ -169,9 +172,12 @@
                                                                     <label class="form-label fw-bold">ক্রম নম্বর</label>
                                                                     <input type="number" name="order_num" class="form-control" value="{{ $z->order_num }}">
                                                                 </div>
-                                                                <div class="form-check form-switch">
-                                                                    <input class="form-check-input" type="checkbox" name="is_active" id="chkActiveModal_{{ $z->id }}" value="1" {{ $z->is_active ? 'checked' : '' }}>
-                                                                    <label class="form-check-label fw-bold" for="chkActiveModal_{{ $z->id }}">সক্রিয় রাখুন</label>
+                                                                <div class="form-group mb-2">
+                                                                    <label class="form-label fw-bold">স্ট্যাটাস (Status)</label>
+                                                                    <select name="is_active" class="form-control">
+                                                                        <option value="1" {{ $z->is_active ? 'selected' : '' }}>✅ সক্রিয় (ON / Active)</option>
+                                                                        <option value="0" {{ !$z->is_active ? 'selected' : '' }}>⛔ নিষ্ক্রিয় (OFF / Inactive)</option>
+                                                                    </select>
                                                                 </div>
                                                             </div>
                                                             <div class="modal-footer">

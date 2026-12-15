@@ -682,7 +682,9 @@ class EcommerceShopController extends Controller
                     'ip_address' => $request->ip(),
                     'platform' => $request->filled('platform') ? $request->platform : ($request->session()->get('ecommerce_platform', 'Website')),
                     'address' => $request->address,
-                    'city' => $request->city ?? 'Dhaka',
+                    'city' => $request->district ?: ($request->city ?? 'Dhaka'),
+                    'district' => $request->district ?: ($request->city ?? 'Dhaka'),
+                    'thana' => $request->thana,
                     'shipping_method' => $shippingMethod,
                     'shipping_charge' => $shippingCharge,
                     'discount_amount' => $discountAmount,
@@ -715,7 +717,9 @@ class EcommerceShopController extends Controller
                     'ip_address' => $request->ip(),
                     'platform' => $request->filled('platform') ? $request->platform : ($request->session()->get('ecommerce_platform', 'Website')),
                     'address' => $request->address,
-                    'city' => $request->city ?? 'Dhaka',
+                    'city' => $request->district ?: ($request->city ?? 'Dhaka'),
+                    'district' => $request->district ?: ($request->city ?? 'Dhaka'),
+                    'thana' => $request->thana,
                     'shipping_method' => $shippingMethod,
                     'shipping_charge' => $shippingCharge,
                     'discount_amount' => $discountAmount,
@@ -739,6 +743,8 @@ class EcommerceShopController extends Controller
 
             $request->session()->forget('shop_incomplete_order_id');
             DB::commit();
+
+            \App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::markConvertedByPhone($order->phone, $order->id);
 
             // Redirect straight to bKash Tokenized Checkout Gateway if bKash Online selected
             if ($payMethod === 'bkash_online') {

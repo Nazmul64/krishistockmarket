@@ -843,7 +843,9 @@ class EcommerceApiController extends Controller
                 'ip_address' => $request->ip(),
                 'platform' => 'Mobile App',
                 'address' => $request->address,
-                'city' => $request->city ?? 'Dhaka',
+                'city' => $request->district ?: ($request->city ?? 'Dhaka'),
+                'district' => $request->district ?: ($request->city ?? 'Dhaka'),
+                'thana' => $request->thana,
                 'shipping_method' => $shippingMethod,
                 'shipping_charge' => $shippingCharge,
                 'discount_amount' => $discountAmount,
@@ -865,6 +867,8 @@ class EcommerceApiController extends Controller
             }
 
             DB::commit();
+
+            \App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::markConvertedByPhone($order->phone, $order->id);
 
             $bkashUrl = null;
             if ($payMethod === 'bkash_online') {

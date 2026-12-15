@@ -224,10 +224,19 @@
                         <textarea name="address" id="custAddress" rows="2" class="form-control form-control-custom" required placeholder="উদাহরণ: বাসা #১২, রোড #০৫, ব্লক-সি, বনানী, ঢাকা">{{ old('address') }}</textarea>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label-custom">শহর / জেলা (City)</label>
-                        <input type="text" name="city" id="custCity" class="form-control form-control-custom" value="{{ old('city', 'Dhaka') }}">
+                        <label class="form-label-custom">জেলা (District) <span class="text-danger">*</span></label>
+                        <select name="district" id="custDistrict" class="form-control form-control-custom" onchange="document.getElementById('custCity').value = this.value; captureIncompleteOrder();">
+                            @foreach(\App\Http\Controllers\Admin\Ecommerce\EcommerceInsightsController::bangladeshDistricts() as $dist)
+                                <option value="{{ $dist }}" {{ old('district', 'Dhaka') === $dist ? 'selected' : '' }}>{{ $dist }}</option>
+                            @endforeach
+                        </select>
+                        <input type="hidden" name="city" id="custCity" value="{{ old('city', 'Dhaka') }}">
                     </div>
                     <div class="col-md-6">
+                        <label class="form-label-custom">থানা / উপজেলা / এলাকা (Thana / Upazila)</label>
+                        <input type="text" name="thana" id="custThana" class="form-control form-control-custom" value="{{ old('thana') }}" placeholder="যেমন: ধানমন্ডি, মিরপুর, সাভার, উত্তরা">
+                    </div>
+                    <div class="col-12">
                         <label class="form-label-custom">অর্ডারের বিশেষ নোট (ঐচ্ছিক)</label>
                         <input type="text" name="notes" id="custNotes" class="form-control form-control-custom" value="{{ old('notes') }}" placeholder="যেমন: বিকাল ৫ টার পর ডেলিভারি দিন">
                     </div>
@@ -657,6 +666,24 @@
                 incomplete_order_id: currentIncompleteId
             };
 
+            fetch('{{ route("shop.incomplete.capture") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    name: ((document.getElementById('custFirstName')?.value || '') + ' ' + (document.getElementById('custLastName')?.value || '')).trim(),
+                    phone: document.getElementById('custPhone')?.value || '',
+                    email: document.getElementById('custEmail')?.value || '',
+                    district: document.getElementById('custDistrict')?.value || document.getElementById('custCity')?.value || 'Dhaka',
+                    thana: document.getElementById('custThana')?.value || '',
+                    address: document.getElementById('custAddress')?.value || '',
+                    items: (typeof ShopCart !== 'undefined' ? ShopCart.getCart() : []),
+                    source: 'website'
+                })
+            }).catch(() => {});
+
             fetch('{{ route("shop.checkout.incomplete") }}', {
                 method: 'POST',
                 headers: {
@@ -679,7 +706,7 @@
         }, 1200);
     }
 
-    ['custPhone', 'custFirstName', 'custLastName', 'custAddress', 'custCity', 'custNotes'].forEach(id => {
+    ['custPhone', 'custFirstName', 'custLastName', 'custEmail', 'custAddress', 'custCity', 'custDistrict', 'custThana', 'custNotes'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.addEventListener('input', captureIncompleteOrder);

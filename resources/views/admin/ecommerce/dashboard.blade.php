@@ -31,23 +31,23 @@
             @endif
 
             <!-- 1. Top Stat Cards -->
-            <div class="row">
+            <div class="row g-3 mb-2">
                 <!-- Total Sales -->
                 <div class="col-xl-3 col-md-6 col-12">
-                    <div class="box bg-gradient-primary text-white shadow-sm">
-                        <div class="box-body">
+                    <div class="box shadow-sm border-0" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important; color: #ffffff !important; border-radius: 14px;">
+                        <div class="box-body p-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h4 class="fw-bold mb-1 text-white">৳ {{ number_format($metrics['total_sales'], 0) }}</h4>
-                                    <div class="text-white-50">মোট বিক্রয় (Total Sales)</div>
+                                    <h3 class="fw-bold mb-1" style="color: #ffffff !important;">৳ {{ number_format($metrics['total_sales'], 0) }}</h3>
+                                    <div style="color: rgba(255,255,255,0.88); font-size: 13px; font-weight: 500;">মোট বিক্রয় (Total Sales)</div>
                                 </div>
-                                <div class="bg-white bg-opacity-25 rounded-circle p-3 fs-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background: rgba(255,255,255,0.2); color: #ffffff; font-size: 22px;">
                                     <i class="ti-money"></i>
                                 </div>
                             </div>
-                            <div class="mt-3 pt-2 border-top border-white border-opacity-25 small d-flex justify-content-between">
-                                <span>আজকের বিক্রয়:</span>
-                                <strong>৳ {{ number_format($metrics['today_sales'], 0) }}</strong>
+                            <div class="mt-3 pt-2 small d-flex justify-content-between align-items-center" style="border-top: 1px solid rgba(255,255,255,0.22); color: #ffffff;">
+                                <span style="color: rgba(255,255,255,0.9);">আজকের বিক্রয়:</span>
+                                <strong style="color: #ffffff;">৳ {{ number_format($metrics['today_sales'], 0) }}</strong>
                             </div>
                         </div>
                     </div>
@@ -55,20 +55,20 @@
 
                 <!-- Total Orders -->
                 <div class="col-xl-3 col-md-6 col-12">
-                    <div class="box bg-gradient-success text-white shadow-sm">
-                        <div class="box-body">
+                    <div class="box shadow-sm border-0" style="background: linear-gradient(135deg, #059669 0%, #047857 100%) !important; color: #ffffff !important; border-radius: 14px;">
+                        <div class="box-body p-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h4 class="fw-bold mb-1 text-white">{{ $metrics['total_orders'] }} টি</h4>
-                                    <div class="text-white-50">মোট অর্ডার (Total Orders)</div>
+                                    <h3 class="fw-bold mb-1" style="color: #ffffff !important;">{{ $metrics['total_orders'] }} টি</h3>
+                                    <div style="color: rgba(255,255,255,0.88); font-size: 13px; font-weight: 500;">মোট অর্ডার (Total Orders)</div>
                                 </div>
-                                <div class="bg-white bg-opacity-25 rounded-circle p-3 fs-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background: rgba(255,255,255,0.2); color: #ffffff; font-size: 22px;">
                                     <i class="ti-receipt"></i>
                                 </div>
                             </div>
-                            <div class="mt-3 pt-2 border-top border-white border-opacity-25 small d-flex justify-content-between">
-                                <span>পেন্ডিং অর্ডার:</span>
-                                <span class="badge bg-warning text-dark">{{ $metrics['pending_orders'] }} টি</span>
+                            <div class="mt-3 pt-2 small d-flex justify-content-between align-items-center" style="border-top: 1px solid rgba(255,255,255,0.22); color: #ffffff;">
+                                <span style="color: rgba(255,255,255,0.9);">পেন্ডিং অর্ডার:</span>
+                                <span class="badge" style="background: #facc15; color: #1e293b !important; font-weight: 700;">{{ $metrics['pending_orders'] }} টি</span>
                             </div>
                         </div>
                     </div>
@@ -76,20 +76,20 @@
 
                 <!-- Total Products -->
                 <div class="col-xl-3 col-md-6 col-12">
-                    <div class="box bg-gradient-info text-white shadow-sm">
-                        <div class="box-body">
+                    <div class="box shadow-sm border-0" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; color: #ffffff !important; border-radius: 14px;">
+                        <div class="box-body p-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h4 class="fw-bold mb-1 text-white">{{ $metrics['total_products'] }} টি</h4>
-                                    <div class="text-white-50">মোট প্রোডাক্ট (Products)</div>
+                                    <h3 class="fw-bold mb-1" style="color: #ffffff !important;">{{ $metrics['total_products'] }} টি</h3>
+                                    <div style="color: rgba(255,255,255,0.88); font-size: 13px; font-weight: 500;">মোট প্রোডাক্ট (Products)</div>
                                 </div>
-                                <div class="bg-white bg-opacity-25 rounded-circle p-3 fs-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background: rgba(255,255,255,0.2); color: #ffffff; font-size: 22px;">
                                     <i class="ti-package"></i>
                                 </div>
                             </div>
-                            <div class="mt-3 pt-2 border-top border-white border-opacity-25 small d-flex justify-content-between">
-                                <span>সক্রিয় পণ্য:</span>
-                                <strong>{{ $metrics['active_products'] }} টি</strong>
+                            <div class="mt-3 pt-2 small d-flex justify-content-between align-items-center" style="border-top: 1px solid rgba(255,255,255,0.22); color: #ffffff;">
+                                <span style="color: rgba(255,255,255,0.9);">সক্রিয় পণ্য:</span>
+                                <strong style="color: #ffffff;">{{ $metrics['active_products'] }} টি</strong>
                             </div>
                         </div>
                     </div>
@@ -97,20 +97,20 @@
 
                 <!-- Low Stock Alert -->
                 <div class="col-xl-3 col-md-6 col-12">
-                    <div class="box bg-gradient-danger text-white shadow-sm">
-                        <div class="box-body">
+                    <div class="box shadow-sm border-0" style="background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important; color: #ffffff !important; border-radius: 14px;">
+                        <div class="box-body p-4">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h4 class="fw-bold mb-1 text-white">{{ $metrics['low_stock_count'] }} টি</h4>
-                                    <div class="text-white-50">লো স্টক অ্যালার্ট (Low Stock)</div>
+                                    <h3 class="fw-bold mb-1" style="color: #ffffff !important;">{{ $metrics['low_stock_count'] }} টি</h3>
+                                    <div style="color: rgba(255,255,255,0.88); font-size: 13px; font-weight: 500;">লো স্টক অ্যালার্ট (Low Stock)</div>
                                 </div>
-                                <div class="bg-white bg-opacity-25 rounded-circle p-3 fs-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background: rgba(255,255,255,0.2); color: #ffffff; font-size: 22px;">
                                     <i class="ti-alert"></i>
                                 </div>
                             </div>
-                            <div class="mt-3 pt-2 border-top border-white border-opacity-25 small d-flex justify-content-between">
-                                <span>স্টক আউট:</span>
-                                <strong>{{ $metrics['out_of_stock_count'] }} টি</strong>
+                            <div class="mt-3 pt-2 small d-flex justify-content-between align-items-center" style="border-top: 1px solid rgba(255,255,255,0.22); color: #ffffff;">
+                                <span style="color: rgba(255,255,255,0.9);">স্টক আউট:</span>
+                                <strong style="color: #ffffff;">{{ $metrics['out_of_stock_count'] }} টি</strong>
                             </div>
                         </div>
                     </div>
