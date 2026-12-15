@@ -21,9 +21,9 @@
                 @foreach($members as $m)
                     <div class="col-6 col-md-4 col-lg-3">
                         <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white text-center">
-                            <div style="height: 230px; background: #e2e8f0; overflow: hidden;">
+                            <div style="height: 260px; background: #f8fafc; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 8px;">
                                 @if($m->photo)
-                                    <img src="{{ asset($m->photo) }}" alt="{{ $m->name }}" class="w-100 h-100" style="object-fit: cover; object-position: top center;">
+                                    <img src="{{ asset($m->photo) }}" alt="{{ $m->name }}" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 10px;">
                                 @else
                                     <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #007e8a, #0f766e); color: #fff; font-size: 48px; font-weight: 700;">
                                         {{ mb_substr($m->name, 0, 1) }}
