@@ -108,12 +108,12 @@ export default function OurTeamSection({ lang = 'bn' }) {
                                 }}
                             >
                                 <div className="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white text-center">
-                                    <div style={{ height: '235px', background: '#f8fafc', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px' }}>
+                                    <div style={{ width: '100%', aspectRatio: '4 / 5', background: '#e2e8f0', overflow: 'hidden' }}>
                                         {m.photo ? (
                                             <img
                                                 src={m.photo}
                                                 alt={m.name}
-                                                style={{ maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto', objectFit: 'contain', borderRadius: '10px' }}
+                                                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }}
                                                 loading="lazy"
                                             />
                                         ) : (
