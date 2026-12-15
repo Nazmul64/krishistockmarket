@@ -369,6 +369,22 @@ class FrontendController extends Controller
                 return $sec;
             });
 
+            // Also synchronize homeSectionsApp with site settings so Mobile App reflects Admin ON/OFF immediately
+            $homeSectionsApp = $homeSectionsApp->map(function($sec) use ($stockStatus, $pkgStatus, $cardStatus, $whyChooseStatus, $monthlyBazarStatus) {
+                if ($sec->section_key === 'stock_market') {
+                    $sec->is_enabled_app = (bool)($sec->is_enabled_app && $stockStatus);
+                } elseif ($sec->section_key === 'our_packages') {
+                    $sec->is_enabled_app = (bool)($sec->is_enabled_app && $pkgStatus);
+                } elseif ($sec->section_key === 'membership_cards') {
+                    $sec->is_enabled_app = (bool)($sec->is_enabled_app && $cardStatus);
+                } elseif ($sec->section_key === 'why_choose_us') {
+                    $sec->is_enabled_app = (bool)($sec->is_enabled_app && $whyChooseStatus);
+                } elseif ($sec->section_key === 'monthly_bazar') {
+                    $sec->is_enabled_app = (bool)($sec->is_enabled_app && $monthlyBazarStatus);
+                }
+                return $sec;
+            })->filter(fn($sec) => (bool)$sec->is_enabled_app)->values();
+
             $filteredHeaderMenu = $headerMenuItems->filter(function($item) use ($pkgStatus, $stockStatus, $cardStatus) {
                 $url = strtolower($item->url ?? '');
                 $title = strtolower($item->title_en ?? '') . ' ' . strtolower($item->title_bn ?? '');

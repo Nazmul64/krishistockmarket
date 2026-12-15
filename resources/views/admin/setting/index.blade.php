@@ -556,18 +556,15 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Menu 3: Membership Cards -->
+                                                <!-- Menu 3: Membership Cards (e-Krishi SME & Gold Cards) -->
                                                 <div class="col-xl-3 col-md-6 col-12">
                                                     <div class="p-3 bg-white rounded-3 border h-100 shadow-sm" style="border-left: 4px solid #3b82f6 !important;">
-                                                        <div class="d-flex align-items-center justify-content-between mb-2">
-                                                            <span class="fw-bold text-dark"><i class="fa fa-credit-card text-primary me-1"></i> ৩. মেম্বারশিপ কার্ড</span>
-                                                            <div class="form-check form-switch m-0">
-                                                                <input type="hidden" name="menu_membership_status" value="0">
-                                                                <input class="form-check-input cursor-pointer" type="checkbox" name="menu_membership_status" id="menu_membership_status" value="1" {{ setting('menu_membership_status', '1') !== '0' ? 'checked' : '' }}>
-                                                                <label class="form-check-label small fw-bold text-{{ setting('menu_membership_status', '1') !== '0' ? 'success' : 'danger' }}" for="menu_membership_status">
-                                                                    {{ setting('menu_membership_status', '1') !== '0' ? 'অন' : 'অফ' }}
-                                                                </label>
-                                                            </div>
+                                                        <div class="mb-2">
+                                                            <span class="fw-bold text-dark d-block mb-1"><i class="fa fa-credit-card text-primary me-1"></i> ৩. মেম্বারশিপ কার্ড (SME &amp; Gold Cards)</span>
+                                                            <select name="menu_membership_status" id="menu_membership_status" class="form-control form-control-sm fw-bold">
+                                                                <option value="1" {{ setting('menu_membership_status', '1') !== '0' ? 'selected' : '' }}>✅ ON (অ্যাপ ও ওয়েবসাইটে দেখাবে)</option>
+                                                                <option value="0" {{ setting('menu_membership_status', '1') === '0' ? 'selected' : '' }}>⛔ OFF (অ্যাপ ও ওয়েবসাইটে বন্ধ থাকবে)</option>
+                                                            </select>
                                                         </div>
                                                         <div class="mb-2">
                                                             <label class="form-label small text-muted mb-1 fw-bold">বাংলা নাম (Bangla Title):</label>

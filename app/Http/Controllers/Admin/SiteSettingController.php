@@ -241,13 +241,13 @@ class SiteSettingController extends Controller
         $monthlyBazarStatus = ($request->has('monthly_bazar_status') && in_array((string)$request->monthly_bazar_status, ['1', 'on', 'true'], true)) ? '1' : '0';
         SiteSetting::updateOrCreate(['name' => 'monthly_bazar_status'], ['value' => $monthlyBazarStatus]);
 
-        // Sync with HomepageSection table so UI configuration and mobile app stay 100% in sync
+        // Sync with HomepageSection table so Website and Mobile App stay 100% in sync
         if (class_exists(\App\Models\Ui\HomepageSection::class)) {
-            \App\Models\Ui\HomepageSection::where('section_key', 'stock_market')->update(['is_enabled_web' => $menuStockStatus === '1']);
-            \App\Models\Ui\HomepageSection::where('section_key', 'our_packages')->update(['is_enabled_web' => $menuPackagesStatus === '1']);
-            \App\Models\Ui\HomepageSection::where('section_key', 'membership_cards')->update(['is_enabled_web' => $menuMembershipStatus === '1']);
-            \App\Models\Ui\HomepageSection::where('section_key', 'why_choose_us')->update(['is_enabled_web' => $whyChooseUsStatus === '1']);
-            \App\Models\Ui\HomepageSection::where('section_key', 'monthly_bazar')->update(['is_enabled_web' => $monthlyBazarStatus === '1']);
+            \App\Models\Ui\HomepageSection::where('section_key', 'stock_market')->update(['is_enabled_web' => $menuStockStatus === '1', 'is_enabled_app' => $menuStockStatus === '1']);
+            \App\Models\Ui\HomepageSection::where('section_key', 'our_packages')->update(['is_enabled_web' => $menuPackagesStatus === '1', 'is_enabled_app' => $menuPackagesStatus === '1']);
+            \App\Models\Ui\HomepageSection::where('section_key', 'membership_cards')->update(['is_enabled_web' => $menuMembershipStatus === '1', 'is_enabled_app' => $menuMembershipStatus === '1']);
+            \App\Models\Ui\HomepageSection::where('section_key', 'why_choose_us')->update(['is_enabled_web' => $whyChooseUsStatus === '1', 'is_enabled_app' => $whyChooseUsStatus === '1']);
+            \App\Models\Ui\HomepageSection::where('section_key', 'monthly_bazar')->update(['is_enabled_web' => $monthlyBazarStatus === '1', 'is_enabled_app' => $monthlyBazarStatus === '1']);
         }
 
         SiteSetting::updateOrCreate(['name' => 'google_map_embed'], ['value' => $request->google_map_embed ?? '']);
