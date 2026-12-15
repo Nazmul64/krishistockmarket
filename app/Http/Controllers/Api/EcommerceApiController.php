@@ -950,12 +950,19 @@ class EcommerceApiController extends Controller
         }
 
         if ($phone) {
+            $cleanOrderRef = ltrim($phone, '#');
             $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
             $last10 = (strlen($cleanPhone) >= 10) ? substr($cleanPhone, -10) : $cleanPhone;
-            $query->where(function ($q) use ($phone, $cleanPhone, $last10) {
-                $q->where('phone', 'like', "%{$phone}%");
-                if ($cleanPhone) $q->orWhere('phone', 'like', "%{$cleanPhone}%");
-                if ($last10) $q->orWhere('phone', 'like', "%{$last10}%");
+            $query->where(function ($q) use ($phone, $cleanOrderRef, $cleanPhone, $last10) {
+                $q->where('phone', 'like', "%{$phone}%")
+                  ->orWhere('order_number', $cleanOrderRef)
+                  ->orWhere('order_number', 'like', "%{$cleanOrderRef}%");
+                if ($cleanPhone && strlen($cleanPhone) >= 6) {
+                    $q->orWhere('phone', 'like', "%{$cleanPhone}%");
+                }
+                if ($last10 && strlen($last10) >= 6) {
+                    $q->orWhere('phone', 'like', "%{$last10}%");
+                }
             });
         }
 
