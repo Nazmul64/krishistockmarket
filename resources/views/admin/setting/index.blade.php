@@ -1,6 +1,49 @@
 @extends('layouts.backend.app')
 
 @section('content')
+<style>
+    /* Fix Admin Theme Radio Pseudo-Element Overlap on Settings Page */
+    .btn-check + label::before,
+    .btn-check + label::after,
+    .homepage-mode-radio + span::before,
+    .homepage-mode-radio + span::after {
+        display: none !important;
+        content: none !important;
+    }
+    .btn-check + label {
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+        line-height: 1.4 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    .homepage-mode-card {
+        display: block;
+        padding: 16px;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        background: #ffffff;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        height: 100%;
+    }
+    .homepage-mode-card.is-selected {
+        border-color: #007e8a;
+        background: #f0fdfa;
+        box-shadow: 0 4px 14px rgba(0, 126, 138, 0.14);
+    }
+    .homepage-mode-radio {
+        position: static !important;
+        opacity: 1 !important;
+        left: auto !important;
+        width: 20px !important;
+        height: 20px !important;
+        accent-color: #007e8a;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+</style>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 
@@ -58,35 +101,35 @@
                                                     </button>
                                                 </div>
                                             </div>
-                                            <div class="box-body p-4">
+                                            <div class="box-body p-3 p-md-4">
                                                 <div class="row g-3">
-                                                    <div class="col-md-6">
-                                                        <label class="d-block p-3 rounded-3 h-100 cursor-pointer" style="cursor: pointer; border: 2px solid {{ $currentHomepageMode === 'main_website' ? '#007e8a' : '#e2e8f0' }}; background: {{ $currentHomepageMode === 'main_website' ? '#f0fdfa' : '#ffffff' }};">
+                                                    <div class="col-md-6 col-12">
+                                                        <label class="homepage-mode-card {{ $currentHomepageMode === 'main_website' ? 'is-selected' : '' }}">
                                                             <div class="d-flex align-items-start gap-3">
-                                                                <input type="radio" name="default_homepage_mode" value="main_website" {{ $currentHomepageMode === 'main_website' ? 'checked' : '' }} class="form-check-input mt-1" style="width: 20px; height: 20px;">
+                                                                <input type="radio" name="default_homepage_mode" value="main_website" {{ $currentHomepageMode === 'main_website' ? 'checked' : '' }} class="homepage-mode-radio mt-1">
                                                                 <div>
                                                                     <div class="fw-bold text-dark" style="font-size: 15px;">
-                                                                        মূল ওয়েবসাইট হোমপেজ (Main Website)
+                                                                        ১. মূল ওয়েবসাইট হোমপেজ (Main Website)
                                                                         <span class="badge bg-success ms-1" style="font-size: 10px;">Default</span>
                                                                     </div>
                                                                     <p class="text-muted small mb-0 mt-1">
-                                                                        বাই ডিফল্ট ওয়েবসাইটে ঢুকলে মূল ই-কৃষি সেবা হোমপেজ (স্লাইডার, প্রোডাক্ট, আউটলেট, টিম মেম্বার) সামনে আসবে।
+                                                                        বাই ডিফল্ট ওয়েবসাইটে (<code>/</code>) ঢুকলে মূল ই-কৃষি সেবা হোমপেজ সামনে আসবে।
                                                                     </p>
                                                                 </div>
                                                             </div>
                                                         </label>
                                                     </div>
-                                                    <div class="col-md-6">
-                                                        <label class="d-block p-3 rounded-3 h-100 cursor-pointer" style="cursor: pointer; border: 2px solid {{ $currentHomepageMode === 'ecommerce_shop' ? '#007e8a' : '#e2e8f0' }}; background: {{ $currentHomepageMode === 'ecommerce_shop' ? '#f0fdfa' : '#ffffff' }};">
+                                                    <div class="col-md-6 col-12">
+                                                        <label class="homepage-mode-card {{ $currentHomepageMode === 'ecommerce_shop' ? 'is-selected' : '' }}">
                                                             <div class="d-flex align-items-start gap-3">
-                                                                <input type="radio" name="default_homepage_mode" value="ecommerce_shop" {{ $currentHomepageMode === 'ecommerce_shop' ? 'checked' : '' }} class="form-check-input mt-1" style="width: 20px; height: 20px;">
+                                                                <input type="radio" name="default_homepage_mode" value="ecommerce_shop" {{ $currentHomepageMode === 'ecommerce_shop' ? 'checked' : '' }} class="homepage-mode-radio mt-1">
                                                                 <div>
                                                                     <div class="fw-bold text-dark" style="font-size: 15px;">
-                                                                        ই-কমার্স / সুপার শপ হোমপেজ (Our Products)
+                                                                        ২. ই-কমার্স / সুপার শপ হোমপেজ (Our Products)
                                                                         <span class="badge bg-primary ms-1" style="font-size: 10px;">E-Commerce</span>
                                                                     </div>
                                                                     <p class="text-muted small mb-0 mt-1">
-                                                                        এটি সিলেক্ট করলে ওয়েবসাইটে ঢুকলেই সরাসরি সুপার শপ / ই-কমার্স (ক্যাটাগরি সাইডবার, মাসিক বাজার, কম্বো অফার) সামনে চলে আসবে।
+                                                                        এটি সিলেক্ট করে সেভ করলে ওয়েবসাইটে (<code>/</code>) ঢুকলেই সরাসরি ই-কমার্স সুপার শপ সামনে চলে আসবে।
                                                                     </p>
                                                                 </div>
                                                             </div>
@@ -349,64 +392,7 @@
                                                         </div>
                                                     </div>
 
-                                                    <!-- 5. Coming Soon Mode (শীঘ্রই উদ্বোধন / কামিং সুন মোড) -->
-                                                    <div class="col-12">
-                                                        <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #090d16 0%, #1e293b 100%); border: 2px solid #007e8a; color: #ffffff; box-shadow: 0 4px 18px rgba(0, 126, 138, 0.2);">
-                                                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 border-bottom border-secondary pb-2">
-                                                                <div>
-                                                                    <label class="fw-bold text-white mb-0" style="font-size: 16px;">
-                                                                        <i class="fa fa-clock-o text-warning me-1"></i> ৫. কামিং সুন / শীঘ্রই উদ্বোধন মোড (Coming Soon Mode)
-                                                                    </label>
-                                                                    <p class="text-white-50 small mb-0">
-                                                                        অন (ON) করে রাখলে সাধারণ ভিজিটররা পূর্ণাঙ্গ কামিং সুন ও কাউন্টডাউন পেজ দেখতে পাবেন। এডমিনরা স্বাভাবিকভাবেই প্যানেলে কাজ করতে পারবেন।
-                                                                    </p>
-                                                                </div>
-                                                                @php
-                                                                    $currentComingSoon = setting('coming_soon_status') === '1';
-                                                                @endphp
-                                                                <div class="d-flex align-items-center gap-2">
-                                                                    <a href="{{ route('coming_soon') }}" target="_blank" class="btn btn-xs btn-outline-light px-2 py-1">
-                                                                        <i class="fa fa-external-link me-1"></i> প্রিভিউ দেখুন
-                                                                    </a>
-                                                                    <span class="badge {{ $currentComingSoon ? 'bg-danger' : 'bg-success' }}">
-                                                                        {{ $currentComingSoon ? 'কামিং সুন সক্রিয় (ACTIVE)' : 'ওয়েবসাইট লাইভ (LIVE)' }}
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="row g-3">
-                                                                <div class="col-md-3 col-12">
-                                                                    <label class="small text-white-50 fw-bold mb-1">মোড অন / অফ (Status):</label>
-                                                                    <div class="btn-group w-100" role="group">
-                                                                        <input type="radio" class="btn-check" name="coming_soon_status" id="coming_soon_on" value="1" {{ $currentComingSoon ? 'checked' : '' }}>
-                                                                        <label class="btn btn-sm btn-outline-danger fw-bold" for="coming_soon_on">
-                                                                            <i class="fa fa-clock-o me-1"></i> অন (ON)
-                                                                        </label>
-
-                                                                        <input type="radio" class="btn-check" name="coming_soon_status" id="coming_soon_off" value="0" {{ !$currentComingSoon ? 'checked' : '' }}>
-                                                                        <label class="btn btn-sm btn-outline-success fw-bold" for="coming_soon_off">
-                                                                            <i class="fa fa-check me-1"></i> অফ (OFF)
-                                                                        </label>
-                                                                    </div>
-                                                                </div>
-
-                                                                <div class="col-md-3 col-12">
-                                                                    <label class="small text-white-50 fw-bold mb-1">উদ্বোধন তারিখ ও সময় (Target Date):</label>
-                                                                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" name="coming_soon_date" value="{{ setting('coming_soon_date') ?: '2026-12-31 00:00:00' }}" placeholder="YYYY-MM-DD HH:MM:SS">
-                                                                </div>
-
-                                                                <div class="col-md-3 col-12">
-                                                                    <label class="small text-white-50 fw-bold mb-1">টাইটেল (Main Title):</label>
-                                                                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" name="coming_soon_title" value="{{ setting('coming_soon_title') ?: 'COMING SOON' }}" placeholder="COMING SOON">
-                                                                </div>
-
-                                                                <div class="col-md-3 col-12">
-                                                                    <label class="small text-white-50 fw-bold mb-1">সাবটাইটেল (Subtitle):</label>
-                                                                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" name="coming_soon_subtitle" value="{{ setting('coming_soon_subtitle') ?: 'আমাদের ওয়েবসাইট ও ডিজিটাল কৃষিপণ্য সেবা খুব শীঘ্রই উদ্বোধন হতে যাচ্ছে!' }}" placeholder="সাবটাইটেল লিখুন...">
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                                    <input type="hidden" name="coming_soon_status" value="0">
                                                 </div>
                                             </div>
                                         </div>
